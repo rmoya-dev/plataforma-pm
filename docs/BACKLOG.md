@@ -41,8 +41,16 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Configurar Google OAuth (proyecto de Google Cloud de la responsable) y el proyecto de staging en Supabase
 - [ ] Texto del aviso de privacidad (lo aporta la responsable con la Universidad)
 
+## En curso — H2 Motor único (issue #3)
+- [x] Formato de contenido con la clave de respuestas separada → ADR-0009 (propuesta)
+- [x] Motor (`packages/engine`): validación de respuestas, desbloqueo de fases y retos, XP y niveles, unión de avance entre dispositivos, orden aleatorio y validador de contenido, con pruebas unitarias
+- [ ] Aprobar ADR-0009 y decidir cómo se protegen las respuestas de las actividades calificadas (la decisión hace falta antes de H3)
+- [ ] Pantallas del motor: mapa de fases, retos, casos por pasos y repaso de ejercicios resueltos
+- [ ] Teoría, glosario, calculadora flotante y laboratorios interactivos
+- [ ] Guardado del avance (tablas y RLS), con reintentos y uso sin conexión (PWA)
+- [ ] Migrar «Periodo de Tiempo» (33/33 y 480/480), después de cerrar H1
+
 ## Siguiente
-- [ ] H2 — Motor único con «Periodo de Tiempo» (criterio: 33/33 y 480/480); PWA
 - [ ] H3 — Sala en vivo en tiempo real y calificación en servidor
 - [ ] H4 — Migrar las otras 7 certificaciones, una por una
 - [ ] H4b — Estructura del curso (4 unidades, 16 semanas)
