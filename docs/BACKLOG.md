@@ -53,9 +53,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)
-- [x] Formato de contenido con la clave de respuestas separada → ADR-0009 (propuesta)
+- [x] Formato de contenido con la clave de respuestas separada → ADR-0009 (aprobada el 24/12/2026)
 - [x] Motor (`packages/engine`): validación de respuestas, desbloqueo de fases y retos, XP y niveles, unión de avance entre dispositivos, orden aleatorio y validador de contenido, con pruebas unitarias
-- [ ] Aprobar ADR-0009 y decidir cómo se protegen las respuestas de las actividades calificadas (la decisión hace falta antes de H3)
+- [x] Protección de respuestas: las certificaciones no llevan nota; si algo se califica automáticamente, usará variantes guardadas solo en la base de datos
 - [ ] Pantallas del motor: mapa de fases, retos, casos por pasos y repaso de ejercicios resueltos
 - [ ] Teoría, glosario, calculadora flotante y laboratorios interactivos
 - [ ] Guardado del avance (tablas y RLS), con reintentos y uso sin conexión (PWA)
