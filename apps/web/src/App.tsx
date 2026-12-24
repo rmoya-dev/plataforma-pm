@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react';
 import { cargarPerfil, darConsentimiento, elegirCarrera, misSecciones, type Perfil, type Seccion } from './datos.ts';
 import { AvisoPrivacidad } from './pantallas/AvisoPrivacidad.tsx';
 import { ElegirCarrera } from './pantallas/ElegirCarrera.tsx';
-import { InicioAdmin } from './pantallas/InicioAdmin.tsx';
-import { InicioDocente } from './pantallas/InicioDocente.tsx';
 import { InicioEstudiante } from './pantallas/InicioEstudiante.tsx';
 import { Ingreso } from './pantallas/Ingreso.tsx';
+import { PanelDocente } from './pantallas/PanelDocente.tsx';
 import { SinMatricula } from './pantallas/SinMatricula.tsx';
 import { useSesion } from './sesion.ts';
 import { consultarServidor, supabase, type EstadoServidor } from './supabase.ts';
@@ -154,12 +153,8 @@ function ConSesion({ sb, sesion, onSalir }: { sb: SupabaseClient; sesion: Sessio
     );
   }
 
-  if (perfil.rol === 'administrador') {
-    return <InicioAdmin sb={sb} perfil={perfil} />;
-  }
-
-  if (perfil.rol === 'docente') {
-    return <InicioDocente sb={sb} perfil={perfil} />;
+  if (perfil.rol === 'administrador' || perfil.rol === 'docente') {
+    return <PanelDocente sb={sb} perfil={perfil} />;
   }
 
   if (!perfil.carrera) {

@@ -70,6 +70,8 @@ En la pestaña **Periodos** crea periodos y marca cuál está activo (`activar_p
 
 `secciones.modalidad` es `presencial` o `semipresencial`. `guardar_ejercicio(json)` guarda ejercicio y clave juntos; `guardar_ejercicios(lista)` guarda varios, todos o ninguno.
 
+En la pantalla **Ejercicios**, editar uno del banco base crea la versión propia del docente. La administradora elige si el cambio va al banco base o solo a sus secciones (opción inicial). «Volver al original» borra la versión propia.
+
 `intentos_reto`, `progreso_fase`, `rondas` y demás se agregan en sus hitos (H2, H3, H4b).
 
 ### Matrícula antes del primer inicio de sesión

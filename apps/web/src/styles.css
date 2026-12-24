@@ -381,3 +381,59 @@ h3 {
 .fila-campos-ancha {
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
+
+textarea.campo {
+  resize: vertical;
+}
+
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.25rem 0;
+}
+
+summary:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.bloque {
+  display: block;
+}
+
+.texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.texto .formula {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.preguntas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.clave,
+.previa {
+  border: 1px dashed var(--borde);
+}
+
+.previa {
+  border-radius: 8px;
+  padding: 0 0.75rem;
+}
+
+.formato {
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+.aviso-formula {
+  color: var(--error);
+}

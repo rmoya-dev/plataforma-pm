@@ -46,7 +46,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] 14 temas y modalidad por sección (16 u 8 semanas)
 - [x] Apertura y cierre por sección, tema y actividad; el estudiante solo ve lo abierto
 - [x] Banco de ejercicios en la base de datos: base, versiones por docente, ocultar y clave protegida (esquema v5)
-- [ ] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios
+- [x] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios (mismo formato del Tutor PM), con vista previa y avisos de fórmulas
 - [ ] Cargar los 114 ejercicios del Tutor PM (fuera del repositorio)
 - [ ] Entrega con foto y calificación manual de 0 a 20 con comentario
 - [ ] Avance, nota ajustada por unidad y exportación

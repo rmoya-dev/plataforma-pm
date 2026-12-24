@@ -2,23 +2,26 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import type { Perfil } from '../datos.ts';
 import { Docentes, Periodos } from './Administracion.tsx';
+import { Banco } from './Banco.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 
 const PESTANAS = [
-  { id: 'secciones', texto: 'Mis secciones' },
-  { id: 'periodos', texto: 'Periodos' },
-  { id: 'docentes', texto: 'Docentes' },
+  { id: 'secciones', texto: 'Mis secciones', soloAdmin: false },
+  { id: 'ejercicios', texto: 'Ejercicios', soloAdmin: false },
+  { id: 'periodos', texto: 'Periodos', soloAdmin: true },
+  { id: 'docentes', texto: 'Docentes', soloAdmin: true },
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
-/** La administradora ve sus secciones (como docente) y además la gestión de periodos y docentes. */
-export function InicioAdmin({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
+/** Secciones y ejercicios para todo docente; periodos y docentes, solo para la administradora. */
+export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [pestana, setPestana] = useState<Pestana>('secciones');
+  const esAdmin = perfil.rol === 'administrador';
 
   return (
     <>
-      <nav className="pestanas" aria-label="Administración">
-        {PESTANAS.map((p) => (
+      <nav className="pestanas" aria-label={esAdmin ? 'Administración' : 'Panel docente'}>
+        {PESTANAS.filter((p) => esAdmin || !p.soloAdmin).map((p) => (
           <button
             key={p.id}
             type="button"
@@ -31,6 +34,7 @@ export function InicioAdmin({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil
         ))}
       </nav>
       {pestana === 'secciones' && <InicioDocente sb={sb} perfil={perfil} />}
+      {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
       {pestana === 'docentes' && <Docentes sb={sb} />}
     </>

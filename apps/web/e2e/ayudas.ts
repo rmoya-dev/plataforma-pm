@@ -131,7 +131,8 @@ export async function revisarPagina(page: Page): Promise<void> {
   expect(desborde, 'desplazamiento horizontal').toBeLessThanOrEqual(0);
   const crudo = await page.evaluate(() => {
     const c = document.body.cloneNode(true) as HTMLElement;
-    c.querySelectorAll('.katex, script, style').forEach((n) => n.remove());
+    // En los campos y ejemplos de código, el docente sí escribe LaTeX a propósito.
+    c.querySelectorAll('.katex, script, style, textarea, code').forEach((n) => n.remove());
     return (c.textContent ?? '').match(/\\[a-zA-Z]+|\$[^$\s][^$]*\$|\^/g) ?? [];
   });
   expect(crudo, 'LaTeX sin renderizar').toEqual([]);
