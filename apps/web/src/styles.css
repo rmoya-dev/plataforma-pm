@@ -360,3 +360,24 @@ h3 {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+.opcion input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.opcion-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.4rem 0;
+}
+
+.acciones-formulario {
+  margin-top: 0.75rem;
+}
+
+.fila-campos-ancha {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}

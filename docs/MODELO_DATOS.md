@@ -58,7 +58,19 @@ Desde entonces, la administradora gestiona todo desde la pestaña **Docentes** d
 
 En la pestaña **Periodos** crea periodos y marca cuál está activo (`activar_periodo`; la base de datos admite uno solo). En local, la semilla ya crea `admin@ejemplo.test`.
 
-`unidades`, `semanas`, `recursos`, `intentos_reto`, `progreso_fase`, `rondas` y demás se agregan en sus hitos (H2, H3, H4b).
+### Temas, aperturas y ejercicios (esquema v5, ADR-0010)
+
+| Tabla | Para qué | Quién escribe |
+|---|---|---|
+| `temas` | Los 14 temas, su unidad y su semana en cada modalidad | Migración |
+| `aperturas` | Desde y hasta cuándo ve una sección cada tema y actividad (`tutor`, `certificacion`). Sin fila, está cerrado | Docente de la sección |
+| `ejercicios` | Banco base (`docente_id` vacío) y ejercicios propios; `reemplaza` apunta al original que sustituyen | Administradora (base) o docente (los suyos) |
+| `ejercicio_claves` | Respuestas de referencia para calificar; el estudiante no puede leerlas | Igual que `ejercicios` |
+| `ejercicios_ocultos` | Lo que un docente quita de sus secciones, sin borrarlo | Cada docente |
+
+`secciones.modalidad` es `presencial` o `semipresencial`. `guardar_ejercicio(json)` guarda ejercicio y clave juntos; `guardar_ejercicios(lista)` guarda varios, todos o ninguno.
+
+`intentos_reto`, `progreso_fase`, `rondas` y demás se agregan en sus hitos (H2, H3, H4b).
 
 ### Matrícula antes del primer inicio de sesión
 

@@ -41,6 +41,17 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Configurar Google OAuth (proyecto de Google Cloud de la responsable) y el proyecto de staging en Supabase
 - [ ] Texto del aviso de privacidad (lo aporta la responsable con la Universidad)
 
+## En curso — H5 Tutor PM: tareas, con H4b temas y fechas (issues #7 y #6)
+- [x] Acuerdo de producto aprobado (24/12/2026) → `docs/ACUERDO_PRODUCTO.md`, ADR-0010
+- [x] 14 temas y modalidad por sección (16 u 8 semanas)
+- [x] Apertura y cierre por sección, tema y actividad; el estudiante solo ve lo abierto
+- [x] Banco de ejercicios en la base de datos: base, versiones por docente, ocultar y clave protegida (esquema v5)
+- [ ] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios
+- [ ] Cargar los 114 ejercicios del Tutor PM (fuera del repositorio)
+- [ ] Entrega con foto y calificación manual de 0 a 20 con comentario
+- [ ] Avance, nota ajustada por unidad y exportación
+- [ ] Chat de ayuda, ficha de estudio y aviso por correo
+
 ## En curso — H2 Motor único (issue #3)
 - [x] Formato de contenido con la clave de respuestas separada → ADR-0009 (propuesta)
 - [x] Motor (`packages/engine`): validación de respuestas, desbloqueo de fases y retos, XP y niveles, unión de avance entre dispositivos, orden aleatorio y validador de contenido, con pruebas unitarias
@@ -48,13 +59,13 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Pantallas del motor: mapa de fases, retos, casos por pasos y repaso de ejercicios resueltos
 - [ ] Teoría, glosario, calculadora flotante y laboratorios interactivos
 - [ ] Guardado del avance (tablas y RLS), con reintentos y uso sin conexión (PWA)
-- [ ] Migrar «Periodo de Tiempo» (33/33 y 480/480), después de cerrar H1
+- [ ] Certificación corta de Modelado exponencial (tema 8), con sus retos
+- [ ] Retos relámpago en vivo, controlados por el docente
 
 ## Siguiente
-- [ ] H3 — Sala en vivo en tiempo real y calificación en servidor
-- [ ] H4 — Migrar las otras 7 certificaciones, una por una
-- [ ] H4b — Estructura del curso (4 unidades, 16 semanas)
-- [ ] H5 — Tutor PM · H6 — Panel docente y registro auxiliar · H6b — Moodle · H7 — Piloto · H8 — Dossier
+- [ ] H3 — Duelos y equipos en vivo, con calificación en servidor
+- [ ] H4 — Certificaciones cortas de los demás temas, una por una
+- [ ] H6 — Panel docente y registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
 
 ## Por aportar por la responsable
-Mapa de unidades y semanas · código del Tutor PM y del juego de los bancos · fecha de inicio del piloto · nombre y subdominio · política de retención de datos.
+Código del juego de los bancos · ejercicios del tema 5 · nombre y subdominio · política de retención de datos.

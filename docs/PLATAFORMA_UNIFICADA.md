@@ -1,5 +1,5 @@
 # Plataforma unificada de certificaciones de aprendizaje
-### Propuesta técnica, metodología y plan de trabajo — v0.7 (lista para entregar a Claude Code)
+### Propuesta técnica, metodología y plan de trabajo — v0.8 (lista para entregar a Claude Code)
 
 | | |
 |---|---|
@@ -202,21 +202,23 @@ Propuesta ligera pero verificable, pensada para un equipo pequeño y para poder 
 
 ## 7. Plan por hitos
 
-| Hito | Objetivo | Criterio de salida |
-|---|---|---|
-| **H0 — Fundamentos** | Repositorio, estructura del monorepo, CI, ambientes, ADR de las decisiones de la sección 10 | CI verde con un «hola mundo»; decisiones aprobadas |
-| **H1 — Modelo de datos, roles y seguridad** | Esquema, roles (administrador / docente / estudiante), multidocencia, autenticación con correo institucional, datos de prueba | Pruebas de seguridad: un estudiante no lee datos de otro y **un docente no ve las secciones de otro** |
-| **H2 — Motor único** | Extraer el motor de «tiempo» (el más reciente) y separar contenido de lógica | La certificación «tiempo» funciona idéntica a la actual (33/33 retos, 480/480 XP) sobre el motor nuevo |
-| **H3 — Sala en vivo en tiempo real** | Rondas, duelos, ranking y equipos por Realtime; calificación en servidor | Sincronía menor a 1 s con 300 clientes simulados |
-| **H4 — Migración de certificaciones** | Convertir las otras 7 a contenido (los datos históricos no se migran: D16) | Las 8 certificaciones en la plataforma |
-| **H4b — Estructura del curso** | Unidades y semanas; ubicar cada recurso (incluido el juego de los bancos) y activarlo por sección | La docente arma su sección y ve el curso por unidad y semana |
-| **H5 — Tutor PM** | Integrar el Tutor PM como módulo | Casos de prueba definidos con la docente; funciona dentro de la plataforma |
-| **H6 — Panel docente, registro auxiliar y analítica** | Seguimiento, registro auxiliar para notas, exportación, tablero de BI | Docente obtiene el registro auxiliar por sección sin tocar la base |
-| **H6b — Publicación en Moodle** *(deseable)* | Enlace desde el aula virtual y, si es sencillo, LTI 1.3 | Recurso publicado en el aula virtual según la política de la Universidad |
-| **H7 — Piloto** | Un curso real con estudiantes, medición y ajustes | Informe de piloto con indicadores |
-| **H8 — Propuesta institucional** | Dossier para la Universidad (ver sección 11) | Documento y demo listos |
+Orden vigente desde el 24/12/2026 (`ACUERDO_PRODUCTO.md`). Los códigos de los hitos no cambian, solo el orden en que se trabajan.
 
-Los tiempos se estiman en H0 con el equipo disponible; **no se comprometen fechas en este borrador.**
+| Orden | Hito | Objetivo | Criterio de salida |
+|---|---|---|---|
+| 1 | **H0 — Fundamentos** | Repositorio, estructura del monorepo, CI, ambientes, ADR de las decisiones de la sección 10 | CI verde con un «hola mundo»; decisiones aprobadas |
+| 2 | **H1 — Modelo de datos, roles y seguridad** | Esquema, roles (administrador / docente / estudiante), multidocencia, autenticación con correo institucional, datos de prueba | Pruebas de seguridad: un estudiante no lee datos de otro y **un docente no ve las secciones de otro** |
+| 3 | **H4b — Temas y fechas** | 14 temas en 4 unidades, para 16 u 8 semanas; apertura y cierre por sección, tema y actividad | El docente abre y cierra temas; el estudiante ve solo lo abierto |
+| 3 | **H5 — Tutor PM: tareas** | Banco de ejercicios editable, entrega con foto, calificación manual, avance y notas; después, chat de ayuda y ficha | Una sección completa el ciclo: tarea, entrega, nota y comentario |
+| 4 | **H2 — Motor y certificaciones cortas** | Motor de retos y primera certificación corta: Modelado exponencial | Se completa en una sesión de clase, guarda el avance y entrega la constancia del tema |
+| 5 | **H3 — Retos en vivo** | Primero retos relámpago controlados por el docente; después, duelos y equipos | Sincronía menor a 1 s con 300 clientes simulados |
+| 6 | **H4 — Más certificaciones cortas** | Los demás temas, uno por uno (los datos históricos no se migran: D16) | Los 14 temas tienen certificación |
+| 7 | **H6 — Panel docente, registro auxiliar y analítica** | Seguimiento, registro auxiliar para notas, exportación, tablero de BI | Docente obtiene el registro auxiliar por sección sin tocar la base |
+| 8 | **H7 — Piloto** | Enero y febrero: una sección semipresencial de la responsable. Marzo: ciclo regular | Informe de piloto con indicadores |
+| 9 | **H8 — Propuesta institucional** | Dossier para la Universidad (ver sección 11) | Documento y demo listos |
+| — | **H6b — Publicación en Moodle** *(deseable)* | Enlace desde el aula virtual y, si es sencillo, LTI 1.3 | Recurso publicado en el aula virtual según la política de la Universidad |
+
+Las fechas meta están en `ACUERDO_PRODUCTO.md`, sección 8.
 
 ---
 
@@ -306,7 +308,7 @@ Los tiempos se estiman en H0 con el equipo disponible; **no se comprometen fecha
 | ID | Decisión | Opciones | Recomendación | Quién decide |
 |---|---|---|---|---|
 | D1 | ¿Dónde residen los datos? | Dentro / fuera de la Universidad | **Resuelta:** pueden residir dentro o fuera. Se mantiene aviso de privacidad y consentimiento | Flor |
-| D2 | ¿Con qué certificación se prueba primero el motor nuevo? | — | **Resuelta:** Periodo de Tiempo (la más reciente); las demás se migran una por una cuando la primera funcione | Flor |
+| D2 | ¿Con qué certificación se prueba primero el motor nuevo? | — | **Cambiada (24/12/2026):** Modelado exponencial, que abre la unidad 3; ver `ACUERDO_PRODUCTO.md` | Flor |
 | D3 | ¿Qué iniciativa complementaria se integra primero? | — | **Resuelta:** Tutor PM (código por recibir); luego el juego de los bancos y otras por unidad | Flor |
 | D4 | ¿Dominio propio? | — | **Resuelta:** subdominio propio sin costo por ahora | Flor |
 | D5 | ¿AulaSegura, SARA, tutor APA y Notion? | — | **Resuelta:** fuera; la plataforma es solo del curso de Pensamiento Matemático | Flor |
@@ -314,12 +316,12 @@ Los tiempos se estiman en H0 con el equipo disponible; **no se comprometen fecha
 | D7 | ¿Cómo inician sesión los estudiantes? | — | **Resuelta:** con correo institucional; la lista de Moodle (nombres, correos y otros campos) se puede importar para el registro auxiliar | Flor |
 | D8 | ¿Se publica en Moodle? | — | **Resuelta (no urgente):** deseable por política de la Universidad; se hace si resulta sencillo (hito H6b) | Flor |
 | D9 | ¿Backend: Firebase o Supabase? | Firebase (Auth + Firestore + Functions) / Supabase (Postgres + Auth + Realtime) | **Resuelta: Supabase.** Se conserva el comparativo de abajo como registro de la decisión | Flor |
-| D10 | ¿Quién crea y edita los contenidos? | Solo administradora / editor visual / cualquier docente | **Resuelta:** solo la administradora; el contenido vive en el repositorio (contenido como código). Los docentes eligen qué activar. Editor visual: evaluar después del piloto | Flor |
+| D10 | ¿Quién crea y edita los contenidos? | Solo administradora / editor visual / cualquier docente | **Cambiada (24/12/2026):** cada docente edita ejercicios desde la plataforma, para sus secciones; teoría y gráficas siguen como código (ADR-0010) | Flor |
 | D11 | ¿Cómo se usan los resultados en la nota? | Formativo / parte de la nota / ambos | **Resuelta:** ambos, por actividad (RF-16). Las calificadas se validan en servidor | Flor |
 | D12 | ¿Qué proveedor de cuentas tiene la Universidad? | Google / Microsoft / mixto | **Resuelta:** Google. Inicio de sesión con Google restringido al dominio institucional; enlace por correo como respaldo | Flor |
 | D13 | ¿En qué cuentas se crean GitHub, Supabase y hosting? | Personal / proyecto nuevo / institucional | **Resuelta:** cuenta personal de Flor con transferencia posterior (riesgo R10; ver ADR-0006). *Nota del analista: se recomendó una cuenta nueva del proyecto porque facilita la transferencia; la decisión de la responsable prevalece* | Flor |
-| D14 | ¿Escala del piloto? | Solo mis secciones / 5 a 10 docentes / despliegue amplio | **Resuelta:** 5 a 10 docentes y 300 a 500 estudiantes. Implica multidocencia desde el inicio y **plan Pro de Supabase desde el piloto** | Flor |
-| D15 | ¿Qué es el Tutor PM? | Chatbot con IA / reglas / por definir | **Pendiente de código:** se define al recibirlo (costo por uso, privacidad y dónde corre) | Flor |
+| D14 | ¿Escala del piloto? | Solo mis secciones / 5 a 10 docentes / despliegue amplio | **Cambiada (24/12/2026):** primero solo la responsable; después, otros docentes. Se mantiene la multidocencia | Flor |
+| D15 | ¿Qué es el Tutor PM? | Chatbot con IA / reglas / por definir | **Resuelta (24/12/2026):** tareas asíncronas con foto y calificación manual del docente, banco editable y chat de ayuda; ver `ACUERDO_PRODUCTO.md` | Flor |
 | D16 | ¿Qué se hace con los datos históricos de las hojas? | Empezar de cero / migrar resultados / migrar todo | **Resuelta:** empezar de cero; las hojas quedan como archivo | Flor |
 | D17 | ¿Se mantiene el bono por rapidez en las rondas relámpago (hasta 4 de 10 XP por pregunta)? | Mantener / quitar / configurable por sección | **Resuelta:** se mantiene como está en la versión actual | Flor |
 | D18 | ¿Qué nombre muestra el ranking, ahora que los datos salen de la cuenta institucional y no se pide apodo? | Nombre + inicial / nombre completo / solo primer nombre | **Resuelta:** nombre y la inicial del apellido (p. ej. «María Q.»); nunca el nombre completo. Se elimina el apodo | Flor |
@@ -388,6 +390,7 @@ El **juego de los bancos** y el **Tutor PM** se agregarán a `legacy/` cuando lo
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 0.8 | 24/12/2026 | Se aprueba [`ACUERDO_PRODUCTO.md`](ACUERDO_PRODUCTO.md), que prevalece sobre este documento. Cambian D2, D10, D14 y el orden de los hitos; se resuelve D15; el contenido se ordena por tema para 16 u 8 semanas (ADR-0010). |
 | 0.1 | 21/11/2026 | Primer borrador: diagnóstico, opciones, arquitectura, metodología, hitos, backlog y riesgos. |
 | 0.7 | 21/11/2026 | ADR-0001 a ADR-0008 aprobados. Nuevas decisiones D17 (se mantiene el bono por rapidez), D18 (ranking con nombre e inicial; sin apodo) y D19 (repositorio público). |
 | 0.6 | 21/11/2026 | Correcciones de H0: número real de scripts de prueba (26 y un archivo de datos); H4 y el backlog ya no hablan de migrar datos de Sheets (D16); se agregan la revisión técnica de `legacy/` (`docs/REVISION_LEGACY.md`) y ADR-0008 (capacidad de Supabase Pro). |
