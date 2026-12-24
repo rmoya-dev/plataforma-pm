@@ -32,7 +32,7 @@ Copia `.env.example` como `.env` y pon en `VITE_SUPABASE_PUBLISHABLE_KEY` la `PU
 npm run dev
 ```
 
-Abre http://localhost:5173. Debe decir «Conectado · esquema v1».
+Abre http://localhost:5173. Debe decir «Conectado · esquema v6».
 
 > Supabase local usa los puertos **556xx** (API en 55621, Studio en 55623) para no chocar con otros proyectos locales.
 
@@ -47,6 +47,10 @@ Abre http://localhost:5173. Debe decir «Conectado · esquema v1».
 | `npm run db:reset` | Borra la base local y aplica migraciones y semilla |
 | `npx supabase test db` | Pruebas de base de datos (pgTAP) |
 | `npm run db:stop` | Apaga Supabase local |
+
+## Publicar en la nube
+
+Pasos y valores: [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
 ## Reglas
 - Nunca subas secretos (`.env` está ignorado) ni datos reales de estudiantes.

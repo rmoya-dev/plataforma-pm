@@ -1,7 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { errorDeIngreso, sinError } from './errorIngreso.ts';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const clavePublica = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+// Se lee antes de crear el cliente, que también procesa la dirección.
+export const ERROR_INGRESO = errorDeIngreso(window.location.href);
+if (ERROR_INGRESO) window.history.replaceState(null, '', sinError(window.location.href));
 
 /** Cliente de Supabase, o `null` si faltan las variables de entorno (ver `.env.example`). */
 export const supabase: SupabaseClient | null =
@@ -21,6 +26,12 @@ export const DOMINIOS_PERMITIDOS: readonly string[] = (
 
 /** El inicio con Google se muestra solo cuando el proveedor está configurado en Supabase. */
 export const GOOGLE_HABILITADO = import.meta.env.VITE_GOOGLE_HABILITADO === 'true';
+
+/**
+ * El enlace por correo necesita un servicio de correo propio en la nube: el de Supabase solo escribe al equipo
+ * del proyecto. Se puede ocultar mientras no exista, pero solo si Google está disponible.
+ */
+export const CORREO_HABILITADO = !GOOGLE_HABILITADO || import.meta.env.VITE_CORREO_HABILITADO !== 'false';
 
 export type EstadoServidor =
   { tipo: 'sin-configurar' } | { tipo: 'sin-conexion'; detalle: string } | { tipo: 'conectado'; version: number };

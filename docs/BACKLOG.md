@@ -38,8 +38,12 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] e2e del flujo con Supabase local y Mailpit (también en la CI)
 - [x] Interfaz docente: importar el CSV de Moodle (español o inglés; coma, punto y coma o tabulación), ver la lista, corregir la carrera y quitar estudiantes; función `importar_matriculas` (esquema v3)
 - [x] Interfaz de administración: periodos (un solo activo) y alta de docentes por correo, también antes de su primer ingreso (esquema v4)
+- [x] Preparación para la nube: guía de despliegue, cabeceras de seguridad, mensajes de error al volver de Google y opción de ocultar el enlace por correo → `docs/DESPLIEGUE.md`
+- [ ] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados (los usa el ranking)
+- [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
 - [ ] Configurar Google OAuth (proyecto de Google Cloud de la responsable) y el proyecto de staging en Supabase
-- [ ] Texto del aviso de privacidad (lo aporta la responsable con la Universidad)
+- [x] Borrador completo del aviso de privacidad → `docs/AVISO_PRIVACIDAD.md`
+- [ ] La Universidad aprueba el aviso y se completan sus datos pendientes (responsable, contacto, plazo)
 
 ## En curso — H5 Tutor PM: tareas, con H4b temas y fechas (issues #7 y #6)
 - [x] Acuerdo de producto aprobado (24/12/2026) → `docs/ACUERDO_PRODUCTO.md`, ADR-0010

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 /**
  * Aviso de privacidad (Ley 29733).
- * BORRADOR: el texto definitivo lo aporta la responsable con la Universidad (docs/BACKLOG.md).
+ * BORRADOR: falta la aprobación de la Universidad. Texto completo y datos pendientes en docs/AVISO_PRIVACIDAD.md.
  */
 export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promise<void>; onSalir: () => void }) {
   const [acepto, setAcepto] = useState(false);
@@ -27,14 +27,18 @@ export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promi
       <p>Para usar la plataforma del curso de Pensamiento Matemático guardamos solo lo necesario:</p>
       <ul>
         <li>tu nombre y tu correo institucional, que vienen de tu cuenta de la Universidad;</li>
-        <li>tu carrera, para el duelo por equipos;</li>
+        <li>tu carrera, para mostrarte los ejercicios que te corresponden y formar equipos;</li>
         <li>tu avance en las actividades, tus respuestas y las fotos de los ejercicios que entregues.</li>
       </ul>
       <p>
-        Tu docente ve tu nombre, tu correo y tu avance. Tus compañeros solo ven tu nombre y la inicial de tu apellido en
-        el ranking; nunca tu correo.
+        Tu docente y la administradora de la plataforma ven tu nombre, tu correo, tu avance, tus entregas y tus notas.
+        Tus compañeros solo ven tu nombre y la inicial de tu apellido en el ranking; nunca tu correo.
       </p>
-      <p>Puedes pedir a tu docente que corrija tus datos.</p>
+      <p>
+        Los datos se guardan en un servicio en la nube, con servidores fuera del Perú. No se venden ni se usan para
+        publicidad.
+      </p>
+      <p>Puedes pedir a tu docente ver, corregir o eliminar tus datos.</p>
 
       <label className="casilla">
         <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
