@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "packages/engine" }, { "path": "apps/web" }]
+  "references": [{ "path": "packages/engine" }, { "path": "content" }, { "path": "apps/web" }]
 }

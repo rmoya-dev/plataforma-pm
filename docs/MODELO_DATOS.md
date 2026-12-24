@@ -131,6 +131,15 @@ Funciones auxiliares (`security definer`, sin exponer datos): `es_admin()`, `es_
 
 Nadie puede cambiar su propio rol. Ningún estudiante puede leer el correo de otro.
 
+### Avance de las certificaciones (esquema v7)
+
+| Tabla | Contenido | Quién la lee |
+|---|---|---|
+| `certificaciones` | Clave, tema y lista de retos de cada certificación de `content/` (una prueba comprueba que coincidan) | Cualquier cuenta que ingresó |
+| `avances` | Retos resueltos por estudiante, sección y certificación, y fecha en que se completó | El propio estudiante, el docente de la sección y la administradora |
+
+Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certificacion, retos)`, que exige consentimiento, matrícula y que el tema se haya abierto. **El avance solo crece**: al llegar datos de dos dispositivos se unen. Se acepta también cuando el tema ya cerró, porque pudo resolverse sin conexión. No es una nota: el navegador valida las respuestas (ADR-0009).
+
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 
 Con datos **ficticios**: 2 docentes, 3 secciones, 6 estudiantes.

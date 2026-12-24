@@ -6,7 +6,7 @@
  * - `ClaveCertificacion`: respuestas y todo texto que las revela (pistas,
  *   explicaciones, guías y dictámenes).
  *
- * Los textos admiten HTML simple y LaTeX entre `$…$` o `$$…$$`.
+ * Los textos son texto plano con LaTeX entre `$…$` (sin HTML).
  */
 
 export interface Certificacion {

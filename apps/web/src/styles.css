@@ -511,3 +511,74 @@ summary:focus-visible {
 .barra {
   margin-top: 1rem;
 }
+
+h4 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.fases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.progreso {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--acento);
+}
+
+.grafica {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* La gráfica no se arrastra: así el dedo desplaza la página al pasar por encima. */
+.grafica-lienzo {
+  position: relative;
+  height: 13rem;
+  pointer-events: none;
+}
+
+.deslizador {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--acento);
+}
+
+.lectura {
+  min-height: 3em;
+}
+
+.reto,
+.laboratorio {
+  border-top: 1px solid var(--borde);
+  margin-top: 1rem;
+}
+
+.paso {
+  margin-top: 1rem;
+}
+
+.alternativa {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+}
+
+.alternativa-correcta:disabled {
+  border-color: var(--ok);
+  box-shadow: inset 0 0 0 1px var(--ok);
+  opacity: 1;
+}
+
+.explicacion {
+  border-left: 3px solid var(--ok);
+  padding-left: 0.75rem;
+}
+
+.idea {
+  border: 1px solid var(--borde);
+}

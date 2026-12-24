@@ -4,12 +4,14 @@ import type { Perfil } from '../datos.ts';
 import { Docentes, Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
 import { Calificar } from './Calificar.tsx';
+import { CertificacionesDocente } from './CertificacionesDocente.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 
 const PESTANAS = [
   { id: 'secciones', texto: 'Mis secciones', soloAdmin: false },
   { id: 'calificar', texto: 'Calificar', soloAdmin: false },
   { id: 'ejercicios', texto: 'Ejercicios', soloAdmin: false },
+  { id: 'certificaciones', texto: 'Certificaciones', soloAdmin: false },
   { id: 'periodos', texto: 'Periodos', soloAdmin: true },
   { id: 'docentes', texto: 'Docentes', soloAdmin: true },
 ] as const;
@@ -38,6 +40,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
       {pestana === 'secciones' && <InicioDocente sb={sb} perfil={perfil} />}
       {pestana === 'calificar' && <Calificar sb={sb} perfil={perfil} />}
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
+      {pestana === 'certificaciones' && <CertificacionesDocente sb={sb} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
       {pestana === 'docentes' && <Docentes sb={sb} />}
     </>
