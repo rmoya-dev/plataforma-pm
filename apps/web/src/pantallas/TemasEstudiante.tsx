@@ -13,7 +13,17 @@ import {
 } from '../temas.ts';
 
 /** Temas que el docente ya abrió. Los demás ni siquiera llegan del servidor. */
-export function TemasEstudiante({ sb, seccionId, nombre }: { sb: SupabaseClient; seccionId: string; nombre: string }) {
+export function TemasEstudiante({
+  sb,
+  seccionId,
+  nombre,
+  onAbrir,
+}: {
+  sb: SupabaseClient;
+  seccionId: string;
+  nombre: string;
+  onAbrir: (tema: Tema) => void;
+}) {
   const [carga, setCarga] = useState<{ temas: Tema[]; aperturas: Apertura[]; ahora: Date } | null>(null);
   const [error, setError] = useState(false);
 
@@ -71,6 +81,20 @@ export function TemasEstudiante({ sb, seccionId, nombre }: { sb: SupabaseClient;
                       </span>
                     );
                   })}
+                {carga.aperturas.some(
+                  (a) => a.tema === t.numero && a.actividad === 'tutor' && estadoApertura(a, carga.ahora) === 'abierta',
+                ) && (
+                  <div className="acciones">
+                    <button
+                      type="button"
+                      className="boton boton-principal"
+                      aria-label={`Ver ejercicios de ${t.titulo}`}
+                      onClick={() => onAbrir(t)}
+                    >
+                      Ver ejercicios
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -57,8 +57,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.2.0
-      - name: Levantar Supabase local (base, Auth, API y Mailpit)
-        run: supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Levantar Supabase local (base, Auth, API, fotos y Mailpit)
+        run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Escribir .env con los valores de Supabase local
         run: |
           eval "$(supabase status -o env)"

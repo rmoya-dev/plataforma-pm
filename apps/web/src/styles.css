@@ -435,3 +435,79 @@ summary:focus-visible {
 .aviso-formula {
   color: var(--error);
 }
+
+.fotos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.foto {
+  margin: 0;
+  min-width: 0;
+}
+
+.foto-marco {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+}
+
+.foto-marco:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.foto-hoja {
+  position: relative;
+  overflow: hidden;
+}
+
+.foto-hoja img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+}
+
+.foto figcaption {
+  margin-top: 0.5rem;
+}
+
+.miniaturas {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.miniaturas li {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.miniaturas img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.campo-nota {
+  max-width: 6rem;
+  font-size: 1.25rem;
+}
+
+.nota-final {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.barra {
+  margin-top: 1rem;
+}

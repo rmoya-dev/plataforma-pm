@@ -3,17 +3,19 @@ import { useState } from 'react';
 import type { Perfil } from '../datos.ts';
 import { Docentes, Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
+import { Calificar } from './Calificar.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 
 const PESTANAS = [
   { id: 'secciones', texto: 'Mis secciones', soloAdmin: false },
+  { id: 'calificar', texto: 'Calificar', soloAdmin: false },
   { id: 'ejercicios', texto: 'Ejercicios', soloAdmin: false },
   { id: 'periodos', texto: 'Periodos', soloAdmin: true },
   { id: 'docentes', texto: 'Docentes', soloAdmin: true },
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
-/** Secciones y ejercicios para todo docente; periodos y docentes, solo para la administradora. */
+/** Secciones, entregas y ejercicios para todo docente; periodos y docentes, solo para la administradora. */
 export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [pestana, setPestana] = useState<Pestana>('secciones');
   const esAdmin = perfil.rol === 'administrador';
@@ -34,6 +36,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
         ))}
       </nav>
       {pestana === 'secciones' && <InicioDocente sb={sb} perfil={perfil} />}
+      {pestana === 'calificar' && <Calificar sb={sb} perfil={perfil} />}
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
       {pestana === 'docentes' && <Docentes sb={sb} />}

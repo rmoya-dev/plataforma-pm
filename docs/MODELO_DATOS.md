@@ -70,6 +70,17 @@ En la pestaña **Periodos** crea periodos y marca cuál está activo (`activar_p
 
 `secciones.modalidad` es `presencial` o `semipresencial`. `guardar_ejercicio(json)` guarda ejercicio y clave juntos; `guardar_ejercicios(lista)` guarda varios, todos o ninguno.
 
+### Entregas y calificación (esquema v6, ADR-0011)
+
+`entregas` tiene una fila por estudiante, sección y ejercicio: copia del enunciado, rutas de las fotos, fecha de envío, nota (0 a 20), comentario, quién calificó y cuándo. La leen su autor, el docente de la sección y la administradora; **nadie la escribe directamente**:
+
+| Función | Quién | Qué comprueba |
+|---|---|---|
+| `entregar(ejercicio, sección, fotos)` | Estudiante | Consentimiento, ejercicio abierto en su sección, de 1 a 3 fotos propias ya subidas, y que no tenga nota |
+| `calificar_entrega(entrega, nota, comentario, versión)` | Docente de la sección o administradora | Nota entera de 0 a 20 y que las fotos no hayan cambiado desde que las abrió |
+
+Las fotos están en el almacén privado `entregas`, con la misma regla de lectura. La nota y el comentario siguen visibles para el estudiante aunque el tema se cierre.
+
 En la pantalla **Ejercicios**, editar uno del banco base crea la versión propia del docente. La administradora elige si el cambio va al banco base o solo a sus secciones (opción inicial). «Volver al original» borra la versión propia.
 
 `intentos_reto`, `progreso_fase`, `rondas` y demás se agregan en sus hitos (H2, H3, H4b).
