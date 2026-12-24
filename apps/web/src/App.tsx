@@ -177,5 +177,5 @@ function ConSesion({ sb, sesion, onSalir }: { sb: SupabaseClient; sesion: Sessio
     return <SinMatricula onReintentar={recargar} />;
   }
 
-  return <InicioEstudiante perfil={perfil} secciones={secciones} />;
+  return <InicioEstudiante sb={sb} perfil={perfil} secciones={secciones} />;
 }

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Modalidad } from './temas.ts';
 
 export type Rol = 'administrador' | 'docente' | 'estudiante';
 export type Carrera = 'derecho' | 'psicologia' | 'otra';
@@ -29,6 +30,7 @@ export interface Seccion {
   nombre: string;
   periodo_id: string;
   docente_id: string;
+  modalidad: Modalidad;
 }
 
 export interface SeccionConConteo extends Seccion {
@@ -64,7 +66,7 @@ export async function elegirCarrera(sb: SupabaseClient, id: string, carrera: Car
 export async function misSecciones(sb: SupabaseClient): Promise<Seccion[]> {
   const { data, error } = await sb
     .from('secciones')
-    .select('id, nombre, periodo_id, docente_id')
+    .select('id, nombre, periodo_id, docente_id, modalidad')
     .order('nombre', { ascending: true });
   falla(error);
   return (data ?? []) as Seccion[];
@@ -74,7 +76,7 @@ export async function misSecciones(sb: SupabaseClient): Promise<Seccion[]> {
 export async function seccionesDocente(sb: SupabaseClient, docenteId: string): Promise<SeccionConConteo[]> {
   const { data, error } = await sb
     .from('secciones')
-    .select('id, nombre, periodo_id, docente_id, matriculas(count)')
+    .select('id, nombre, periodo_id, docente_id, modalidad, matriculas(count)')
     .eq('docente_id', docenteId)
     .order('nombre', { ascending: true });
   falla(error);
@@ -83,6 +85,7 @@ export async function seccionesDocente(sb: SupabaseClient, docenteId: string): P
     nombre: s.nombre,
     periodo_id: s.periodo_id,
     docente_id: s.docente_id,
+    modalidad: s.modalidad,
     estudiantes: s.matriculas[0]?.count ?? 0,
   }));
 }
@@ -95,7 +98,7 @@ export async function periodos(sb: SupabaseClient): Promise<Periodo[]> {
 
 export async function crearSeccion(
   sb: SupabaseClient,
-  datos: { periodo_id: string; docente_id: string; nombre: string },
+  datos: { periodo_id: string; docente_id: string; nombre: string; modalidad: Modalidad },
 ): Promise<void> {
   const { error } = await sb.from('secciones').insert({ ...datos, nombre: datos.nombre.trim() });
   if (error?.code === '23505') throw new Error('Ya existe una sección con ese nombre en el periodo.');

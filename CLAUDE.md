@@ -5,10 +5,10 @@ Instrucciones para Claude Code. Léelas completas antes de tocar nada.
 ## 1. Qué es este proyecto
 Una plataforma web única para el curso de **Pensamiento Matemático** (Universidad Continental; 16 semanas, 4 unidades; estudiantes de Derecho y Psicología). Reúne todos los recursos del curso —las «certificaciones» interactivas, el Tutor PM, el juego de los bancos y otras iniciativas— organizados por unidad y semana. Es **multidocente**: cada docente tiene sus propias secciones y estudiantes y no ve los de otro.
 
-La especificación completa está en `docs/PLATAFORMA_UNIFICADA.md` (v0.7). **Esa es la fuente de verdad.** Si algo aquí y allá difiere, gana el documento; avisa a la responsable y corrige este archivo.
+El objetivo y el alcance vigentes están en `docs/ACUERDO_PRODUCTO.md` (aprobado el 24/12/2026), que **prevalece** sobre la especificación completa, `docs/PLATAFORMA_UNIFICADA.md` (v0.8). **Esas son las fuentes de verdad.** Si algo aquí y allá difiere, gana el documento; avisa a la responsable y corrige este archivo.
 
 ## 2. Orden de lectura
-1. `docs/PLATAFORMA_UNIFICADA.md` (secciones 3, 5, 7, 8, 10, 13).
+1. `docs/ACUERDO_PRODUCTO.md` y luego `docs/PLATAFORMA_UNIFICADA.md` (secciones 3, 5, 7, 8, 10, 13).
 2. `docs/adr/` (decisiones tomadas; no las reabras sin una nueva ADR).
 3. `legacy/` (código existente, **solo referencia**: ver sección 6).
 
@@ -16,10 +16,10 @@ La especificación completa está en `docs/PLATAFORMA_UNIFICADA.md` (v0.7). **Es
 - Backend: **Supabase** (PostgreSQL + Auth + Realtime + Edge Functions). Front: **React + TypeScript + Vite (PWA)**, hosting estático (Cloudflare Pages). Repositorio **público** en GitHub (sin secretos ni datos de estudiantes), CI con GitHub Actions. Pruebas: Vitest + Playwright.
 - Inicio de sesión: **Google con la cuenta institucional**, restringido al dominio de la Universidad; respaldo por enlace de correo. Importación opcional de la lista de Moodle (CSV con nombres y correos).
 - Roles: administrador (al inicio, Flor), docente, estudiante. Seguridad por fila (RLS): el estudiante solo ve lo suyo; **el docente solo ve sus secciones**.
-- El contenido es **código** (carpeta `content/`), editado solo por la administradora. Los docentes eligen qué activar por sección. No hay editor visual en el MVP.
+- Teoría, gráficas y simulaciones son **código** (carpeta `content/`). Los **ejercicios** viven en la base de datos y cada docente los edita para sus secciones; también abre y cierra temas con fechas (ADR-0010). El banco del Tutor PM y sus respuestas nunca van al repositorio.
 - Cada actividad es **formativa** o **calificada**, por sección. En las calificadas y en las rondas en vivo **la respuesta correcta nunca viaja al navegador**: la valida una función en servidor.
 - Alcance: solo el curso de Pensamiento Matemático. Fuera: tutor APA, AulaSegura, SARA, Notion/UTEA.
-- Primera certificación a migrar: **«Periodo de Tiempo»** (Unidad 04, Semana 14). Datos históricos: empezar de cero.
+- Orden: primero las tareas del Tutor PM; luego certificaciones cortas, empezando por **Modelado exponencial** (tema 8). Datos históricos: empezar de cero.
 - Los servicios se crean con la cuenta personal de la responsable y se transferirán después (ver ADR-0006 y riesgo R10).
 
 ## 4. Cómo trabajar (metodología)

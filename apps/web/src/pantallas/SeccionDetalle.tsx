@@ -13,6 +13,7 @@ import {
 } from '../datos.ts';
 import { leerCsvMoodle, type FilaMoodle, type Problema } from '../moodle.ts';
 import { DOMINIOS_PERMITIDOS } from '../supabase.ts';
+import { TemasSeccion } from './TemasSeccion.tsx';
 
 export function SeccionDetalle({
   sb,
@@ -125,6 +126,8 @@ export function SeccionDetalle({
           </ul>
         )}
       </section>
+
+      <TemasSeccion sb={sb} seccionId={seccion.id} modalidadInicial={seccion.modalidad} />
 
       <ImportarMoodle sb={sb} seccionId={seccion.id} onImportado={recargar} />
     </>

@@ -30,3 +30,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 .tsbuild/
+
+# Documentos oficiales del curso (el repositorio es publico)
+Datos referencia/

@@ -9,6 +9,7 @@ import {
   type Periodo,
   type SeccionConConteo,
 } from '../datos.ts';
+import { NOMBRE_MODALIDAD, type Modalidad } from '../temas.ts';
 import { SeccionDetalle } from './SeccionDetalle.tsx';
 
 export function InicioDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
@@ -100,6 +101,7 @@ function NuevaSeccion({
 }) {
   const [nombre, setNombre] = useState('');
   const [periodoId, setPeriodoId] = useState('');
+  const [modalidad, setModalidad] = useState<Modalidad>('presencial');
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
 
@@ -111,7 +113,7 @@ function NuevaSeccion({
     setGuardando(true);
     setMensaje(null);
     try {
-      await crearSeccion(sb, { periodo_id: elegido, docente_id: perfil.id, nombre });
+      await crearSeccion(sb, { periodo_id: elegido, docente_id: perfil.id, nombre, modalidad });
       setMensaje({ ok: true, texto: `Sección «${nombre.trim()}» creada.` });
       setNombre('');
       onCreada();
@@ -142,6 +144,21 @@ function NuevaSeccion({
           {periodos.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nombre}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="modalidad-nueva" className="etiqueta">
+          Modalidad
+        </label>
+        <select
+          id="modalidad-nueva"
+          className="campo"
+          value={modalidad}
+          onChange={(e) => setModalidad(e.target.value as Modalidad)}
+        >
+          {(Object.keys(NOMBRE_MODALIDAD) as Modalidad[]).map((m) => (
+            <option key={m} value={m}>
+              {NOMBRE_MODALIDAD[m]}
             </option>
           ))}
         </select>

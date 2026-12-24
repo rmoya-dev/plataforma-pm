@@ -1,6 +1,6 @@
 # ADR-0002 — Contenido como código, editado solo por la administradora
 
-- **Estado:** Aceptada (aprobada por la responsable el 2026-11-21)
+- **Estado:** Aceptada (aprobada por la responsable el 2026-11-21). Modificada por ADR-0010: los ejercicios pasan a la base de datos
 - **Fecha:** 2026-11-21
 - **Decide:** Flor Tapia
 
