@@ -407,8 +407,6 @@ summary:focus-visible {
 }
 
 .texto .formula {
-  display: inline-block;
-  vertical-align: middle;
   white-space: normal;
 }
 

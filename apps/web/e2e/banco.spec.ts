@@ -62,8 +62,10 @@ test.describe('banco de ejercicios (H5)', () => {
       await page.getByLabel('Tema', { exact: true }).selectOption('14');
       await expect(visibles).toContainText('Pegado uno');
       await visibles.getByText('Pegado uno').click();
-      await expect(visibles.locator('.katex').first()).toBeVisible();
-      await expect(visibles.getByText('Clave de respuestas (solo la ves tú)')).toBeVisible();
+      // El banco puede tener más ejercicios: se mira solo el recién pegado.
+      const pegado = visibles.getByRole('listitem').filter({ hasText: 'Pegado uno' });
+      await expect(pegado.locator('.katex').first()).toBeVisible();
+      await expect(pegado.getByText('Clave de respuestas (solo la ves tú)')).toBeVisible();
       await revisarPagina(page);
 
       // El filtro por carrera muestra lo que ve cada una.
