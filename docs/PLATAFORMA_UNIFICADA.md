@@ -202,21 +202,23 @@ Propuesta ligera pero verificable, pensada para un equipo pequeño y para poder 
 
 ## 7. Plan por hitos
 
-| Hito | Objetivo | Criterio de salida |
-|---|---|---|
-| **H0 — Fundamentos** | Repositorio, estructura del monorepo, CI, ambientes, ADR de las decisiones de la sección 10 | CI verde con un «hola mundo»; decisiones aprobadas |
-| **H1 — Modelo de datos, roles y seguridad** | Esquema, roles (administrador / docente / estudiante), multidocencia, autenticación con correo institucional, datos de prueba | Pruebas de seguridad: un estudiante no lee datos de otro y **un docente no ve las secciones de otro** |
-| **H2 — Motor único** | Extraer el motor de «tiempo» (el más reciente) y separar contenido de lógica | La certificación «tiempo» funciona idéntica a la actual (33/33 retos, 480/480 XP) sobre el motor nuevo |
-| **H3 — Sala en vivo en tiempo real** | Rondas, duelos, ranking y equipos por Realtime; calificación en servidor | Sincronía menor a 1 s con 300 clientes simulados |
-| **H4 — Migración de certificaciones** | Convertir las otras 7 a contenido (los datos históricos no se migran: D16) | Las 8 certificaciones en la plataforma |
-| **H4b — Estructura del curso** | Unidades y semanas; ubicar cada recurso (incluido el juego de los bancos) y activarlo por sección | La docente arma su sección y ve el curso por unidad y semana |
-| **H5 — Tutor PM** | Integrar el Tutor PM como módulo | Casos de prueba definidos con la docente; funciona dentro de la plataforma |
-| **H6 — Panel docente, registro auxiliar y analítica** | Seguimiento, registro auxiliar para notas, exportación, tablero de BI | Docente obtiene el registro auxiliar por sección sin tocar la base |
-| **H6b — Publicación en Moodle** *(deseable)* | Enlace desde el aula virtual y, si es sencillo, LTI 1.3 | Recurso publicado en el aula virtual según la política de la Universidad |
-| **H7 — Piloto** | Un curso real con estudiantes, medición y ajustes | Informe de piloto con indicadores |
-| **H8 — Propuesta institucional** | Dossier para la Universidad (ver sección 11) | Documento y demo listos |
+Orden vigente desde el 24/12/2026 (`ACUERDO_PRODUCTO.md`). Los códigos de los hitos no cambian, solo el orden en que se trabajan.
 
-Los tiempos se estiman en H0 con el equipo disponible; **no se comprometen fechas en este borrador.**
+| Orden | Hito | Objetivo | Criterio de salida |
+|---|---|---|---|
+| 1 | **H0 — Fundamentos** | Repositorio, estructura del monorepo, CI, ambientes, ADR de las decisiones de la sección 10 | CI verde con un «hola mundo»; decisiones aprobadas |
+| 2 | **H1 — Modelo de datos, roles y seguridad** | Esquema, roles (administrador / docente / estudiante), multidocencia, autenticación con correo institucional, datos de prueba | Pruebas de seguridad: un estudiante no lee datos de otro y **un docente no ve las secciones de otro** |
+| 3 | **H4b — Temas y fechas** | 14 temas en 4 unidades, para 16 u 8 semanas; apertura y cierre por sección, tema y actividad | El docente abre y cierra temas; el estudiante ve solo lo abierto |
+| 3 | **H5 — Tutor PM: tareas** | Banco de ejercicios editable, entrega con foto, calificación manual, avance y notas; después, chat de ayuda y ficha | Una sección completa el ciclo: tarea, entrega, nota y comentario |
+| 4 | **H2 — Motor y certificaciones cortas** | Motor de retos y primera certificación corta: Modelado exponencial | Se completa en una sesión de clase, guarda el avance y entrega la constancia del tema |
+| 5 | **H3 — Retos en vivo** | Primero retos relámpago controlados por el docente; después, duelos y equipos | Sincronía menor a 1 s con 300 clientes simulados |
+| 6 | **H4 — Más certificaciones cortas** | Los demás temas, uno por uno (los datos históricos no se migran: D16) | Los 14 temas tienen certificación |
+| 7 | **H6 — Panel docente, registro auxiliar y analítica** | Seguimiento, registro auxiliar para notas, exportación, tablero de BI | Docente obtiene el registro auxiliar por sección sin tocar la base |
+| 8 | **H7 — Piloto** | Enero y febrero: una sección semipresencial de la responsable. Marzo: ciclo regular | Informe de piloto con indicadores |
+| 9 | **H8 — Propuesta institucional** | Dossier para la Universidad (ver sección 11) | Documento y demo listos |
+| — | **H6b — Publicación en Moodle** *(deseable)* | Enlace desde el aula virtual y, si es sencillo, LTI 1.3 | Recurso publicado en el aula virtual según la política de la Universidad |
+
+Las fechas meta están en `ACUERDO_PRODUCTO.md`, sección 8.
 
 ---
 
