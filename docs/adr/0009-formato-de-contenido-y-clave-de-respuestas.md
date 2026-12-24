@@ -1,6 +1,6 @@
 # ADR-0009 — Formato de contenido y clave de respuestas separada
 
-- **Estado:** Propuesta (pendiente de aprobación de la responsable)
+- **Estado:** Aceptada (aprobada por la responsable el 2026-12-24)
 - **Fecha:** 2026-12-24
 - **Decide:** Flor Tapia
 
@@ -21,8 +21,14 @@ ADR-0002 fija que el contenido vive como código en `content/<clave>/`, y ADR-00
 - Migrar exige repartir cada reto en dos archivos y cambiar la posición de la alternativa correcta.
 - Los laboratorios interactivos (gráficas) no forman parte de este formato: serán componentes registrados (especificación, sección 5.1).
 
-## Pendiente de decidir antes de H3
-Separar los archivos **no basta** para las actividades calificadas: el repositorio es público (D19), `legacy/` ya contiene las respuestas de las certificaciones actuales y una actividad formativa necesita la clave en el navegador para funcionar sin conexión. Un estudiante podría consultar esas respuestas aunque su sección use la misma actividad como calificada. Opciones:
-- **A.** Las calificadas usan variantes propias (otros datos), guardadas solo en la base de datos. Es la recomendada.
-- **B.** Una actividad es formativa o calificada para todas las secciones, y la clave de las calificadas se guarda fuera del repositorio. No protege lo ya publicado en `legacy/`.
-- **C.** Aceptar el riesgo y dar poco peso en la nota a estas actividades.
+## Ajuste por el acuerdo de producto (ADR-0010)
+- Este formato vale para las certificaciones cortas, no solo para «Periodo de Tiempo».
+- Los ejercicios que el docente agrega o edita viven en la base de datos, con su clave en una tabla que el estudiante no puede leer. La teoría, las gráficas y los retos incluidos de fábrica siguen como código.
+
+## Protección de las respuestas
+Separar los archivos no basta para una actividad con nota: el repositorio es público (D19) y `legacy/` ya contiene respuestas.
+
+- **Hoy no hay riesgo para la nota:** las certificaciones dan avance y constancia, sin nota. La nota la pone el docente sobre las tareas del Tutor PM.
+- **Si más adelante una actividad se califica automáticamente,** usará variantes propias, con otros datos, guardadas solo en la base de datos y validadas en el servidor (ADR-0004).
+
+Se descartaron: fijar cada actividad como formativa o calificada para todas las secciones, porque no protege lo ya publicado; y aceptar el riesgo dándole poco peso en la nota.

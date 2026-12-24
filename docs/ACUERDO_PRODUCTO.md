@@ -117,7 +117,7 @@ Banco de ejercicios por carrera; edición individual o pegando varios; tareas co
 | D2, primera certificación | Periodo de Tiempo | **(propuesta)** Modelado exponencial, que abre la unidad 3 |
 | H3, retos en vivo | Antes que el resto de certificaciones | Se mantienen: primero los retos relámpago; los duelos, **(propuesta)** después |
 
-ADR-0009 (formato de contenido) debe ajustarse antes de aprobarse, porque los ejercicios editables vivirán en la base de datos.
+ADR-0009 (formato de contenido) se ajustó a este acuerdo y quedó aprobada el 24/12/2026.
 
 ## 8. Calendario y orden de trabajo
 
