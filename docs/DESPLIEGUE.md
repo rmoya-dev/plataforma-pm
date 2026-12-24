@@ -2,6 +2,19 @@
 
 Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las cuentas y su plan los decide la responsable (ADR-0006 y ADR-0008). **Ninguna clave secreta se escribe aquí, en el repositorio ni en un chat.**
 
+## Estado del ambiente de ensayo (24/12/2026)
+
+| Paso | Estado |
+|---|---|
+| Organización «Plataforma PM» en Supabase | Creada |
+| Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Formulario preparado; falta la contraseña de la base de datos, que pone la responsable |
+| Tablas, permisos y filtro de correos | Pendiente |
+| Cloudflare Pages | Pendiente |
+| Ingreso con Google | Pendiente |
+| Prueba con una cuenta de la Universidad | Pendiente |
+
+**Quién hace qué:** la responsable inicia sesión en cada servicio y escribe contraseñas, tokens y secretos. Claude Code hace el resto, y pide confirmación antes de crear cuentas o proyectos, autorizar accesos o publicar.
+
 ## Antes de empezar
 
 - **Supabase gratuito:** hasta 2 proyectos activos por persona, sumando todas las organizaciones donde es propietaria o administradora; los pausados no cuentan ([fuente](https://supabase.com/docs/guides/platform/billing-on-supabase)). Un proyecto gratuito y uno Pro no pueden estar en la misma organización.
@@ -11,8 +24,9 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 
 ## 1. Supabase
 
-1. Crear un proyecto nuevo, `plataforma-pm-staging`, con PostgreSQL 17 y región São Paulo (`sa-east-1`), la más cercana al Perú.
-2. Enlazar y aplicar las migraciones. **Sin** `--include-seed`: la semilla tiene cuentas ficticias.
+1. Crear un proyecto nuevo, `plataforma-pm-staging`, con PostgreSQL 17 y región São Paulo (`sa-east-1`), la más cercana al Perú. En *Data access* se dejan los valores iniciales: las primeras migraciones cuentan con el permiso automático sobre las tablas nuevas, y todas tienen seguridad por fila.
+2. Crear un token de acceso con vencimiento corto (**Account → Access Tokens**) y ponerlo en `.env.nube`, que Git ignora, como `SUPABASE_ACCESS_TOKEN=…`. Así no se cambia la cuenta que ya usa la CLI. Se anula al terminar.
+3. Enlazar y aplicar las migraciones. **Sin** `--include-seed`: la semilla tiene cuentas ficticias.
 
    ```bash
    supabase link --project-ref <ref>
@@ -24,8 +38,8 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
    supabase db push
    ```
 
-3. **Authentication → Hooks:** activar «Before User Created» con la función `public.hook_antes_de_crear_usuario`.
-4. **Authentication → URL Configuration:** la dirección de Cloudflare como *Site URL* y en *Redirect URLs*.
+4. **Authentication → Hooks:** activar «Before User Created» con la función `public.hook_antes_de_crear_usuario`.
+5. **Authentication → URL Configuration:** la dirección de Cloudflare como *Site URL* y en *Redirect URLs*.
 
 No usar `supabase config push`: `config.toml` tiene valores solo para el ambiente local.
 

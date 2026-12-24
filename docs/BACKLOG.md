@@ -41,7 +41,12 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Preparación para la nube: guía de despliegue, cabeceras de seguridad, mensajes de error al volver de Google y opción de ocultar el enlace por correo → `docs/DESPLIEGUE.md`
 - [ ] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados (los usa el ranking)
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
-- [ ] Configurar Google OAuth (proyecto de Google Cloud de la responsable) y el proyecto de staging en Supabase
+- [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
+- [ ] Crear el proyecto de ensayo en Supabase, con tablas, permisos y filtro de correos (organización ya creada; estado en `docs/DESPLIEGUE.md`)
+- [ ] Publicar la página de ensayo en Cloudflare Pages
+- [ ] Configurar el ingreso con Google (proyecto de Google Cloud de la responsable)
+- [ ] Preguntar a TI de la Universidad si permite aplicaciones externas con las cuentas de Google
+- [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
 - [x] Borrador completo del aviso de privacidad → `docs/AVISO_PRIVACIDAD.md`
 - [ ] La Universidad aprueba el aviso y se completan sus datos pendientes (responsable, contacto, plazo)
 
@@ -73,6 +78,14 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
 - [ ] El docente ve el avance de su sección en las certificaciones
 - [ ] Retos relámpago en vivo, controlados por el docente
+
+## Prioridad acordada (24/12/2026)
+El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
+
+Orden del desarrollo: avance, nota por unidad y exportación → constancia por tema → retos relámpago en vivo.
+
+## Mantenimiento
+- [ ] Actualizar `cross-spawn` y `minimatch`: 4 alertas de GitHub (1 crítica, 2 altas, 1 baja), solo en herramientas de desarrollo
 
 ## Siguiente
 - [ ] H3 — Duelos y equipos en vivo, con calificación en servidor
