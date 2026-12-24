@@ -12,8 +12,12 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 | Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
 | Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v7) |
 | Dirección de la página en Supabase (*Site URL* y *Redirect URLs*) | Registrada |
-| Ingreso con Google | Pendiente |
-| Prueba con una cuenta de la Universidad | Pendiente |
+| Ingreso con Google | Activo, en modo de prueba: solo entran las personas de la lista de Google |
+| Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
+| Nombre y apellido por separado | **No llegan:** Google entregó solo el nombre completo |
+| Rechazo de una cuenta de Gmail desde la página | Pendiente |
+| Rol de administradora | Pendiente |
+| Publicar la aplicación en Google | Pendiente, necesario antes de que entren estudiantes |
 
 **Quién hace qué:** la responsable inicia sesión en cada servicio y escribe contraseñas, tokens y secretos. Claude Code hace el resto, y pide confirmación antes de crear cuentas o proyectos, autorizar accesos o publicar.
 
@@ -52,7 +56,9 @@ No usar `supabase config push`: `config.toml` tiene valores solo para el ambient
 3. Crear un cliente OAuth de tipo aplicación web:
    - Origen autorizado: la dirección de Cloudflare.
    - Redirección autorizada: `https://<ref>.supabase.co/auth/v1/callback`.
-4. La responsable copia el identificador y el secreto en Supabase, **Authentication → Providers → Google**.
+4. La responsable pulsa **Create** y copia el identificador y el secreto en Supabase, **Authentication → Providers → Google**. *Skip nonce checks* y *Allow users without an email* quedan apagados.
+5. Mientras la aplicación esté en modo de prueba, agregar los correos en **Audience → Test users** (máximo 100).
+6. Antes de abrirla a estudiantes: completar **Branding**, cambiar el correo de contacto personal por uno institucional o de la plataforma (los estudiantes lo ven) y publicar la aplicación.
 
 El área de TI de la Universidad puede bloquear aplicaciones externas: hay que probar con una cuenta de estudiante. El dominio lo comprueba el servidor; el filtro de Google es solo una ayuda.
 
@@ -82,7 +88,7 @@ Las cabeceras de seguridad están en `apps/web/public/_headers`.
 
 1. El pie de página dice «Conectado · esquema v7».
 2. Una cuenta de la Universidad ingresa; una de Gmail recibe el mensaje «Esa cuenta no es de la Universidad».
-3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar que el nombre y el apellido llegaron bien.
+3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar cómo llegó el nombre (Google no separa el apellido; ver `docs/MODELO_DATOS.md`).
 4. Cargar el banco base con «Pegar varios».
 5. Con datos ficticios: abrir un tema, entregar una foto desde un celular real y calificarla.
 6. En Supabase, revisar **Advisors → Security**. Son esperables los avisos sobre funciones *security definer* (cada una comprueba el rol por dentro) y el de `meta_esquema` sin reglas (nadie la lee directamente).
