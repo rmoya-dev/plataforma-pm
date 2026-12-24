@@ -1,3 +1,9 @@
+export * from './avance.ts';
+export * from './contenido.ts';
+export * from './evaluar.ts';
+export * from './mezclar.ts';
+export * from './numeros.ts';
+export * from './validar.ts';
 export { XP_BONO_FASE, XP_POR_RETO, resumirAvance } from './xp.ts';
 export type { ResumenAvance, RetosResueltos, TotalesPorFase } from './xp.ts';
 
