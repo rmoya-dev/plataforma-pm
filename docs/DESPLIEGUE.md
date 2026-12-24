@@ -16,7 +16,7 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 | Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
 | Nombre y apellido por separado | **No llegan:** Google entregó solo el nombre completo |
 | Rechazo de una cuenta de Gmail desde la página | Pendiente |
-| Rol de administradora | Pendiente |
+| Rol de administradora | Asignado a la responsable |
 | Publicar la aplicación en Google | Pendiente, necesario antes de que entren estudiantes |
 
 **Quién hace qué:** la responsable inicia sesión en cada servicio y escribe contraseñas, tokens y secretos. Claude Code hace el resto, y pide confirmación antes de crear cuentas o proyectos, autorizar accesos o publicar.
