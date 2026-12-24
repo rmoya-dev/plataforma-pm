@@ -10,7 +10,8 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 | Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Creado y vinculado |
 | Tablas y permisos (esquema v7) | Aplicados: 15 tablas y 28 reglas, igual que en local; sin datos de prueba |
 | Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
-| Cloudflare Pages | Pendiente |
+| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v7) |
+| Dirección de la página en Supabase (*Site URL* y *Redirect URLs*) | Registrada |
 | Ingreso con Google | Pendiente |
 | Prueba con una cuenta de la Universidad | Pendiente |
 
@@ -56,6 +57,10 @@ No usar `supabase config push`: `config.toml` tiene valores solo para el ambient
 El área de TI de la Universidad puede bloquear aplicaciones externas: hay que probar con una cuenta de estudiante. El dominio lo comprueba el servidor; el filtro de Google es solo una ayuda.
 
 ## 3. Cloudflare Pages
+
+El proyecto se llama `plataforma-pm-staging`; `plataforma-pm` queda reservado para la versión definitiva. La dirección `.pages.dev` no se puede cambiar después. En GitHub, la aplicación de Cloudflare tiene acceso solo a los repositorios elegidos, y ese permiso se cambia con la cuenta dueña del repositorio.
+
+Cada cambio en `main` se publica solo, y cada rama genera una vista previa. El ingreso con Google no funciona en las vistas previas, porque su dirección no está autorizada.
 
 Conectar el repositorio con estos valores:
 

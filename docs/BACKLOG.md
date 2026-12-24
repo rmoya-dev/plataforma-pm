@@ -44,7 +44,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
 - [x] Proyecto de ensayo en Supabase (São Paulo), con tablas, permisos y filtro de correos comprobado (24/12/2026)
 - [ ] Anular el token de acceso al terminar la configuración
-- [ ] Publicar la página de ensayo en Cloudflare Pages
+- [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
 - [ ] Configurar el ingreso con Google (proyecto de Google Cloud de la responsable)
 - [ ] Preguntar a TI de la Universidad si permite aplicaciones externas con las cuentas de Google
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
