@@ -42,7 +42,8 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados (los usa el ranking)
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
 - [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
-- [ ] Crear el proyecto de ensayo en Supabase, con tablas, permisos y filtro de correos (organización ya creada; estado en `docs/DESPLIEGUE.md`)
+- [x] Proyecto de ensayo en Supabase (São Paulo), con tablas, permisos y filtro de correos comprobado (24/12/2026)
+- [ ] Anular el token de acceso al terminar la configuración
 - [ ] Publicar la página de ensayo en Cloudflare Pages
 - [ ] Configurar el ingreso con Google (proyecto de Google Cloud de la responsable)
 - [ ] Preguntar a TI de la Universidad si permite aplicaciones externas con las cuentas de Google
@@ -85,6 +86,7 @@ El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Pa
 Orden del desarrollo: avance, nota por unidad y exportación → constancia por tema → retos relámpago en vivo.
 
 ## Mantenimiento
+- [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
 - [ ] Actualizar `cross-spawn` y `minimatch`: 4 alertas de GitHub (1 crítica, 2 altas, 1 baja), solo en herramientas de desarrollo
 
 ## Siguiente

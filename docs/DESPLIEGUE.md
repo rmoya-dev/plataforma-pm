@@ -7,8 +7,9 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 | Paso | Estado |
 |---|---|
 | Organización «Plataforma PM» en Supabase | Creada |
-| Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Formulario preparado; falta la contraseña de la base de datos, que pone la responsable |
-| Tablas, permisos y filtro de correos | Pendiente |
+| Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Creado y vinculado |
+| Tablas y permisos (esquema v7) | Aplicados: 15 tablas y 28 reglas, igual que en local; sin datos de prueba |
+| Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
 | Cloudflare Pages | Pendiente |
 | Ingreso con Google | Pendiente |
 | Prueba con una cuenta de la Universidad | Pendiente |
@@ -25,17 +26,17 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 ## 1. Supabase
 
 1. Crear un proyecto nuevo, `plataforma-pm-staging`, con PostgreSQL 17 y región São Paulo (`sa-east-1`), la más cercana al Perú. En *Data access* se dejan los valores iniciales: las primeras migraciones cuentan con el permiso automático sobre las tablas nuevas, y todas tienen seguridad por fila.
-2. Crear un token de acceso con vencimiento corto (**Account → Access Tokens**) y ponerlo en `.env.nube`, que Git ignora, como `SUPABASE_ACCESS_TOKEN=…`. Así no se cambia la cuenta que ya usa la CLI. Se anula al terminar.
-3. Enlazar y aplicar las migraciones. **Sin** `--include-seed`: la semilla tiene cuentas ficticias.
+2. Crear un token de acceso con vencimiento corto (**Account → Access Tokens**) y ponerlo en `.env.nube`, que Git ignora, como `SUPABASE_ACCESS_TOKEN=…`. Limitarlo a este proyecto, con lectura y escritura en *Project settings*, *Database*, *Migrations* y *Auth config*, y solo lectura en *Advisors*, *Connection pooling*, *API keys* y *API key secrets*. Así no se cambia la cuenta que ya usa la CLI. Se anula al terminar.
+3. Enlazar y aplicar las migraciones. **Sin** `--include-seed`: la semilla tiene cuentas ficticias. `--remote` es necesario: sin él, la CLI actúa sobre la base local.
 
    ```bash
    supabase link --project-ref <ref>
    ```
    ```bash
-   supabase db push --dry-run
+   supabase db push --remote --dry-run
    ```
    ```bash
-   supabase db push
+   supabase db push --remote
    ```
 
 4. **Authentication → Hooks:** activar «Before User Created» con la función `public.hook_antes_de_crear_usuario`.
@@ -79,7 +80,7 @@ Las cabeceras de seguridad están en `apps/web/public/_headers`.
 3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar que el nombre y el apellido llegaron bien.
 4. Cargar el banco base con «Pegar varios».
 5. Con datos ficticios: abrir un tema, entregar una foto desde un celular real y calificarla.
-6. En Supabase, revisar **Advisors → Security**.
+6. En Supabase, revisar **Advisors → Security**. Son esperables los avisos sobre funciones *security definer* (cada una comprueba el rol por dentro) y el de `meta_esquema` sin reglas (nadie la lee directamente).
 
 ## Reversión
 
