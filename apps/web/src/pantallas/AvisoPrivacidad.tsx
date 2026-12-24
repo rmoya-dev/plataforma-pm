@@ -28,7 +28,7 @@ export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promi
       <ul>
         <li>tu nombre y tu correo institucional, que vienen de tu cuenta de la Universidad;</li>
         <li>tu carrera, para el duelo por equipos;</li>
-        <li>tu avance en las actividades y tus respuestas.</li>
+        <li>tu avance en las actividades, tus respuestas y las fotos de los ejercicios que entregues.</li>
       </ul>
       <p>
         Tu docente ve tu nombre, tu correo y tu avance. Tus compañeros solo ven tu nombre y la inicial de tu apellido en

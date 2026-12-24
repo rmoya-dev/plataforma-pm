@@ -50,7 +50,8 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
 - [ ] Cargar ese archivo en el banco base de la nube con «Pegar varios», cuando exista el servidor
 - [ ] La responsable revisa las observaciones de contenido halladas en la carga y aporta los ejercicios del tema 5
-- [ ] Entrega con foto y calificación manual de 0 a 20 con comentario
+- [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
+- [ ] Limpieza periódica de fotos sin entrega o vencidas (espera la política de retención)
 - [ ] Avance, nota ajustada por unidad y exportación
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
