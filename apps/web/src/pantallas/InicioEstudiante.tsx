@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
-import type { Tema } from '../temas.ts';
+import type { Actividad, Tema } from '../temas.ts';
+import { Certificacion } from './Certificacion.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
 import { MisEntregas } from './MisEntregas.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
@@ -15,7 +16,15 @@ export function InicioEstudiante({
   perfil: Perfil;
   secciones: Seccion[];
 }) {
-  const [abierto, setAbierto] = useState<{ tema: Tema; seccionId: string } | null>(null);
+  const [abierto, setAbierto] = useState<{ tema: Tema; actividad: Actividad; seccionId: string } | null>(null);
+  const guardado = useMemo(
+    () => (abierto ? { sb, seccionId: abierto.seccionId, estudianteId: perfil.id } : null),
+    [sb, abierto, perfil.id],
+  );
+
+  if (abierto?.actividad === 'certificacion') {
+    return <Certificacion tema={abierto.tema} guardado={guardado} onVolver={() => setAbierto(null)} />;
+  }
 
   if (abierto) {
     return (
@@ -50,7 +59,8 @@ export function InicioEstudiante({
             sb={sb}
             seccionId={s.id}
             nombre={s.nombre}
-            onAbrir={(tema) => setAbierto({ tema, seccionId: s.id })}
+            estudianteId={perfil.id}
+            onAbrir={(tema, actividad) => setAbierto({ tema, actividad, seccionId: s.id })}
           />
           <MisEntregas sb={sb} seccionId={s.id} estudianteId={perfil.id} />
         </Fragment>

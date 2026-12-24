@@ -32,7 +32,7 @@ Copia `.env.example` como `.env` y pon en `VITE_SUPABASE_PUBLISHABLE_KEY` la `PU
 npm run dev
 ```
 
-Abre http://localhost:5173. Debe decir «Conectado · esquema v6».
+Abre http://localhost:5173. Debe decir «Conectado · esquema v7».
 
 > Supabase local usa los puertos **556xx** (API en 55621, Studio en 55623) para no chocar con otros proyectos locales.
 

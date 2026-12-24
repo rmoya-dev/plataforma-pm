@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": ".tsbuild",
+    "types": ["node"]
+  },
+  "include": ["."],
+  "references": [{ "path": "../packages/engine" }]
+}

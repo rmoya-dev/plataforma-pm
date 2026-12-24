@@ -24,7 +24,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] ADR-0001 a ADR-0008 aprobados (21/11/2026)
 - [x] I2: el bono por rapidez se mantiene (D17)
 - [x] I3: el ranking muestra nombre e inicial del apellido; sin apodo (D18)
-- [x] Cuentas de Supabase y Cloudflare creadas por la responsable (21/11/2026)
+- [x] Cuentas de Supabase y Cloudflare creadas por la responsable (21/11/2026); se usarán las personales, separadas de otras iniciativas (24/12/2026)
 - [ ] Lista de verificación de transferencia de cuentas (ADR-0006) — issue #1
 
 ## En curso — H1 Modelo de datos, roles y seguridad (issue #2)
@@ -63,10 +63,15 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Formato de contenido con la clave de respuestas separada → ADR-0009 (aprobada el 24/12/2026)
 - [x] Motor (`packages/engine`): validación de respuestas, desbloqueo de fases y retos, XP y niveles, unión de avance entre dispositivos, orden aleatorio y validador de contenido, con pruebas unitarias
 - [x] Protección de respuestas: las certificaciones no llevan nota; si algo se califica automáticamente, usará variantes guardadas solo en la base de datos
-- [ ] Pantallas del motor: mapa de fases, retos, casos por pasos y repaso de ejercicios resueltos
-- [ ] Teoría, glosario, calculadora flotante y laboratorios interactivos
-- [ ] Guardado del avance (tablas y RLS), con reintentos y uso sin conexión (PWA)
-- [ ] Certificación corta de Modelado exponencial (tema 8), con sus retos
+- [x] Pantallas del motor: fases, retos, casos por pasos, pistas y repaso de ejercicios resueltos; vista del docente para demostrar en clase
+- [x] Teoría breve y laboratorio interactivo (base y desplazamiento de la curva)
+- [x] Guardado del avance: en el dispositivo y en el servidor, con reintentos y unión entre dispositivos (esquema v7)
+- [x] Certificación corta de Modelado exponencial (tema 8): 9 retos en 3 fases, tomados de los 39 de la original
+- [ ] La responsable revisa la selección de retos de Modelado exponencial
+- [ ] Constancia por tema, a partir del avance completado
+- [ ] Glosario y calculadora flotante que se pueda mover
+- [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
+- [ ] El docente ve el avance de su sección en las certificaciones
 - [ ] Retos relámpago en vivo, controlados por el docente
 
 ## Siguiente

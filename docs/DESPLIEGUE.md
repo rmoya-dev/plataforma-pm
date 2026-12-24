@@ -60,7 +60,7 @@ Las cabeceras de seguridad están en `apps/web/public/_headers`.
 
 ## 4. Comprobar
 
-1. El pie de página dice «Conectado · esquema v6».
+1. El pie de página dice «Conectado · esquema v7».
 2. Una cuenta de la Universidad ingresa; una de Gmail recibe el mensaje «Esa cuenta no es de la Universidad».
 3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar que el nombre y el apellido llegaron bien.
 4. Cargar el banco base con «Pegar varios».
