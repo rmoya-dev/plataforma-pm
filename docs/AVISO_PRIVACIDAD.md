@@ -1,0 +1,37 @@
+# Aviso de privacidad — borrador para la Universidad
+
+- **Estado:** Borrador del 24/12/2026. **No es un texto legal aprobado.** Debe revisarlo el área competente de la Universidad antes de que ingrese un estudiante real (Ley 29733).
+- La versión corta que ve el estudiante está en `apps/web/src/pantallas/AvisoPrivacidad.tsx`. Si cambia una, se cambia la otra.
+
+## Datos que faltan
+
+| Dato | Quién lo define |
+|---|---|
+| **[RESPONSABLE]**: quién responde por los datos | Universidad |
+| **[CONTACTO]**: correo para ejercer derechos | Universidad |
+| **[PLAZO]**: cuánto se guardan los datos, las notas y las fotos | Responsable de producto con la Universidad |
+| Si corresponde registrar el banco de datos y declarar la transferencia fuera del Perú | Área legal |
+| Qué alternativa tiene quien no acepta | Docente y Universidad |
+| Tratamiento de estudiantes menores de edad, si los hubiera | Área legal |
+
+## Texto propuesto
+
+**Para qué usamos tus datos.** La plataforma apoya el curso de Pensamiento Matemático: te muestra los temas y ejercicios de tu sección, recibe tus entregas y permite que tu docente las califique. El responsable de tus datos es **[RESPONSABLE]**.
+
+**Qué guardamos.** Tu nombre y tu correo institucional; tu carrera; tu sección; tu avance y tus respuestas; las fotos de los ejercicios que entregues, con su nota y comentario. El correo puede contener tu número de DNI, por eso nunca lo mostramos a tus compañeros. No pedimos contraseñas, teléfono, dirección ni ubicación. Las fotos se procesan en tu dispositivo antes de enviarse, lo que elimina los datos ocultos de la cámara.
+
+**Quién los ve.** Tu docente y la administradora de la plataforma. Tus compañeros solo ven tu nombre y la inicial de tu apellido en las actividades en grupo. No vendemos tus datos ni los usamos para publicidad.
+
+**Dónde están.** En Supabase, un servicio en la nube con servidores fuera del Perú. El ingreso usa tu cuenta de Google institucional y la página se publica con Cloudflare.
+
+**Cuánto tiempo.** **[PLAZO]**. Después se eliminan.
+
+**Tus derechos.** Puedes pedir acceso a tus datos, corregirlos, eliminarlos u oponerte a su uso escribiendo a **[CONTACTO]** o hablando con tu docente.
+
+**Tu decisión.** Si no aceptas, no guardaremos tu avance ni tus entregas en la plataforma. Conversa con tu docente sobre cómo cumplir las actividades.
+
+## Comprobación con el sistema
+
+- El consentimiento guarda su fecha en `perfiles.consentimiento_en`; sin él, el servidor rechaza las entregas.
+- Al iniciar sesión se crea el perfil (nombre y correo) **antes** de mostrar el aviso. Conviene que la Universidad lo sepa.
+- La eliminación de datos es manual y las fotos se borran aparte (ADR-0011).

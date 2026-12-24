@@ -1,0 +1,73 @@
+# Despliegue en la nube
+
+Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las cuentas y su plan los decide la responsable (ADR-0006 y ADR-0008). **Ninguna clave secreta se escribe aquí, en el repositorio ni en un chat.**
+
+## Antes de empezar
+
+- **Supabase gratuito:** hasta 2 proyectos activos por persona, sumando todas las organizaciones donde es propietaria o administradora; los pausados no cuentan ([fuente](https://supabase.com/docs/guides/platform/billing-on-supabase)). Un proyecto gratuito y uno Pro no pueden estar en la misma organización.
+- **Correo:** sin un servicio propio (SMTP), Supabase solo escribe a los miembros del equipo y 2 mensajes por hora ([fuente](https://supabase.com/docs/guides/auth/auth-smtp)). Por eso Google es la vía de ingreso y el enlace por correo se oculta hasta configurar ese servicio.
+- No se reutilizan proyectos de otras iniciativas (CLAUDE.md, sección 8).
+- Producción no recibe estudiantes hasta que la Universidad apruebe el aviso (`docs/AVISO_PRIVACIDAD.md`).
+
+## 1. Supabase
+
+1. Crear un proyecto nuevo, `plataforma-pm-staging`, con PostgreSQL 17 y región São Paulo (`sa-east-1`), la más cercana al Perú.
+2. Enlazar y aplicar las migraciones. **Sin** `--include-seed`: la semilla tiene cuentas ficticias.
+
+   ```bash
+   supabase link --project-ref <ref>
+   ```
+   ```bash
+   supabase db push --dry-run
+   ```
+   ```bash
+   supabase db push
+   ```
+
+3. **Authentication → Hooks:** activar «Before User Created» con la función `public.hook_antes_de_crear_usuario`.
+4. **Authentication → URL Configuration:** la dirección de Cloudflare como *Site URL* y en *Redirect URLs*.
+
+No usar `supabase config push`: `config.toml` tiene valores solo para el ambiente local.
+
+## 2. Google
+
+1. En Google Cloud, crear un proyecto propio de la plataforma y configurar la pantalla de consentimiento. Solo los permisos `openid`, correo y perfil.
+2. Público: **interno** si el proyecto pertenece a la organización de la Universidad; si no, **externo** y publicado.
+3. Crear un cliente OAuth de tipo aplicación web:
+   - Origen autorizado: la dirección de Cloudflare.
+   - Redirección autorizada: `https://<ref>.supabase.co/auth/v1/callback`.
+4. La responsable copia el identificador y el secreto en Supabase, **Authentication → Providers → Google**.
+
+El área de TI de la Universidad puede bloquear aplicaciones externas: hay que probar con una cuenta de estudiante. El dominio lo comprueba el servidor; el filtro de Google es solo una ayuda.
+
+## 3. Cloudflare Pages
+
+Conectar el repositorio con estos valores:
+
+| Campo | Valor |
+|---|---|
+| Rama de producción | `main` |
+| Comando | `npm run build` |
+| Carpeta de salida | `apps/web/dist` |
+| `NODE_VERSION` | `22` |
+| `VITE_SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | clave **publicable** (nunca la secreta) |
+| `VITE_DOMINIOS_PERMITIDOS` | `continental.edu.pe` |
+| `VITE_GOOGLE_HABILITADO` | `true` |
+| `VITE_CORREO_HABILITADO` | `false` hasta tener SMTP |
+
+Las cabeceras de seguridad están en `apps/web/public/_headers`.
+
+## 4. Comprobar
+
+1. El pie de página dice «Conectado · esquema v6».
+2. Una cuenta de la Universidad ingresa; una de Gmail recibe el mensaje «Esa cuenta no es de la Universidad».
+3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar que el nombre y el apellido llegaron bien.
+4. Cargar el banco base con «Pegar varios».
+5. Con datos ficticios: abrir un tema, entregar una foto desde un celular real y calificarla.
+6. En Supabase, revisar **Advisors → Security**.
+
+## Reversión
+
+- **Página:** en Cloudflare Pages, volver a un despliegue anterior.
+- **Base de datos:** aplicar el archivo de `supabase/rollbacks/`. Los que borran tablas avisan en su cabecera; antes hay que exportar los datos.

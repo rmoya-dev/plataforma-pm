@@ -23,6 +23,23 @@ test.describe('acceso (H1)', () => {
     await expect(page.getByRole('alert')).toContainText('Usa tu correo institucional');
   });
 
+  test('sin conexión, lo dice en español', async ({ page }) => {
+    await page.goto('/');
+    await page.route('**/auth/v1/otp**', (r) => r.abort());
+    await page.getByRole('textbox', { name: 'Correo institucional', exact: true }).fill(correoNuevo('e2e-red'));
+    await page.getByRole('button', { name: 'Enviarme un enlace' }).click();
+    await expect(page.getByRole('alert')).toContainText('Sin conexión');
+  });
+
+  test('explica el error al volver de Google con otra cuenta, y no reaparece al recargar', async ({ page }) => {
+    await page.goto('/?error=access_denied&error_description=Usa+tu+correo+institucional+para+ingresar.');
+    await expect(page.getByRole('alert')).toContainText('Esa cuenta no es de la Universidad');
+    await revisarPagina(page);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Enviarme un enlace' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('estudiante matriculado: aviso, carrera y su sección', async ({ page }) => {
     const errores = vigilarErrores(page);
     const correo = correoNuevo('e2e-est');

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState, type FormEvent } from 'react';
 import { correoPermitido } from '../datos.ts';
-import { DOMINIOS_PERMITIDOS, GOOGLE_HABILITADO } from '../supabase.ts';
+import { errorAlPedir } from '../errorIngreso.ts';
+import { CORREO_HABILITADO, DOMINIOS_PERMITIDOS, ERROR_INGRESO, GOOGLE_HABILITADO } from '../supabase.ts';
 
 type Estado = { tipo: 'listo' } | { tipo: 'enviando' } | { tipo: 'enviado' } | { tipo: 'error'; mensaje: string };
 
@@ -9,7 +10,9 @@ const DOMINIO = DOMINIOS_PERMITIDOS[0] ?? 'continental.edu.pe';
 
 export function Ingreso({ sb }: { sb: SupabaseClient }) {
   const [correo, setCorreo] = useState('');
-  const [estado, setEstado] = useState<Estado>({ tipo: 'listo' });
+  const [estado, setEstado] = useState<Estado>(
+    ERROR_INGRESO ? { tipo: 'error', mensaje: ERROR_INGRESO } : { tipo: 'listo' },
+  );
 
   async function enviarEnlace(e: FormEvent) {
     e.preventDefault();
@@ -22,7 +25,7 @@ export function Ingreso({ sb }: { sb: SupabaseClient }) {
       email: correo.trim().toLowerCase(),
       options: { emailRedirectTo: window.location.origin },
     });
-    setEstado(error ? { tipo: 'error', mensaje: error.message } : { tipo: 'enviado' });
+    setEstado(error ? { tipo: 'error', mensaje: errorAlPedir(error) } : { tipo: 'enviado' });
   }
 
   async function ingresarConGoogle() {
@@ -30,7 +33,7 @@ export function Ingreso({ sb }: { sb: SupabaseClient }) {
       provider: 'google',
       options: { redirectTo: window.location.origin, queryParams: { hd: DOMINIO, prompt: 'select_account' } },
     });
-    if (error) setEstado({ tipo: 'error', mensaje: error.message });
+    if (error) setEstado({ tipo: 'error', mensaje: errorAlPedir(error) });
   }
 
   return (
@@ -42,11 +45,17 @@ export function Ingreso({ sb }: { sb: SupabaseClient }) {
           <button type="button" className="boton boton-principal boton-ancho" onClick={() => void ingresarConGoogle()}>
             Ingresar con Google
           </button>
-          <p className="separador">o recibe un enlace en tu correo</p>
+          {CORREO_HABILITADO && <p className="separador">o recibe un enlace en tu correo</p>}
         </>
       )}
 
-      {estado.tipo === 'enviado' ? (
+      {estado.tipo === 'error' && (
+        <p id="error-ingreso" className="error" role="alert">
+          {estado.mensaje}
+        </p>
+      )}
+
+      {!CORREO_HABILITADO ? null : estado.tipo === 'enviado' ? (
         <div className="aviso aviso-ok" role="status">
           <p>
             <strong>Revisa tu correo.</strong> Te enviamos un enlace para ingresar. Ábrelo en este mismo dispositivo.
@@ -73,11 +82,6 @@ export function Ingreso({ sb }: { sb: SupabaseClient }) {
             aria-describedby={estado.tipo === 'error' ? 'error-ingreso' : undefined}
             required
           />
-          {estado.tipo === 'error' && (
-            <p id="error-ingreso" className="error" role="alert">
-              {estado.mensaje}
-            </p>
-          )}
           <button type="submit" className="boton boton-principal boton-ancho" disabled={estado.tipo === 'enviando'}>
             {estado.tipo === 'enviando' ? 'Enviando…' : 'Enviarme un enlace'}
           </button>
