@@ -78,7 +78,10 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Avance, nota ajustada por unidad y exportación en CSV: pestaña «Notas» del docente, con meta opcional de ejercicios por unidad (esquema v8, ADR-0013)
 - [x] La responsable confirma la ADR-0013: el 100 % son los ejercicios ya abiertos o la meta de la unidad (24/12/2026)
 - [x] El estudiante ve «Mi avance»: avance, promedio y nota ajustada por unidad (esquema v10)
-- [ ] Aplicar el esquema v10 en el servidor de ensayo, con un token temporal
+- [x] Aplicar el esquema v10 en el servidor de ensayo y comprobar datos y permisos (25/12/2026)
+- [ ] Anular el token temporal usado para el esquema v10
+- [x] Conectar el ensayo con GitHub para que las migraciones se apliquen al integrar, sin tokens (25/12/2026)
+- [ ] Comprobar esa conexión con la próxima migración
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)

@@ -2,15 +2,16 @@
 
 Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las cuentas y su plan los decide la responsable (ADR-0006 y ADR-0008). **Ninguna clave secreta se escribe aquí, en el repositorio ni en un chat.**
 
-## Estado del ambiente de ensayo (24/12/2026)
+## Estado del ambiente de ensayo (25/12/2026)
 
 | Paso | Estado |
 |---|---|
 | Organización «Plataforma PM» en Supabase | Creada |
 | Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Creado y vinculado |
-| Tablas y permisos (esquema v9) | Aplicados: 21 tablas; permisos, cálculo de notas y sala en vivo comprobados; sin datos de prueba |
+| Tablas y permisos (esquema v10) | Aplicados: 21 tablas; permisos, cálculo de notas y sala en vivo comprobados; sin datos de prueba |
+| Actualización automática desde GitHub | Conectada a `rmoya-dev/plataforma-pm`, rama `main`; falta verla aplicar una migración |
 | Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
-| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v9) |
+| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v10) |
 | Dirección de la página en Supabase (*Site URL* y *Redirect URLs*) | Registrada |
 | Ingreso con Google | Activo, en modo de prueba: solo entran las personas de la lista de Google |
 | Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
@@ -99,13 +100,19 @@ Las cabeceras de seguridad están en `apps/web/public/_headers`.
 
 ## Actualizar cuando cambia el esquema
 
-La página se publica sola al integrar en `main`, pero la base de datos no. Mientras sus versiones no coincidan, el pie de página lo avisa y las funciones nuevas fallan; lo demás sigue funcionando si la migración solo agrega cosas, como la v8. Para que dure lo menos posible:
+En el ensayo, integrar en `main` publica la página y aplica las migraciones nuevas, sin tokens: Supabase está conectado a GitHub (**Project Settings → Integrations → GitHub**). La página y la base se actualizan por separado y pueden no coincidir durante unos minutos; el pie de página lo avisa.
 
-1. La responsable crea un token temporal de Supabase antes de integrar.
-2. Se integra el *pull request* y se aplican las migraciones pendientes.
-3. Se comprueba la versión en el pie de página y se anula el token.
+1. Se integra el *pull request*, con todas las comprobaciones en verde. **Integrar equivale a cambiar la base de ensayo**: conviene mirar antes las migraciones que incluye.
+2. Se comprueba la versión en el pie de página.
+3. Si no cambia, se revisa el resultado en Supabase. Como respaldo, se aplica a mano con un token temporal (sección 1, pasos 2 y 3).
 
-Última actualización del ensayo: v9, el 24/12/2026. Pendiente: v10 («Mi avance»). El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
+Configuración: carpeta `.`, *Deploy to production* activo con la rama `main` y ramas automáticas desactivadas, porque son de pago. Supabase llama «production» a la base principal de cada proyecto; aquí es la de ensayo. Por defecto solo aplica migraciones, funciones y depósitos declarados en `config.toml`, no la configuración de acceso ni la semilla ([fuente](https://supabase.com/docs/guides/deployment/branching/github-integration)). Cada migración corre en una transacción: no admite `create index concurrently`.
+
+La conexión usa la cuenta de GitHub dueña del repositorio, que puede tener un correo distinto del de Supabase. Se le da acceso solo a `plataforma-pm`: el permiso incluye escribir en comprobaciones, *pull requests* y flujos de trabajo.
+
+**Producción no se conecta así:** sus migraciones se aplican a mano, con la aprobación de la responsable.
+
+Última actualización del ensayo: v10 («Mi avance»), el 25/12/2026. El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
 
 ## Reversión
 
