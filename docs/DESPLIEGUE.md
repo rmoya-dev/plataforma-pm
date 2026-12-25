@@ -61,7 +61,7 @@ No usar `supabase config push`: `config.toml` tiene valores solo para el ambient
 5. Mientras la aplicación esté en modo de prueba, agregar los correos en **Audience → Test users** (máximo 100).
 6. Antes de abrirla a estudiantes, completar **Branding** y publicar la aplicación. Según la [ayuda de Google](https://support.google.com/cloud/answer/15549049):
    - **Correo de asistencia:** lo ven los estudiantes. Sirve cualquier dominio, pero debe ser una cuenta de Google que sea editora o propietaria del proyecto, o un grupo de Google que administre la responsable. Se elige con esa cuenta iniciada.
-   - **Página de inicio y aviso de privacidad:** deben tener dirección propia; la de inicio no puede ser solo el botón de ingreso.
+   - **Página de inicio y aviso de privacidad:** la dirección de la página y la misma con `/privacidad`. Ambas se ven sin iniciar sesión.
    - **Sin verificación de marca**, Google muestra el dominio en lugar del nombre y el logo. Falta comprobar si acepta una dirección `pages.dev`.
 
 El área de TI de la Universidad puede bloquear aplicaciones externas: hay que probar con una cuenta de estudiante. El dominio lo comprueba el servidor; el filtro de Google es solo una ayuda.

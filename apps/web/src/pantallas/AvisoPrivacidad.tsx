@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { RUTA_PRIVACIDAD } from './Privacidad.tsx';
 
 /**
- * Aviso de privacidad (Ley 29733).
+ * Resumen del aviso de privacidad (Ley 29733), que se acepta antes de usar la plataforma.
  * BORRADOR: falta la aprobación de la Universidad. Texto completo y datos pendientes en docs/AVISO_PRIVACIDAD.md.
  */
 export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promise<void>; onSalir: () => void }) {
@@ -27,18 +28,24 @@ export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promi
       <p>Para usar la plataforma del curso de Pensamiento Matemático guardamos solo lo necesario:</p>
       <ul>
         <li>tu nombre y tu correo institucional, que vienen de tu cuenta de la Universidad;</li>
-        <li>tu carrera, para mostrarte los ejercicios que te corresponden y formar equipos;</li>
-        <li>tu avance en las actividades, tus respuestas y las fotos de los ejercicios que entregues.</li>
+        <li>si eres estudiante, tu carrera, para mostrarte los ejercicios que te corresponden y formar equipos;</li>
+        <li>si eres estudiante, tu avance, tus respuestas y las fotos de los ejercicios que entregues;</li>
+        <li>si eres docente, tus secciones, tus ejercicios y las calificaciones que registres.</li>
       </ul>
       <p>
-        Tu docente y la administradora de la plataforma ven tu nombre, tu correo, tu avance, tus entregas y tus notas.
-        Tus compañeros solo ven tu nombre y la inicial de tu apellido en el ranking; nunca tu correo.
+        Los datos de un estudiante los ven su docente y la administradora de la plataforma. Sus compañeros solo ven su
+        nombre y la inicial de su apellido en el ranking; nunca su correo.
       </p>
       <p>
         Los datos se guardan en un servicio en la nube, con servidores fuera del Perú. No se venden ni se usan para
         publicidad.
       </p>
-      <p>Puedes pedir a tu docente ver, corregir o eliminar tus datos.</p>
+      <p>
+        Puedes pedir ver, corregir o eliminar tus datos.{' '}
+        <a className="enlace" href={RUTA_PRIVACIDAD} target="_blank" rel="noopener">
+          Leer el aviso completo (se abre en otra pestaña)
+        </a>
+      </p>
 
       <label className="casilla">
         <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
