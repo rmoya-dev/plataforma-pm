@@ -6,10 +6,12 @@ Aquí vive el contenido de cada certificación como archivos tipados (`content/<
 |---|---|
 | `contenido.ts` | Fases, retos, pasos y niveles |
 | `respuestas.ts` | Clave: respuesta correcta, pista, guía y explicación |
-| `index.ts` | Une lo anterior con la teoría, las curvas y los laboratorios |
-| `contenido.test.ts` | Ejecuta `validarCertificacion` y comprueba los números |
+| `laboratorios.ts` | Controles que el estudiante mueve, con su gráfica, medidores y lectura |
+| `index.ts` | Une lo anterior con la teoría y las gráficas de los retos |
 
-La primera es `modelado-exponencial` (tema 8). El formato está en `packages/engine/src/contenido.ts` (ADR-0009). Los textos son texto plano con LaTeX entre `$…$`, sin HTML.
+`tipos.ts` define las gráficas disponibles (recta, parábola, exponencial, logística y logaritmo) y los laboratorios. `formato.ts` escribe números y soles. `paquetes.test.ts` revisa todas las carpetas: que contenido y respuestas encajen, que cada paso tenga pista, que no haya fórmulas crudas, que los laboratorios funcionen en todo su recorrido y que la base de datos conozca los mismos retos.
+
+Hay una por cada uno de los 14 temas. El formato está en `packages/engine/src/contenido.ts` (ADR-0009). Los textos son texto plano con LaTeX entre `$…$`, sin HTML.
 
 ## Publicar una certificación nueva
 

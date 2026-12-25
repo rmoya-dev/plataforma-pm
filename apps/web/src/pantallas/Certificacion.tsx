@@ -14,7 +14,7 @@ import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardad
 import type { Tema } from '../temas.ts';
 import { Texto } from '../Texto.tsx';
 import { Constancias } from './Constancias.tsx';
-import { LaboratorioExponencial } from './LaboratorioExponencial.tsx';
+import { LaboratorioFase } from './LaboratorioFase.tsx';
 import { RetoCertificacion } from './RetoCertificacion.tsx';
 
 /** Certificación corta de un tema. Sin `guardado` es la vista del docente: todo abierto y nada se guarda. */
@@ -232,7 +232,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
 
       <h3>{fase.subtitulo}</h3>
       {teoria && <TeoriaBreve teoria={teoria} />}
-      {laboratorio && <LaboratorioExponencial key={fase.clave} tipo={laboratorio} />}
+      {laboratorio && <LaboratorioFase key={fase.clave} laboratorio={laboratorio} />}
 
       <nav className="acciones" aria-label="Retos de la fase">
         {fase.retos.map((r, i) => (
@@ -254,7 +254,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         key={reto.clave}
         reto={reto}
         clave={claveReto}
-        curva={paquete.curvas[reto.clave]}
+        grafica={paquete.graficas[reto.clave]}
         resuelto={resuelto}
         onResuelto={() => resolver(fase.clave, reto.clave)}
       />

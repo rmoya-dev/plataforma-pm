@@ -12,13 +12,104 @@ interface Publicada {
   cargar: () => Promise<PaqueteCertificacion>;
 }
 
-const PUBLICADAS: readonly Publicada[] = [
+export const PUBLICADAS: readonly Publicada[] = [
+  {
+    clave: 'ecuaciones-lineales',
+    tema: 1,
+    unidad: 1,
+    titulo: 'Ecuaciones lineales',
+    cargar: () => import('../../../content/ecuaciones-lineales/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'ecuaciones-cuadraticas',
+    tema: 2,
+    unidad: 1,
+    titulo: 'Ecuaciones cuadráticas',
+    cargar: () => import('../../../content/ecuaciones-cuadraticas/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'ingreso-costo-utilidad',
+    tema: 3,
+    unidad: 1,
+    titulo: 'Ingreso, costo y utilidad',
+    cargar: () => import('../../../content/ingreso-costo-utilidad/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'maximos-minimos',
+    tema: 4,
+    unidad: 1,
+    titulo: 'Máximos y mínimos',
+    cargar: () => import('../../../content/maximos-minimos/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'sistemas-metodos',
+    tema: 5,
+    unidad: 2,
+    titulo: 'Sistemas de ecuaciones: métodos',
+    cargar: () => import('../../../content/sistemas-metodos/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'dos-incognitas',
+    tema: 6,
+    unidad: 2,
+    titulo: 'Aplicaciones con dos incógnitas',
+    cargar: () => import('../../../content/dos-incognitas/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'tres-incognitas',
+    tema: 7,
+    unidad: 2,
+    titulo: 'Aplicaciones con tres incógnitas',
+    cargar: () => import('../../../content/tres-incognitas/index.ts').then((m) => m.paquete),
+  },
   {
     clave: 'modelado-exponencial',
     tema: 8,
     unidad: 3,
     titulo: 'Modelado exponencial y su gráfica',
     cargar: () => import('../../../content/modelado-exponencial/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'crecimiento-poblacional',
+    tema: 9,
+    unidad: 3,
+    titulo: 'Crecimiento poblacional',
+    cargar: () => import('../../../content/crecimiento-poblacional/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'interes-compuesto',
+    tema: 10,
+    unidad: 3,
+    titulo: 'Interés compuesto',
+    cargar: () => import('../../../content/interes-compuesto/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'interes-continuo',
+    tema: 11,
+    unidad: 3,
+    titulo: 'Interés compuesto continuo',
+    cargar: () => import('../../../content/interes-continuo/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'logaritmos',
+    tema: 12,
+    unidad: 4,
+    titulo: 'Logaritmos: modelado y gráfica',
+    cargar: () => import('../../../content/logaritmos/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'interes-periodo-tiempo',
+    tema: 13,
+    unidad: 4,
+    titulo: 'Interés compuesto: periodo de tiempo',
+    cargar: () => import('../../../content/interes-periodo-tiempo/index.ts').then((m) => m.paquete),
+  },
+  {
+    clave: 'poblacion-tiempo',
+    tema: 14,
+    unidad: 4,
+    titulo: 'Crecimiento poblacional: cálculo del tiempo',
+    cargar: () => import('../../../content/poblacion-tiempo/index.ts').then((m) => m.paquete),
   },
 ];
 

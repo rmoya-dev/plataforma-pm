@@ -25,6 +25,9 @@ ADR-0002 fija que el contenido vive como código en `content/<clave>/`, y ADR-00
 - Este formato vale para las certificaciones cortas, no solo para «Periodo de Tiempo».
 - Los ejercicios que el docente agrega o edita viven en la base de datos, con su clave en una tabla que el estudiante no puede leer. La teoría, las gráficas y los retos incluidos de fábrica siguen como código.
 
+## Laboratorios y gráficas (25/12/2026)
+Con los 14 temas, un componente por laboratorio habría repetido mucho código. Cada laboratorio es ahora una descripción (parámetros, dibujo, medidores y lectura) en `content/<clave>/laboratorios.ts`, y una sola pantalla los muestra todos. Las gráficas se describen igual, con cinco tipos de función.
+
 ## Protección de las respuestas
 Separar los archivos no basta para una actividad con nota: el repositorio es público (D19) y `legacy/` ya contiene respuestas.
 

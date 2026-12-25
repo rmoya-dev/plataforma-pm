@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
+import { certificacionDeTema } from '../certificaciones.ts';
 import { seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import {
   abrirSala,
@@ -275,20 +276,41 @@ function AbrirSala({
   ocupado: boolean;
   onAbrir: (r: Ronda, segundos: number) => void;
 }) {
-  const [indice, setIndice] = useState(0);
+  const temas = [...new Set(rondas.map((r) => r.tema))];
+  const [tema, setTema] = useState(temas[0] ?? 0);
+  const [numero, setNumero] = useState(1);
   const [segundos, setSegundos] = useState<number>(SEGUNDOS_INICIALES);
-  const ronda = rondas[indice];
+  const delTema = rondas.filter((r) => r.tema === tema);
+  const ronda = delTema.find((r) => r.ronda === numero) ?? delTema[0];
   if (!ronda) return <p>Todavía no hay rondas preparadas.</p>;
   return (
     <>
       <h3>{otra ? 'Abrir otra sala' : 'Abrir una sala'}</h3>
+      <label htmlFor="tema-vivo" className="etiqueta">
+        Tema
+      </label>
+      <select
+        id="tema-vivo"
+        className="campo"
+        value={tema}
+        onChange={(e) => {
+          setTema(Number(e.target.value));
+          setNumero(1);
+        }}
+      >
+        {temas.map((t) => (
+          <option key={t} value={t}>
+            {t}. {certificacionDeTema(t)?.titulo}
+          </option>
+        ))}
+      </select>
       <label htmlFor="ronda-vivo" className="etiqueta">
         Ronda
       </label>
-      <select id="ronda-vivo" className="campo" value={indice} onChange={(e) => setIndice(Number(e.target.value))}>
-        {rondas.map((r, i) => (
-          <option key={`${r.tema}-${r.ronda}`} value={i}>
-            Tema {r.tema} · {r.titulo}
+      <select id="ronda-vivo" className="campo" value={ronda.ronda} onChange={(e) => setNumero(Number(e.target.value))}>
+        {delTema.map((r) => (
+          <option key={r.ronda} value={r.ronda}>
+            {r.ronda}. {r.titulo}
           </option>
         ))}
       </select>

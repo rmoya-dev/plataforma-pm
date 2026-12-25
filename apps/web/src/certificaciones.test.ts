@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest';
-import { avanceDeRetos, certificacionDeTema, retosDeAvance } from './certificaciones.ts';
+import { avanceDeRetos, certificacionDeTema, PUBLICADAS, retosDeAvance } from './certificaciones.ts';
 
 it('cada certificación publicada carga con su clave', async () => {
-  const c = certificacionDeTema(8);
-  const paquete = await c?.cargar();
-  expect(paquete?.contenido.clave).toBe(c?.clave);
-  expect(paquete?.contenido.titulo).toBe(c?.titulo);
-  expect(certificacionDeTema(1)).toBeUndefined();
+  for (const c of PUBLICADAS) {
+    const paquete = await c.cargar();
+    expect(paquete.contenido.clave).toBe(c.clave);
+    expect(paquete.contenido.titulo).toBe(c.titulo);
+  }
+  expect(PUBLICADAS.map((c) => c.tema)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
+  expect(certificacionDeTema(15)).toBeUndefined();
 });
 
 it('reparte los retos por fase e ignora los que no existen', async () => {

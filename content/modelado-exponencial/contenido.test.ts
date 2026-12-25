@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { valorEn } from '../tipos.ts';
 import { paquete } from './index.ts';
 
-const { contenido, respuestas, curvas, teoria } = paquete;
+const { contenido, respuestas, graficas, teoria } = paquete;
 const retos = contenido.fases.flatMap((f) => f.retos);
 
 it('contenido y respuestas encajan', () => {
@@ -19,9 +19,9 @@ it('es corta y el nivel final pide todos los XP', () => {
 
 it('los números coinciden con sus curvas', () => {
   const en = (reto: string, x: number) => {
-    const c = curvas[reto];
-    if (!c) throw new Error(reto);
-    return valorEn(c, x);
+    const f = graficas[reto]?.trazos[0]?.funcion;
+    if (!f) throw new Error(reto);
+    return valorEn(f, x);
   };
   expect(en('peritaje', 8)).toBeCloseTo(7.52, 2);
   expect(en('peritaje', 0)).toBeCloseTo(82.89, 2);

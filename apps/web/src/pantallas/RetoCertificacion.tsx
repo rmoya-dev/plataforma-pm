@@ -1,6 +1,16 @@
-import { evaluarPaso, mezclar, type ClavePaso, type ClaveReto, type Paso, type Reto, type Respuesta } from '@pm/engine';
+import {
+  evaluarPaso,
+  mezclar,
+  type ClavePaso,
+  type ClaveReto,
+  type Paso,
+  type PasoClasificar,
+  type Reto,
+  type Respuesta,
+  type Tabla,
+} from '@pm/engine';
 import { useState, type FormEvent } from 'react';
-import type { Curva } from '../../../../content/tipos.ts';
+import type { Dibujo } from '../../../../content/tipos.ts';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
 
@@ -8,13 +18,13 @@ import { Texto } from '../Texto.tsx';
 export function RetoCertificacion({
   reto,
   clave,
-  curva,
+  grafica,
   resuelto,
   onResuelto,
 }: {
   reto: Reto;
   clave: ClaveReto;
-  curva: Curva | undefined;
+  grafica: Dibujo | undefined;
   resuelto: boolean;
   onResuelto: () => void;
 }) {
@@ -31,7 +41,8 @@ export function RetoCertificacion({
       <p>
         <Texto>{reto.relato}</Texto>
       </p>
-      {curva && <Grafica curva={curva} descripcion={`Gráfica del reto «${reto.titulo}»`} />}
+      {reto.tabla && <TablaReto tabla={reto.tabla} />}
+      {grafica && <Grafica dibujo={grafica} descripcion={`Gráfica del reto «${reto.titulo}»`} />}
       {reto.pasos.slice(0, hechos + 1).map((paso, i) => {
         const clavePaso = clave.pasos[paso.clave];
         if (!clavePaso) return null;
@@ -80,13 +91,15 @@ function PasoReto({
   const [fallos, setFallos] = useState(0);
   const [texto, setTexto] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
+  const [errores, setErrores] = useState<readonly string[]>([]);
 
   function responder(respuesta: Respuesta) {
-    // Con pocas alternativas la pista sirve desde el primer error; en los números, desde el segundo.
-    const r = evaluarPaso(paso, clave, respuesta, paso.tipo === 'opciones' ? fallos + 1 : fallos);
+    // Al elegir, la pista sirve desde el primer error; en los números, desde el segundo.
+    const r = evaluarPaso(paso, clave, respuesta, paso.tipo === 'numero' ? fallos : fallos + 1);
     if (r.estado === 'correcta') return onResuelto();
     if (r.estado !== 'incorrecta') return setAviso('Escribe un número, por ejemplo 12.5.');
     setFallos((f) => f + 1);
+    setErrores(r.errores);
     if (respuesta.tipo === 'opciones') setDescartadas((d) => [...d, respuesta.opcion]);
     setAviso(r.pista ? `Todavía no. Pista: ${r.pista}` : 'Todavía no. Revisa y vuelve a intentarlo.');
   }
@@ -150,6 +163,14 @@ function PasoReto({
             </div>
           </form>
         ))}
+      {paso.tipo === 'clasificar' && clave.tipo === 'clasificar' && (
+        <Clasificar
+          paso={paso}
+          correctas={resuelto ? clave.correctas : null}
+          errores={errores}
+          onComprobar={(elementos) => responder({ tipo: 'clasificar', elementos })}
+        />
+      )}
       {!resuelto && aviso && (
         <p className="error" role="alert">
           <Texto>{aviso}</Texto>
@@ -173,5 +194,93 @@ function PasoReto({
         </p>
       )}
     </div>
+  );
+}
+
+function TablaReto({ tabla }: { tabla: Tabla }) {
+  return (
+    <div className="tabla-marco">
+      <table className="tabla-reto">
+        <thead>
+          <tr>
+            {[tabla.encabezado, ...tabla.columnas].map((c) => (
+              <th key={c} scope="col">
+                <Texto>{c}</Texto>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tabla.filas.map((f) => (
+            <tr key={f.encabezado}>
+              <th scope="row">
+                <Texto>{f.encabezado}</Texto>
+              </th>
+              {f.valores.map((v, i) => (
+                <td key={i}>
+                  <Texto>{v}</Texto>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Asignar una categoría a cada elemento. Se comprueba todo junto y se marca lo que falta corregir. */
+function Clasificar({
+  paso,
+  correctas,
+  errores,
+  onComprobar,
+}: {
+  paso: PasoClasificar;
+  /** Presente cuando ya está resuelto. */
+  correctas: Readonly<Record<string, string>> | null;
+  errores: readonly string[];
+  onComprobar: (elementos: Record<string, string>) => void;
+}) {
+  const [elementos] = useState(() => mezclar(paso.elementos));
+  const [elegidas, setElegidas] = useState<Record<string, string>>({});
+  const mostradas = correctas ?? elegidas;
+
+  return (
+    <>
+      {elementos.map((e) => (
+        <fieldset
+          key={e.clave}
+          className={`clasificar ${errores.includes(e.clave) && !correctas ? 'clasificar-mal' : ''}`}
+        >
+          <legend>
+            <Texto>{e.texto}</Texto>
+            {errores.includes(e.clave) && !correctas && <strong className="error"> Revisa esta</strong>}
+          </legend>
+          {paso.categorias.map((c) => (
+            <label key={c.clave}>
+              <input
+                type="radio"
+                name={`${paso.clave}-${e.clave}`}
+                checked={mostradas[e.clave] === c.clave}
+                disabled={correctas !== null}
+                onChange={() => setElegidas((v) => ({ ...v, [e.clave]: c.clave }))}
+              />
+              <Texto>{c.texto}</Texto>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      {!correctas && (
+        <button
+          type="button"
+          className="boton boton-principal"
+          disabled={elementos.some((e) => !elegidas[e.clave])}
+          onClick={() => onComprobar(elegidas)}
+        >
+          Comprobar
+        </button>
+      )}
+    </>
   );
 }

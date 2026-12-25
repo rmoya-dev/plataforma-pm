@@ -1,20 +1,21 @@
-import type { PaqueteCertificacion } from '../tipos.ts';
+import { curvaExponencial, type PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
+import { base, desplazamiento } from './laboratorios.ts';
 import { respuestas } from './respuestas.ts';
 
-const SEDANTE = { c: 75, b: Math.E, r: -0.3, s: 0.1, k: 0, x: [-1, 20], y: [-8, 100] } as const;
+const SEDANTE = curvaExponencial({ c: 75, b: Math.E, r: -0.3, s: 0.1, k: 0, x: [-1, 20], y: [-8, 100] });
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { explora: 'base', grafica: 'desplazamiento' },
-  curvas: {
-    multa: { c: 1, b: 1.03, k: 0, x: [-4, 40], y: [-0.5, 4] },
-    olvido: { c: 1, b: 0.8, k: 0, x: [-2, 12], y: [-0.2, 1.6] },
-    'rango-abajo': { c: 1, b: 2, k: -2, x: [-4, 4], y: [-4, 10] },
-    'dominio-rango': { c: 1, b: 4, r: -1, k: 1, x: [-3, 3], y: [-1, 9] },
-    testigo: { c: 60, b: Math.E, r: -0.5, k: 40, x: [-1, 8], y: [-10, 150] },
-    rumor: { c: 50, b: 1.5, k: 0, x: [-1, 8], y: [-100, 1300] },
+  laboratorios: { explora: base, grafica: desplazamiento },
+  graficas: {
+    multa: curvaExponencial({ c: 1, b: 1.03, k: 0, x: [-4, 40], y: [-0.5, 4] }),
+    olvido: curvaExponencial({ c: 1, b: 0.8, k: 0, x: [-2, 12], y: [-0.2, 1.6] }),
+    'rango-abajo': curvaExponencial({ c: 1, b: 2, k: -2, x: [-4, 4], y: [-4, 10] }),
+    'dominio-rango': curvaExponencial({ c: 1, b: 4, r: -1, k: 1, x: [-3, 3], y: [-1, 9] }),
+    testigo: curvaExponencial({ c: 60, b: Math.E, r: -0.5, k: 40, x: [-1, 8], y: [-10, 150] }),
+    rumor: curvaExponencial({ c: 50, b: 1.5, k: 0, x: [-1, 8], y: [-100, 1300] }),
     practicante: SEDANTE,
     peritaje: SEDANTE,
   },

@@ -37,7 +37,7 @@ select is(pg_temp.avanzar(:secA, '{olvido,multa,inventado}'), '{multa,olvido}'::
 select is(pg_temp.avanzar(:secA, '{rumor}'), '{multa,olvido,rumor}'::text[], 'otro dispositivo suma, no reemplaza');
 select is(pg_temp.avanzar(:secA, null), '{multa,olvido,rumor}'::text[], 'una lista vacía no borra nada');
 select is((select completado_en from public.avances), null, 'aún no está completa');
-select is(cardinality(pg_temp.avanzar(:secA, (select retos from public.certificaciones))), 9, 'resuelve todos');
+select is(cardinality(pg_temp.avanzar(:secA, (select retos from public.certificaciones where clave = 'modelado-exponencial'))), 9, 'resuelve todos');
 select isnt((select completado_en from public.avances), null, 'y queda la fecha en que se completó');
 select throws_ok('update public.avances set completado_en = now()', '42501', null, 'no escribe la tabla directamente');
 reset role;
