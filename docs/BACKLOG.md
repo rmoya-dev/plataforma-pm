@@ -126,6 +126,7 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [ ] H3 — Duelos y equipos en vivo, con calificación en servidor
 - [x] H4 — Certificaciones cortas de los 14 temas: 9 retos, teoría, laboratorios y caso final en cada una (esquema v12, 25/12/2026)
 - [x] H4 — Retos en vivo con pista para los 14 temas: 60 rondas de 5 preguntas (25/12/2026)
+- [x] Aplicar el esquema v12 en el servidor de ensayo y comprobar versión, lista de 14 temas y permisos (25/12/2026)
 - [ ] Revisión de ese contenido por la responsable → `docs/POR_REVISAR.md` (lista única)
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
 - [ ] H6 — Panel docente y registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
