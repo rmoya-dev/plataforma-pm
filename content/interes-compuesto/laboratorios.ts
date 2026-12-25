@@ -17,6 +17,7 @@ export const simpleCompuesto: Laboratorio = {
     y: [-800, 10000],
     ejes: { x: 'años', y: 'monto en soles' },
   }),
+  tiradores: ({ t = 10 }) => [{ x: t, y: 5000, eje: 'x', guia: true, mover: (px) => ({ t: px }) }],
   lectura: ({ r = 8, t = 10 }) => {
     const simple = 1000 * (1 + (r / 100) * t);
     const compuesto = 1000 * (1 + r / 100) ** t;

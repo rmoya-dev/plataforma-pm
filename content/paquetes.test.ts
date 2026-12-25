@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
 import { describe, expect, it } from 'vitest';
 import type { Dibujo, Laboratorio, PaqueteCertificacion } from './tipos.ts';
-import { valorEn } from './tipos.ts';
+import { ajustarParametro, valorEn, valoresIniciales } from './tipos.ts';
 
 const aqui = new URL('.', import.meta.url);
 const claves = readdirSync(aqui, { withFileTypes: true })
@@ -107,11 +107,29 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
       expect(contenido.fases.map((f) => f.clave)).toContain(fase);
       const formas = new Set<string>();
       for (const v of combinaciones(l)) {
-        const dicho = [l.lectura(v), ...(l.medidores?.(v).map((m) => m.etiqueta) ?? [])];
+        const dicho = [
+          l.lectura(v),
+          ...(l.formula ? [`$${l.formula(v)}$`] : []),
+          ...(l.medidores?.(v).map((m) => m.etiqueta) ?? []),
+        ];
         expect(dicho.flatMap(crudo)).toEqual([]);
         expect(dicho.join(' '), JSON.stringify(v)).not.toMatch(/--|\+-|\+\+/);
         const d = l.dibujo?.(v);
         if (d) formas.add([d.trazos.length, d.guias?.length, d.puntos?.length, d.x, d.y].join('|'));
+      }
+      // Un punto que no se mueve deja los valores como estaban, y al inicio está a la vista.
+      const ventana = l.dibujo?.(valoresIniciales(l));
+      for (const v of combinaciones(l))
+        for (const t of l.tiradores?.(v) ?? []) {
+          const nuevos = ajustarParametro(l.parametros, t.mover(t.x, t.y));
+          expect(Object.keys(nuevos).length).toBeGreaterThan(0);
+          const usaTope = fase === 'aplica' && clave === 'ecuaciones-lineales';
+          if (!usaTope)
+            for (const [k, x] of Object.entries(nuevos)) expect(x, `${fase} ${k}`).toBeCloseTo(v[k] ?? NaN, 3);
+        }
+      for (const t of l.tiradores?.(valoresIniciales(l)) ?? []) {
+        expect(ventana && t.x >= ventana.x[0] && t.x <= ventana.x[1]).toBe(true);
+        expect(ventana && t.y >= ventana.y[0] && t.y <= ventana.y[1]).toBe(true);
       }
       // La gráfica se crea una vez: no puede cambiar de ventana ni de cantidad de elementos.
       expect(formas.size).toBeLessThanOrEqual(1);

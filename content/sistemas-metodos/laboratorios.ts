@@ -16,6 +16,10 @@ export const dosRectas: Laboratorio = {
     x: [-7, 7],
     y: [-7, 9],
   }),
+  tiradores: ({ m = -1, b = 4 }) => [
+    { x: 0, y: b, eje: 'y', mover: (_, py) => ({ b: py }) },
+    { x: 2, y: 2 * m + b, eje: 'y', mover: (_, py) => ({ m: (py - b) / 2 }) },
+  ],
   lectura: ({ m = -1, b = 4 }) => {
     if (m !== 1) {
       const x = (b - 2) / (1 - m);

@@ -24,6 +24,8 @@ export interface Dibujo {
   trazos: readonly Trazo[];
   /** Rectas punteadas de referencia: horizontales (`y`) o verticales (`x`). */
   guias?: readonly ({ x: number } | { y: number })[];
+  /** Qué es la recta punteada, para la leyenda. */
+  nombreGuia?: string;
   puntos?: readonly (readonly [number, number])[];
   x: readonly [number, number];
   y: readonly [number, number];
@@ -55,6 +57,7 @@ export function curvaExponencial(
   return {
     trazos: [{ funcion }],
     guias: [{ y: curva.k }],
+    nombreGuia: 'Asíntota',
     puntos: [[0, valorEn(funcion, 0)]],
     x,
     y,
@@ -91,14 +94,59 @@ export interface Medidor {
   meta: number;
 }
 
+/** Punto de la gráfica que se arrastra. Cada laboratorio decide qué valores cambia. */
+export interface Tirador {
+  x: number;
+  y: number;
+  /** Hacia dónde se mueve. */
+  eje: 'x' | 'y' | 'xy';
+  /** Mueve la recta punteada, no la curva: se pinta de su color. */
+  guia?: boolean;
+  /** Valores nuevos al soltarlo en ese lugar; después se ajustan al paso y a los límites. */
+  mover: (x: number, y: number) => Valores;
+}
+
 /** Laboratorio de una fase: se mueven los parámetros y cambian la gráfica, los medidores y la lectura. */
 export interface Laboratorio {
   titulo: string;
   parametros: readonly Parametro[];
   dibujo?: (v: Valores) => Dibujo;
+  tiradores?: (v: Valores) => readonly Tirador[];
+  /** Fórmula en grande, en LaTeX; puede resaltar valores con `\\htmlClass`. */
+  formula?: (v: Valores) => string;
   medidores?: (v: Valores) => readonly Medidor[];
   /** Una o dos frases que dicen qué pasa con esos valores. */
   lectura: (v: Valores) => string;
+}
+
+export function valoresIniciales({ parametros }: Pick<Laboratorio, 'parametros'>): Valores {
+  return Object.fromEntries(parametros.map((p) => [p.clave, p.inicial]));
+}
+
+/** Lleva cada valor al paso más cercano, dentro de sus límites. Descarta lo que no es un número. */
+export function ajustarParametro(parametros: readonly Parametro[], nuevos: Valores): Valores {
+  return Object.fromEntries(
+    parametros.flatMap((p) => {
+      const v = nuevos[p.clave];
+      if (v === undefined || Number.isNaN(v)) return [];
+      const pasos = Math.round((Math.min(p.maximo, Math.max(p.minimo, v)) - p.minimo) / p.paso);
+      return [[p.clave, Number((p.minimo + pasos * p.paso).toFixed(4))]];
+    }),
+  );
+}
+
+/** Trazos iniciales que algún parámetro modifica: sirven para comparar. Los fijos no se repiten. */
+export function trazosQueCambian(l: Laboratorio): readonly Trazo[] {
+  const inicio = valoresIniciales(l);
+  const trazos = l.dibujo?.(inicio).trazos ?? [];
+  return trazos.filter((t, i) =>
+    l.parametros.some((p) =>
+      [p.minimo, p.maximo].some((v) => {
+        const otro = l.dibujo?.({ ...inicio, [p.clave]: v }).trazos[i];
+        return JSON.stringify(otro?.funcion) !== JSON.stringify(t.funcion);
+      }),
+    ),
+  );
 }
 
 /** Todo lo que necesita la pantalla para mostrar una certificación corta. */

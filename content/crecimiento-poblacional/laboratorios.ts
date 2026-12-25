@@ -13,6 +13,14 @@ export const tasa: Laboratorio = {
       y: [-300, 4000],
       ejes: { x: 'años', y: 'habitantes' },
     }),
+  tiradores: ({ r = 5 }) => [
+    {
+      x: 7,
+      y: 1000 * (1 + r / 100) ** 7,
+      eje: 'y',
+      mover: (_, py) => ({ r: ((Math.max(py, 1) / 1000) ** (1 / 7) - 1) * 100 }),
+    },
+  ],
   lectura: ({ r = 5 }) => {
     const b = (1 + r / 100).toFixed(2);
     if (r === 0) return 'Base $b=1$: la población no cambia.';
@@ -34,6 +42,7 @@ export const proyeccion: Laboratorio = {
     y: [-250, 4000],
     ejes: { x: 'años', y: 'habitantes (la línea punteada es el doble)' },
   }),
+  tiradores: ({ r = 2, x = 10 }) => [{ x: x, y: 1000 * (1 + r / 100) ** x, eje: 'x', mover: (px) => ({ x: px }) }],
   lectura: ({ r = 2, x = 10 }) => {
     const n = 1000 * (1 + r / 100) ** x;
     return `A los ${x} años hay $${num(n)}$ habitantes: ${n >= 2000 ? 'ya se duplicó' : 'todavía no se duplica'}. La regla del 70 estima $70\\div${r}\\approx${Math.round(70 / r)}$ años.`;

@@ -114,7 +114,7 @@ export async function dibujarConstancia(c: Constancia): Promise<Blob> {
 
   x.fillStyle = '#ffffff';
   x.fillRect(0, 0, ANCHO, ALTO);
-  x.strokeStyle = '#3949c6';
+  x.strokeStyle = '#6802c1';
   x.lineWidth = 10;
   x.strokeRect(40, 40, ANCHO - 80, ALTO - 80);
   x.lineWidth = 2;
@@ -142,7 +142,7 @@ export async function dibujarConstancia(c: Constancia): Promise<Blob> {
 
   const TINTA = '#1b1d2a';
   const SUAVE = '#4d5166';
-  const ACENTO = '#3949c6';
+  const ACENTO = '#6802c1';
   escribir('Plataforma de Pensamiento Matemático', 165, 40, 500, SUAVE, 1);
   escribir('CONSTANCIA', 285, 92, 700, ACENTO, 1);
   escribir('Se deja constancia de que', 400, 42, 400, SUAVE, 1);

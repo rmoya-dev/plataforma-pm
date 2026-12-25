@@ -8,10 +8,10 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 |---|---|
 | Organización «Plataforma PM» en Supabase | Creada |
 | Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Creado y vinculado |
-| Tablas y permisos (esquema v11) | Aplicados: 21 tablas; permisos, cálculo de notas y sala en vivo comprobados; sin datos de prueba |
-| Actualización automática desde GitHub | Conectada a `rmoya-dev/plataforma-pm`, rama `main`; comprobada con la v11 (25/12/2026) |
+| Tablas y permisos (esquema v12) | Aplicados: 21 tablas; permisos, cálculo de notas y sala en vivo comprobados; sin datos de prueba |
+| Actualización automática desde GitHub | Conectada a `rmoya-dev/plataforma-pm`, rama `main`; comprobada con la v11 y la v12 (25/12/2026) |
 | Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
-| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v11) |
+| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v12) |
 | Dirección de la página en Supabase (*Site URL* y *Redirect URLs*) | Registrada |
 | Ingreso con Google | Activo, en modo de prueba: solo entran las personas de la lista de Google |
 | Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
@@ -112,7 +112,7 @@ La conexión usa la cuenta de GitHub dueña del repositorio, que puede tener un 
 
 **Producción no se conecta así:** sus migraciones se aplican a mano, con la aprobación de la responsable.
 
-Última actualización del ensayo: v11 (pistas en los retos en vivo), el 25/12/2026, aplicada desde GitHub. El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
+Última actualización del ensayo: v12 (certificaciones y retos en vivo de los 14 temas), el 25/12/2026, aplicada desde GitHub. El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
 
 ## Reversión
 

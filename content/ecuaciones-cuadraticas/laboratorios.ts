@@ -12,6 +12,7 @@ export const discriminante: Laboratorio = {
     x: [-8, 8],
     y: [-16, 20],
   }),
+  tiradores: ({ c = 0 }) => [{ x: 0, y: c, eje: 'y', mover: (_, py) => ({ c: py }) }],
   lectura: ({ b = 0, c = 0 }) => {
     const d = b * b - 4 * c;
     const caso =
@@ -41,6 +42,10 @@ export const factores: Laboratorio = {
     x: [-8, 8],
     y: [-28, 30],
   }),
+  tiradores: ({ r = 0, s = 0 }) => [
+    { x: r, y: 0, eje: 'x', mover: (px) => ({ r: px }) },
+    { x: s, y: 0, eje: 'x', mover: (px) => ({ s: px }) },
+  ],
   lectura: ({ r = 0, s = 0 }) =>
     `$${factor(r)}${factor(s)}=0$ equivale a $x^{2}${conSigno(-(r + s), 'x')}${conSigno(r * s)}=0$. Dentro del paréntesis, el signo se ve al revés.`,
 };

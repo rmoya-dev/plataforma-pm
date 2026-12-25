@@ -20,6 +20,7 @@ export const techo: Laboratorio = {
       y: 'soles ganados frente a capitalizar una vez al año (la línea punteada es el techo)',
     },
   }),
+  tiradores: ({ n = 1 }) => [{ x: n, y: monto(n) - monto(1), eje: 'x', mover: (px) => ({ n: px }) }],
   lectura: ({ n = 1 }) =>
     `Con ${n} ${n === 1 ? 'capitalización' : 'capitalizaciones'} al año, ${soles(1000, 0)} al 8 % llegan a ${soles(monto(n))} en 3 años. Al techo le faltan ${soles(TECHO - monto(n))}.`,
 };
@@ -40,6 +41,7 @@ export const anualContinuo: Laboratorio = {
     y: [-800, 10000],
     ejes: { x: 'años', y: 'monto en soles' },
   }),
+  tiradores: ({ t = 10 }) => [{ x: t, y: 6000, eje: 'x', guia: true, mover: (px) => ({ t: px }) }],
   lectura: ({ r = 10, t = 10 }) => {
     const continuo = 1000 * Math.exp((r / 100) * t);
     const anual = 1000 * (1 + r / 100) ** t;

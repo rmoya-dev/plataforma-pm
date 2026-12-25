@@ -8,6 +8,19 @@ import {
   unirAvances,
   type Avance,
 } from '@pm/engine';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  Check,
+  Compass,
+  Lightbulb,
+  Lock,
+  Scale,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PaqueteCertificacion, Teoria } from '../../../../content/tipos.ts';
 import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardado } from '../certificaciones.ts';
@@ -51,7 +64,7 @@ export function Certificacion({
     <>
       <div className="acciones barra">
         <button type="button" className="boton" onClick={onVolver}>
-          ← Volver
+          <ArrowLeft /> Volver
         </button>
       </div>
       {error ? (
@@ -67,6 +80,14 @@ export function Certificacion({
   );
 }
 
+/** Ícono de cada fase; una fase sin ícono propio usa la brújula. */
+const ICONO_FASE: Readonly<Record<string, LucideIcon>> = {
+  grafica: TrendingUp,
+  calcula: Calculator,
+  resuelve: Calculator,
+  aplica: Scale,
+};
+
 type EstadoGuardado = 'guardando' | 'guardado' | 'pendiente';
 
 function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guardado: Guardado | null }) {
@@ -81,6 +102,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
 
   const [elegida, setElegida] = useState<{ fase: string; reto: string | null } | null>(null);
   const ultimo = useRef(avance);
+  const zonaReto = useRef<HTMLDivElement>(null);
 
   // Al entrar une lo de este dispositivo con el servidor; después, cada reto resuelto se envía.
   const enviar = useRef<() => void>(() => {});
@@ -162,42 +184,45 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   }
 
   return (
-    <section className="tarjeta" aria-labelledby="titulo-certificacion">
-      <h2 id="titulo-certificacion">{contenido.titulo}</h2>
-      <p className="nota">
-        {libre
-          ? 'Vista del docente: todo está abierto y tus respuestas no se guardan.'
-          : 'Sin nota: puedes equivocarte y volver a intentar.'}
-      </p>
-      <progress
-        className="progreso"
-        value={resumen.retos}
-        max={resumen.totalRetos}
-        aria-label={`${resumen.retos} de ${resumen.totalRetos} retos`}
-      />
-      <p className="nota" data-testid="marcador">
-        {resumen.retos} de {resumen.totalRetos} retos · {resumen.xp} de {resumen.xpMaximo} XP · {nivel.nombre}
-        {aviso && (
-          <span className="estado-ok" role="status">
-            {' '}
-            {aviso}
-          </span>
-        )}
-      </p>
-      {!libre && (
-        <p className="nota" role="status">
-          {estado === 'guardado' && 'Avance guardado.'}
-          {estado === 'guardando' && 'Guardando…'}
-          {estado === 'pendiente' && (
-            <>
-              Sin conexión con el servidor. Tu avance quedó en este dispositivo.{' '}
-              <button type="button" className="boton" onClick={() => enviar.current()}>
-                Guardar ahora
-              </button>
-            </>
+    <section className="recorrido" aria-labelledby="titulo-certificacion">
+      <div className="portada">
+        <p className="portada-antetitulo">Certificación</p>
+        <h2 id="titulo-certificacion">{contenido.titulo}</h2>
+        <p>
+          {libre
+            ? 'Vista del docente: todo está abierto y tus respuestas no se guardan.'
+            : 'Sin nota: puedes equivocarte y volver a intentar.'}
+        </p>
+        <progress
+          className="progreso"
+          value={resumen.retos}
+          max={resumen.totalRetos}
+          aria-label={`${resumen.retos} de ${resumen.totalRetos} retos`}
+        />
+        <p data-testid="marcador">
+          {resumen.retos} de {resumen.totalRetos} retos · {resumen.xp} de {resumen.xpMaximo} XP · {nivel.nombre}
+          {aviso && (
+            <span className="ganado" role="status">
+              {' '}
+              {aviso}
+            </span>
           )}
         </p>
-      )}
+        {!libre && (
+          <p role="status">
+            {estado === 'guardado' && 'Avance guardado.'}
+            {estado === 'guardando' && 'Guardando…'}
+            {estado === 'pendiente' && (
+              <>
+                Sin conexión con el servidor. Tu avance quedó en este dispositivo.{' '}
+                <button type="button" className="boton" onClick={() => enviar.current()}>
+                  Guardar ahora
+                </button>
+              </>
+            )}
+          </p>
+        )}
+      </div>
 
       {terminada && (
         <div className="aviso aviso-ok">
@@ -215,58 +240,81 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         />
       )}
 
-      <nav className="fases" aria-label="Fases">
-        {contenido.fases.map((f, i) => (
-          <button
-            key={f.clave}
-            type="button"
-            className={`boton pestana ${f === fase ? 'pestana-activa' : ''}`}
-            aria-current={f === fase ? 'step' : undefined}
-            disabled={!abierta(avance, f.clave)}
-            onClick={() => ir(f.clave, null)}
-          >
-            {i + 1}. {f.etiqueta}
-          </button>
-        ))}
+      <nav className="camino" aria-label="Fases">
+        {contenido.fases.map((f, i) => {
+          const puede = abierta(avance, f.clave);
+          const estadosFase = estadosDeRetos(f, avance);
+          const hecha = f.retos.every((r) => estadosFase[r.clave] === 'resuelto');
+          const Icono = hecha ? Check : puede ? (ICONO_FASE[f.clave] ?? Compass) : Lock;
+          return (
+            <button
+              key={f.clave}
+              type="button"
+              className={`parada ${hecha ? 'parada-hecha' : ''}`}
+              aria-current={f === fase ? 'step' : undefined}
+              disabled={!puede}
+              onClick={() => ir(f.clave, null)}
+            >
+              <span className="parada-icono">
+                <Icono />
+              </span>
+              <span>
+                {i + 1}. {f.etiqueta}
+              </span>
+              {hecha && <span className="solo-lector">, completa</span>}
+            </button>
+          );
+        })}
       </nav>
 
-      <h3>{fase.subtitulo}</h3>
-      {teoria && <TeoriaBreve teoria={teoria} />}
-      {laboratorio && <LaboratorioFase key={fase.clave} laboratorio={laboratorio} />}
+      <div className="columnas">
+        <div className="tarjeta columna-fija">
+          <h3>{fase.subtitulo}</h3>
+          {teoria && <TeoriaBreve key={`teoria-${fase.clave}`} teoria={teoria} />}
+          {laboratorio && <LaboratorioFase key={fase.clave} laboratorio={laboratorio} />}
+        </div>
 
-      <nav className="acciones" aria-label="Retos de la fase">
-        {fase.retos.map((r, i) => (
-          <button
-            key={r.clave}
-            type="button"
-            className={`boton ${r === reto ? 'pestana-activa' : ''}`}
-            aria-current={r === reto ? 'step' : undefined}
-            aria-label={`Reto ${i + 1}${estados[r.clave] === 'resuelto' ? ', resuelto' : ''}`}
-            disabled={!libre && estados[r.clave] === 'bloqueado'}
-            onClick={() => ir(fase.clave, r.clave)}
-          >
-            {i + 1}
-            {estados[r.clave] === 'resuelto' && ' ✓'}
-          </button>
-        ))}
-      </nav>
-      <RetoCertificacion
-        key={reto.clave}
-        reto={reto}
-        clave={claveReto}
-        grafica={paquete.graficas[reto.clave]}
-        resuelto={resuelto}
-        onResuelto={() => resolver(fase.clave, reto.clave)}
-      />
-      {siguiente && (resuelto || libre) && (
-        <button
-          type="button"
-          className="boton boton-principal boton-ancho"
-          onClick={() => ir(siguiente.fase, siguiente.reto)}
-        >
-          Siguiente reto
-        </button>
-      )}
+        <div className="tarjeta" ref={zonaReto}>
+          <nav className="acciones" aria-label="Retos de la fase">
+            {fase.retos.map((r, i) => (
+              <button
+                key={r.clave}
+                type="button"
+                className={`boton ficha ${r === reto ? 'pestana-activa' : ''} ${estados[r.clave] === 'resuelto' ? 'ficha-hecha' : ''}`}
+                aria-current={r === reto ? 'step' : undefined}
+                aria-label={`Reto ${i + 1}${estados[r.clave] === 'resuelto' ? ', resuelto' : ''}`}
+                disabled={!libre && estados[r.clave] === 'bloqueado'}
+                onClick={() => ir(fase.clave, r.clave)}
+              >
+                {i + 1}
+                {estados[r.clave] === 'resuelto' && <Check />}
+              </button>
+            ))}
+          </nav>
+          <RetoCertificacion
+            key={reto.clave}
+            reto={reto}
+            clave={claveReto}
+            grafica={paquete.graficas[reto.clave]}
+            resuelto={resuelto}
+            onResuelto={() => resolver(fase.clave, reto.clave)}
+          />
+          {siguiente && (resuelto || libre) && (
+            <button
+              type="button"
+              className="boton boton-principal boton-ancho"
+              onClick={() => {
+                ir(siguiente.fase, siguiente.reto);
+                // Dentro de la fase va directo al reto; al cambiar de fase, primero la teoría y el laboratorio.
+                if (siguiente.fase === fase.clave) zonaReto.current?.scrollIntoView({ block: 'start' });
+                else window.scrollTo({ top: 0 });
+              }}
+            >
+              Siguiente reto <ArrowRight />
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
@@ -275,7 +323,7 @@ function TeoriaBreve({ teoria }: { teoria: Teoria }) {
   return (
     <details className="teoria">
       <summary>
-        <span className="lista-titulo">Teoría: {teoria.titulo}</span>
+        <BookOpen /> <span className="lista-titulo">Teoría: {teoria.titulo}</span>
       </summary>
       {teoria.parrafos.map((p) => (
         <p key={p}>
@@ -290,7 +338,7 @@ function TeoriaBreve({ teoria }: { teoria: Teoria }) {
         ))}
       </ul>
       <p className="aviso idea">
-        <strong>Idea clave:</strong> <Texto>{teoria.idea}</Texto>
+        <Lightbulb /> <strong>Idea clave:</strong> <Texto>{teoria.idea}</Texto>
       </p>
     </details>
   );

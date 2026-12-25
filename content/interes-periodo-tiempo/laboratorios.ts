@@ -15,6 +15,7 @@ export const meta: Laboratorio = {
     y: [-3, 35],
     ejes: { x: 'años', y: 'miles de soles (la línea punteada es la meta)' },
   }),
+  tiradores: ({ m = 15 }) => [{ x: 55, y: m, eje: 'y', guia: true, mover: (_, py) => ({ m: py }) }],
   lectura: ({ r = 5, m = 15 }) =>
     `${soles(10000, 0)} llegan a ${soles(m * 1000, 0)} en $t=\\dfrac{\\ln(${(m / 10).toFixed(1)})}{\\ln(${(1 + r / 100).toFixed(2)})}\\approx${(Math.log(m / 10) / Math.log(1 + r / 100)).toFixed(2)}$ años.`,
 };
@@ -33,6 +34,7 @@ export const duplicar: Laboratorio = {
     y: [-2, 22],
     ejes: { x: 'años', y: 'miles de soles (la línea punteada es el doble)' },
   }),
+  tiradores: ({ c = 2 }) => [{ x: 0, y: c, eje: 'y', mover: (_, py) => ({ c: py }) }],
   lectura: ({ c = 2, r = 6 }) => {
     const b = Math.log(1 + r / 100);
     return `Con ${soles(c * 1000, 0)} al ${r} %: se duplica en ${(Math.log(2) / b).toFixed(2)} años y se triplica en ${(Math.log(3) / b).toFixed(2)}. Cambia el capital: el tiempo no se mueve.`;

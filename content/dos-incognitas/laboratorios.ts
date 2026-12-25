@@ -17,6 +17,7 @@ export const entradas: Laboratorio = {
     y: [-5, 46],
     ejes: { x: 'entradas de S/\u00a05', y: 'entradas de S/\u00a010' },
   }),
+  tiradores: ({ x = 10, y = 10 }) => [{ x: x, y: y, eje: 'xy', mover: (px, py) => ({ x: px, y: py }) }],
   medidores: ({ x = 10, y = 10 }) => [
     { etiqueta: 'Entradas: $x+y$', valor: x + y, meta: 40 },
     { etiqueta: 'Soles: $5x+10y$', valor: 5 * x + 10 * y, meta: 275 },
