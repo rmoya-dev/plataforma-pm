@@ -80,7 +80,8 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] El estudiante ve «Mi avance»: avance, promedio y nota ajustada por unidad (esquema v10)
 - [x] Aplicar el esquema v10 en el servidor de ensayo y comprobar datos y permisos (25/12/2026)
 - [ ] Anular el token temporal usado para el esquema v10
-- [ ] Decidir si el ensayo se actualiza solo desde GitHub, sin tokens (propuesta en `docs/DESPLIEGUE.md`)
+- [x] Conectar el ensayo con GitHub para que las migraciones se apliquen al integrar, sin tokens (25/12/2026)
+- [ ] Comprobar esa conexión con la próxima migración
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)
