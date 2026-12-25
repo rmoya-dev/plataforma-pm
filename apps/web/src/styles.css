@@ -642,3 +642,24 @@ h4 {
 .nota-ajustada strong {
   font-size: 1.4rem;
 }
+
+.constancia {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin: 0.75rem auto;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.constancias {
+  margin: 0.75rem 0;
+}
+
+a.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

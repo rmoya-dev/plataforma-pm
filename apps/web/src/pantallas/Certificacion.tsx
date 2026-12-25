@@ -13,6 +13,7 @@ import type { PaqueteCertificacion, Teoria } from '../../../../content/tipos.ts'
 import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardado } from '../certificaciones.ts';
 import type { Tema } from '../temas.ts';
 import { Texto } from '../Texto.tsx';
+import { Constancias } from './Constancias.tsx';
 import { LaboratorioExponencial } from './LaboratorioExponencial.tsx';
 import { RetoCertificacion } from './RetoCertificacion.tsx';
 
@@ -203,6 +204,15 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
           <strong>¡Completaste la certificación!</strong>
           <p>Puedes volver a cualquier reto para repasar su respuesta.</p>
         </div>
+      )}
+      {/* Solo cuando el servidor ya la registró: de ahí sale la fecha. */}
+      {terminada && guardado && estado === 'guardado' && (
+        <Constancias
+          sb={guardado.sb}
+          seccionId={guardado.seccionId}
+          estudianteId={guardado.estudianteId}
+          certificacion={contenido.clave}
+        />
       )}
 
       <nav className="fases" aria-label="Fases">

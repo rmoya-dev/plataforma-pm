@@ -83,6 +83,8 @@ Los retos se mantienen: motivan la participación y dan dinamismo a la clase. Ca
 
 - Una por tema. Basta con completar la certificación, porque el docente acompaña el avance en clase.
 - El avance se guarda siempre: el estudiante continúa donde se quedó.
+- **(propuesta)** Es una imagen que el estudiante descarga, con su nombre, el tema, la sección y la fecha en que el servidor registró que lo completó. Aclara que no es una nota ni un documento oficial de la Universidad, y no lleva su logo.
+- **(propuesta)** Una imagen se puede alterar: para verificarla, el docente consulta la pestaña «Notas», que muestra las certificaciones completas de cada estudiante.
 
 ## 6. Funciones del Tutor PM que se conservan
 

@@ -51,7 +51,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
 - [x] Páginas públicas, sin iniciar sesión: inicio que explica la plataforma y aviso de privacidad completo en `/privacidad`; Google las pide para publicar
 - [x] Aplicar el esquema v8 en el servidor de ensayo (24/12/2026)
-- [ ] Anular el token temporal usado para el esquema v8
+- [x] Anular el token temporal usado para el esquema v8 (24/12/2026)
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
@@ -86,7 +86,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Guardado del avance: en el dispositivo y en el servidor, con reintentos y unión entre dispositivos (esquema v7)
 - [x] Certificación corta de Modelado exponencial (tema 8): 9 retos en 3 fases, tomados de los 39 de la original
 - [ ] La responsable revisa la selección de retos de Modelado exponencial
-- [ ] Constancia por tema, a partir del avance completado
+- [x] Constancia por tema: imagen descargable al completar la certificación y en «Mis constancias», también con el tema cerrado; sin cambios en la base de datos
 - [ ] Glosario y calculadora flotante que se pueda mover
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
 - [x] El docente ve, por estudiante y unidad, cuántas certificaciones completó su sección (pestaña «Notas»)
@@ -95,7 +95,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
 
-Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → constancia por tema → retos relámpago en vivo.
+Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → retos relámpago en vivo.
 
 ## Mantenimiento
 - [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
