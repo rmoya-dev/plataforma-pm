@@ -146,8 +146,16 @@ Para el ciclo de marzo también hacen falta las certificaciones cortas de las un
 - La certificación corta de Modelado exponencial tiene 9 retos en 3 fases, tomados de los 39 de la original. La selección está sujeta a la revisión de la responsable.
 - En los retos de alternativas, la pista aparece desde el primer error; en los numéricos, desde el segundo.
 
+### Ejercicios del tema 5 (24/12/2026)
+
+La responsable delegó su formulación: tomar los de la Guía de Trabajo y agregar otros; ella los ajusta después. Es una excepción, solo para este tema, a la regla de no inventar contenido pedagógico.
+
+- **18 ejercicios:** los 10 de la semana 5 de la guía, para ambas carreras, y 8 adicionales (4 de Derecho y 4 de Psicología).
+- **Niveles:** 6 básicos, 5 intermedios, 4 avanzados y 3 retos.
+- **Enfoque:** elegir y aplicar el método (reducción, sustitución, igualación, gráfico, calculadora), reconocer sistemas sin solución o con infinitas y encontrar errores. Las aplicaciones completas siguen en los temas 6 y 7.
+- Como el resto del banco, los enunciados y las respuestas no están en el repositorio.
+
 ## 10. Pendiente
 
-- [ ] Ejercicios para el tema 5: el Tutor no tiene.
 - [ ] Contenido de los temas sin certificación: 1, 2, 3, 12 y 14.
 - [ ] Ingreso con Google, servidor en la nube y aviso de privacidad (pendientes de H1). Son necesarios antes de que entren estudiantes reales.
