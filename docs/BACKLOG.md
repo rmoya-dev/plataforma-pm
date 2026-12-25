@@ -81,7 +81,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Aplicar el esquema v10 en el servidor de ensayo y comprobar datos y permisos (25/12/2026)
 - [ ] Anular el token temporal usado para el esquema v10
 - [x] Conectar el ensayo con GitHub para que las migraciones se apliquen al integrar, sin tokens (25/12/2026)
-- [ ] Comprobar esa conexión con la próxima migración
+- [x] Comprobar esa conexión con una migración real: v10 → v11, aplicada al integrar y sin token (25/12/2026)
 - [x] Crear en el ensayo el periodo «Ensayo enero–febrero 2027» (4/1 al 28/2/2027) y la «Sección de prueba», semipresencial y sin estudiantes (25/12/2026)
 - [x] Ensayar con esa sección: tema 8 abierto y una ronda en vivo como docente (25/12/2026). Resultado: 1 minuto es corto y faltan pistas
 - [x] Retos en vivo: 1½ minutos como tiempo inicial y una pista por pregunta en las 7 rondas del tema 8 (esquema v11, ADR-0014)
