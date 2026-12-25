@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { valoresIniciales, type Dibujo } from '../../../content/tipos.ts';
 import { PUBLICADAS } from '../src/certificaciones.ts';
 import {
   aceptarAvisoSiAparece,
@@ -40,6 +41,22 @@ async function arrastrarPuntos(page: Page) {
     await reiniciar.click();
     expect(await valores()).toEqual(inicio);
   }
+}
+/** Cada curva se dibujó de verdad: hay un trazo con recorrido por cada función. */
+async function revisarCurvas(page: Page, zona: string, dibujo: Dibujo) {
+  for (const [variable, minimo] of Object.entries({
+    '--acento': Math.min(1, dibujo.trazos.length),
+    '--trazo-2': dibujo.trazos.length > 1 ? 1 : 0,
+  }))
+    await expect
+      .poll(() =>
+        page.locator(`${zona} .grafica-lienzo path`).evaluateAll((trazos, v) => {
+          const color = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+          return trazos.filter((t) => t.getAttribute('stroke') === color && (t.getAttribute('d')?.length ?? 0) > 20)
+            .length;
+        }, variable),
+      )
+      .toBeGreaterThanOrEqual(minimo);
 }
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
@@ -236,6 +253,9 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         await expect(page.getByRole('heading', { name: c.titulo, exact: true, level: 2 })).toBeVisible();
         for (const [i, fase] of contenido.fases.entries()) {
           if (laboratorios[fase.clave]) await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
+          const laboratorio = laboratorios[fase.clave];
+          const dibujo = laboratorio?.dibujo?.(valoresIniciales(laboratorio));
+          if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
           await arrastrarPuntos(page);
           for (const [j, reto] of fase.retos.entries()) {
             const pasos = page.locator('.paso');
@@ -259,7 +279,8 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
               }
               await expect(actual.locator('.explicacion')).toBeVisible();
             }
-            if (graficas[reto.clave]) await expect(page.locator('.reto .grafica-lienzo svg')).toBeVisible();
+            const grafica = graficas[reto.clave];
+            if (grafica) await revisarCurvas(page, '.reto', grafica);
             await revisarPagina(page);
             if (i < contenido.fases.length - 1 || j < fase.retos.length - 1) await siguiente(page);
           }

@@ -63,8 +63,11 @@ export function Grafica({
           zoom: { wheel: false },
           defaultAxes: { x: eje, y: eje },
         });
+        // «functiongraph» compila texto con eval, y la seguridad del sitio (public/_headers) lo bloquea.
+        const curva = (f: (x: number) => number, estilo: Record<string, unknown>) =>
+          b.create('curve', [(x: number) => x, f, izquierda, x1], estilo);
         for (const { funcion } of comparar.current)
-          b.create('functiongraph', [(x: number) => valorEn(funcion, x), izquierda, x1], {
+          curva((x) => valorEn(funcion, x), {
             strokeColor: color('--tinta-suave'),
             strokeOpacity: 0.55,
             strokeWidth: 2,
@@ -72,16 +75,11 @@ export function Grafica({
             highlight: false,
           });
         actual.current.trazos.forEach((_, i) => {
-          b.create(
-            'functiongraph',
-            [
-              (x: number) => {
-                const trazo = actual.current.trazos[i];
-                return trazo ? valorEn(trazo.funcion, x) : NaN;
-              },
-              izquierda,
-              x1,
-            ],
+          curva(
+            (x) => {
+              const trazo = actual.current.trazos[i];
+              return trazo ? valorEn(trazo.funcion, x) : NaN;
+            },
             { strokeColor: color(COLORES[i] ?? '--acento'), strokeWidth: 3, highlight: false },
           );
         });
