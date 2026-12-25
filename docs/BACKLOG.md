@@ -61,6 +61,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Banco de ejercicios en la base de datos: base, versiones por docente, ocultar y clave protegida (esquema v5)
 - [x] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios (mismo formato del Tutor PM), con vista previa y avisos de fórmulas
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
+- [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)
 - [ ] Cargar ese archivo en el banco base de la nube con «Pegar varios», cuando exista el servidor
 - [ ] La responsable revisa las observaciones de contenido halladas en la carga y aporta los ejercicios del tema 5
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
