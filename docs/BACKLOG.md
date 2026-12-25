@@ -47,7 +47,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Anular el token de acceso al terminar la configuración
 - [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
-- [ ] Comprobar desde la página que una cuenta de Gmail es rechazada
+- [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes

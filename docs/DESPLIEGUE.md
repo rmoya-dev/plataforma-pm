@@ -15,7 +15,7 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 | Ingreso con Google | Activo, en modo de prueba: solo entran las personas de la lista de Google |
 | Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
 | Nombre y apellido por separado | **No llegan:** Google entregó solo el nombre completo |
-| Rechazo de una cuenta de Gmail desde la página | Pendiente |
+| Rechazo de una cuenta de Gmail desde la página | Correcto: la rechaza y no se crea ninguna cuenta |
 | Rol de administradora | Asignado a la responsable |
 | Publicar la aplicación en Google | Pendiente, necesario antes de que entren estudiantes |
 
