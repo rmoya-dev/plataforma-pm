@@ -53,7 +53,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Aplicar el esquema v8 en el servidor de ensayo (24/12/2026)
 - [x] Anular el token temporal usado para el esquema v8 (24/12/2026)
 - [x] Aplicar el esquema v9 en el servidor de ensayo y comprobar permisos, sala y avisos en vivo (24/12/2026)
-- [ ] Anular el token temporal usado para el esquema v9
+- [x] Anular el token temporal usado para el esquema v9 (24/12/2026)
 - [ ] Crear en el ensayo el primer periodo y una sección, para probar la sala con cuentas reales
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
