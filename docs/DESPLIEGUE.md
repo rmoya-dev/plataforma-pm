@@ -90,12 +90,22 @@ Las cabeceras de seguridad están en `apps/web/public/_headers`.
 
 ## 4. Comprobar
 
-1. El pie de página dice «Conectado · esquema v7».
+1. El pie de página dice «Conectado» y la versión del esquema (v8 desde la pestaña «Notas»).
 2. Una cuenta de la Universidad ingresa; una de Gmail recibe el mensaje «Esa cuenta no es de la Universidad».
 3. Nombrar a la administradora una sola vez (`docs/MODELO_DATOS.md`) y comprobar cómo llegó el nombre (Google no separa el apellido; ver `docs/MODELO_DATOS.md`).
 4. Cargar el banco base con «Pegar varios».
 5. Con datos ficticios: abrir un tema, entregar una foto desde un celular real y calificarla.
 6. En Supabase, revisar **Advisors → Security**. Son esperables los avisos sobre funciones *security definer* (cada una comprueba el rol por dentro) y el de `meta_esquema` sin reglas (nadie la lee directamente).
+
+## Actualizar cuando cambia el esquema
+
+La página se publica sola al integrar en `main`, pero la base de datos no. Mientras sus versiones no coincidan, el pie de página lo avisa y las funciones nuevas fallan; lo demás sigue funcionando si la migración solo agrega cosas, como la v8. Para que dure lo menos posible:
+
+1. La responsable crea un token temporal de Supabase antes de integrar.
+2. Se integra el *pull request* y se aplican las migraciones pendientes.
+3. Se comprueba la versión en el pie de página y se anula el token.
+
+Pendiente: el ensayo está en v7 y la pestaña «Notas» necesita la v8.
 
 ## Reversión
 

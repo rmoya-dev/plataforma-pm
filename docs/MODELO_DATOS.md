@@ -144,6 +144,14 @@ Nadie puede cambiar su propio rol. Ningún estudiante puede leer el correo de ot
 
 Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certificacion, retos)`, que exige consentimiento, matrícula y que el tema se haya abierto. **El avance solo crece**: al llegar datos de dos dispositivos se unen. Se acepta también cuando el tema ya cerró, porque pudo resolverse sin conexión. No es una nota: el navegador valida las respuestas (ADR-0009).
 
+### Avance y nota ajustada por unidad (esquema v8)
+
+| Tabla | Para qué | Quién la lee y la cambia |
+|---|---|---|
+| `metas_unidad` | Cuántos ejercicios calificados valen el 100 % de una unidad en una sección. Sin fila: todos los que la sección ya abrió | El docente de la sección y la administradora |
+
+`registro_notas(seccion)` devuelve una fila por matrícula, con el resumen de las cuatro unidades: ejercicios exigidos, entregados y calificados, avance, promedio, nota ajustada y certificaciones completas. Solo responde al docente de la sección y a la administradora. Las notas ajustadas no se guardan; las reglas están en la ADR-0013.
+
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 
 Con datos **ficticios**: 2 docentes, 3 secciones, 6 estudiantes.

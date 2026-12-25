@@ -50,6 +50,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
 - [x] Páginas públicas, sin iniciar sesión: inicio que explica la plataforma y aviso de privacidad completo en `/privacidad`; Google las pide para publicar
+- [ ] Aplicar el esquema v8 en el servidor de ensayo al integrar el PR; necesita un token temporal (ver `docs/DESPLIEGUE.md`)
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
@@ -70,7 +71,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] La responsable revisa los ejercicios del tema 5 y las observaciones de contenido halladas en la carga
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
 - [ ] Limpieza periódica de fotos sin entrega o vencidas (espera la política de retención)
-- [ ] Avance, nota ajustada por unidad y exportación
+- [x] Avance, nota ajustada por unidad y exportación en CSV: pestaña «Notas» del docente, con meta opcional de ejercicios por unidad (esquema v8, ADR-0013)
+- [ ] La responsable confirma la ADR-0013: sobre qué se mide el 100 % y la meta por unidad
+- [ ] El estudiante ve su avance y su nota ajustada por unidad (hoy ve la nota y el comentario de cada entrega)
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)
@@ -85,13 +88,13 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Constancia por tema, a partir del avance completado
 - [ ] Glosario y calculadora flotante que se pueda mover
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
-- [ ] El docente ve el avance de su sección en las certificaciones
+- [x] El docente ve, por estudiante y unidad, cuántas certificaciones completó su sección (pestaña «Notas»)
 - [ ] Retos relámpago en vivo, controlados por el docente
 
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
 
-Orden del desarrollo: avance, nota por unidad y exportación → constancia por tema → retos relámpago en vivo.
+Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → constancia por tema → retos relámpago en vivo.
 
 ## Mantenimiento
 - [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
