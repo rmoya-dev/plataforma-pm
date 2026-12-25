@@ -1,6 +1,7 @@
 # Aviso de privacidad — borrador para la Universidad
 
 - **Estado:** Borrador del 24/12/2026. **No es un texto legal aprobado.** Debe revisarlo el área competente de la Universidad antes de que ingrese un estudiante real (Ley 29733).
+- Para pedir la aprobación: `docs/SOLICITUD_APROBACION_AVISO.md`.
 - La versión corta que ve el estudiante está en `apps/web/src/pantallas/AvisoPrivacidad.tsx`. Si cambia una, se cambia la otra.
 
 ## Datos que faltan

@@ -48,10 +48,12 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
+- [ ] Páginas públicas, sin iniciar sesión: inicio que explique la plataforma y aviso de privacidad; Google las pide para publicar
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
 - [x] Borrador completo del aviso de privacidad → `docs/AVISO_PRIVACIDAD.md`
+- [x] Borrador de la solicitud a la Universidad → `docs/SOLICITUD_APROBACION_AVISO.md`
 - [ ] La Universidad aprueba el aviso y se completan sus datos pendientes (responsable, contacto, plazo)
 
 ## En curso — H5 Tutor PM: tareas, con H4b temas y fechas (issues #7 y #6)
@@ -62,8 +64,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios (mismo formato del Tutor PM), con vista previa y avisos de fórmulas
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
 - [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)
-- [ ] Cargar ese archivo en el banco base de la nube con «Pegar varios», cuando exista el servidor
-- [ ] La responsable revisa las observaciones de contenido halladas en la carga y aporta los ejercicios del tema 5
+- [x] Formular 18 ejercicios del tema 5 a partir de la guía, por encargo de la responsable; soluciones comprobadas y cargados en el banco base **local** (24/12/2026)
+- [ ] Cargar los 18 ejercicios del tema 5 en el servidor de ensayo con «Pegar varios», en el banco base
+- [ ] La responsable revisa los ejercicios del tema 5 y las observaciones de contenido halladas en la carga
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
 - [ ] Limpieza periódica de fotos sin entrega o vencidas (espera la política de retención)
 - [ ] Avance, nota ajustada por unidad y exportación
@@ -99,4 +102,4 @@ Orden del desarrollo: avance, nota por unidad y exportación → constancia por 
 - [ ] H6 — Panel docente y registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
 
 ## Por aportar por la responsable
-Código del juego de los bancos · ejercicios del tema 5 · nombre y subdominio · política de retención de datos.
+Código del juego de los bancos · nombre y subdominio · política de retención de datos.
