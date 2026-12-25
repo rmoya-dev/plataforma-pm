@@ -663,3 +663,87 @@ a.boton {
   justify-content: center;
   text-decoration: none;
 }
+
+.aviso-sala {
+  border: 2px solid var(--acento);
+}
+
+.pregunta-viva {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.cuenta {
+  text-align: center;
+  font-size: 1.5rem;
+  margin: 2rem 0;
+}
+
+.cuenta strong {
+  display: block;
+  font-size: 4rem;
+  line-height: 1.1;
+}
+
+.reloj {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reloj .progreso {
+  flex: 1;
+  min-width: 0;
+}
+
+.reloj-final {
+  color: var(--error);
+}
+
+.alternativa-correcta {
+  border: 2px solid var(--ok);
+}
+
+.alternativa-fallada {
+  border: 2px solid var(--error);
+}
+
+.conteo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conteo progress {
+  width: 6rem;
+  height: 0.5rem;
+  accent-color: var(--acento);
+}
+
+.fila-ranking {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fila-ranking .lista-titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.puesto {
+  min-width: 1.5rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.palabras {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.terminar-sala {
+  margin-top: 1.5rem;
+}

@@ -41,7 +41,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Preparación para la nube: guía de despliegue, cabeceras de seguridad, mensajes de error al volver de Google y opción de ocultar el enlace por correo → `docs/DESPLIEGUE.md`
 - [x] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados: no, solo el nombre completo (24/12/2026)
 - [ ] Quitar «Borrador» del aviso y completar responsable, contacto y plazo cuando la Universidad lo apruebe
-- [ ] Obtener el apellido por separado antes de usar el ranking; hoy mostraría «María» en vez de «María Q.»
+- [x] Apellido para el ranking: el estudiante señala su nombre y su primer apellido al entrar a su primera sala (esquema v9)
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
 - [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
 - [x] Proyecto de ensayo en Supabase (São Paulo), con tablas, permisos y filtro de correos comprobado (24/12/2026)
@@ -52,6 +52,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Páginas públicas, sin iniciar sesión: inicio que explica la plataforma y aviso de privacidad completo en `/privacidad`; Google las pide para publicar
 - [x] Aplicar el esquema v8 en el servidor de ensayo (24/12/2026)
 - [x] Anular el token temporal usado para el esquema v8 (24/12/2026)
+- [ ] Aplicar el esquema v9 en el servidor de ensayo, con un token temporal, al integrar los retos relámpago
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
@@ -90,12 +91,20 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Glosario y calculadora flotante que se pueda mover
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
 - [x] El docente ve, por estudiante y unidad, cuántas certificaciones completó su sección (pestaña «Notas»)
-- [ ] Retos relámpago en vivo, controlados por el docente
+
+## En curso — H3 Retos en vivo
+- [x] Retos relámpago controlados por el docente: sala por sección, tiempo de 1, 1½ o 2 minutos, respuesta protegida hasta el cierre, ranking y recuperación tras perder la conexión (esquema v9, ADR-0014)
+- [x] Migrar las 7 rondas (35 preguntas) de Modelado exponencial, tema 8
+- [x] Medir con 150 estudiantes simulados en local: la pregunta aparece en menos de 0,3 s
+- [ ] La responsable confirma la ADR-0014: puntos por rapidez, sin nota, y cómo se elige el nombre del ranking
+- [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
+- [ ] Ensayo con celulares reales en el aula
+- [ ] Rondas de los demás temas, y que cada docente pueda crear las suyas
 
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
 
-Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → retos relámpago en vivo.
+Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → ~~retos relámpago en vivo~~ (hecho). Con esto se completa el orden acordado; falta acordar el siguiente.
 
 ## Mantenimiento
 - [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
