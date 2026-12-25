@@ -82,6 +82,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Anular el token temporal usado para el esquema v10
 - [x] Conectar el ensayo con GitHub para que las migraciones se apliquen al integrar, sin tokens (25/12/2026)
 - [ ] Comprobar esa conexión con la próxima migración
+- [x] Crear en el ensayo el periodo «Ensayo enero–febrero 2027» (4/1 al 28/2/2027) y la «Sección de prueba», semipresencial y sin estudiantes (25/12/2026)
+- [ ] Ensayar con esa sección: abrir un tema y dirigir una ronda en vivo
+- [ ] Permitir borrar o renombrar periodos y secciones desde la plataforma (hoy no hay botón)
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)
