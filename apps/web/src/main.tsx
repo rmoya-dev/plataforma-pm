@@ -1,3 +1,5 @@
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/sora/wght.css';
 import 'katex/dist/katex.min.css';
 import './styles.css';
 import { StrictMode } from 'react';

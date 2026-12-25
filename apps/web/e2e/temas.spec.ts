@@ -64,7 +64,9 @@ test.describe('temas y fechas (H5)', () => {
       await panel.getByRole('button', { name: 'Cerrar ahora' }).click();
       await expect(panel.getByText('Temas cerrados.')).toBeVisible();
       await vista.reload();
-      await expect(vista.getByRole('listitem').filter({ hasText: 'Ecuaciones lineales' })).toContainText('cerrado');
+      // «Mi avance» también nombra las ecuaciones lineales: se busca solo en la lista de temas.
+      const temas = vista.getByRole('region', { name: /^Temas de/ });
+      await expect(temas.getByRole('listitem').filter({ hasText: 'Ecuaciones lineales' })).toContainText('cerrado');
       await expect(vista.getByText(/abierto hasta el/)).toHaveCount(3);
 
       expect(errores).toEqual([]);

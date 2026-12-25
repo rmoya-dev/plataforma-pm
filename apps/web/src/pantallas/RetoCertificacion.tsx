@@ -99,7 +99,7 @@ function PasoReto({
   return (
     <div className="paso">
       {titulo && <p className="nota">{titulo}</p>}
-      <p className="lista-titulo">
+      <p className="pregunta">
         <Texto>{paso.enunciado}</Texto>
       </p>
       {paso.tipo === 'opciones' && clave.tipo === 'opciones' && (
@@ -110,7 +110,7 @@ function PasoReto({
               <button
                 key={o.clave}
                 type="button"
-                className={`boton alternativa ${correcta ? 'alternativa-correcta' : ''}`}
+                className={`boton alternativa ${correcta ? 'alternativa-correcta' : descartadas.includes(o.clave) ? 'alternativa-descartada' : ''}`}
                 disabled={resuelto || descartadas.includes(o.clave)}
                 onClick={() => responder({ tipo: 'opciones', opcion: o.clave })}
               >
@@ -151,7 +151,7 @@ function PasoReto({
           </form>
         ))}
       {!resuelto && aviso && (
-        <p className="error" role="alert">
+        <p className="aviso aviso-pista" role="alert">
           <Texto>{aviso}</Texto>
         </p>
       )}

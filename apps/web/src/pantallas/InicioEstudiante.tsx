@@ -58,18 +58,12 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
 
   return (
     <>
-      <section className="tarjeta" aria-labelledby="titulo-inicio">
+      <section className="portada" aria-labelledby="titulo-inicio">
         <h2 id="titulo-inicio">Hola, {nombreCorto(perfil)}</h2>
-        <dl className="datos">
-          <dt>Tu sección</dt>
-          <dd>{secciones.map((s) => s.nombre).join(', ')}</dd>
-          {perfil.carrera && (
-            <>
-              <dt>Carrera</dt>
-              <dd>{NOMBRE_CARRERA[perfil.carrera]}</dd>
-            </>
-          )}
-        </dl>
+        <p>
+          {secciones.map((s) => s.nombre).join(', ')}
+          {perfil.carrera && ` · ${NOMBRE_CARRERA[perfil.carrera]}`}
+        </p>
       </section>
       {secciones.map((s) => (
         <Fragment key={s.id}>

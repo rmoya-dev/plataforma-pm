@@ -1,11 +1,34 @@
 import type { Board } from 'jsxgraph';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { valorEn, type Curva } from '../../../content/tipos.ts';
 
-/** Curva exponencial con su asíntota punteada y el punto donde corta al eje y. */
-export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: string }) {
+/** Punto que se arrastra sobre la gráfica. Avisa la nueva posición en coordenadas de la gráfica. */
+export interface Tirador {
+  x: number;
+  y: number;
+  clase: 'tirador-curva' | 'tirador-asintota';
+  onMover: (y: number) => void;
+}
+
+/**
+ * Curva exponencial con su asíntota punteada y el punto donde corta al eje y.
+ * `referencia` deja una curva tenue para comparar. Los tiradores son para el dedo o el mouse:
+ * quien use teclado o lector de pantalla tiene los deslizadores del laboratorio.
+ */
+export function Grafica({
+  curva,
+  descripcion,
+  referencia,
+  tiradores = [],
+}: {
+  curva: Curva;
+  descripcion: string;
+  referencia?: Curva;
+  tiradores?: readonly Tirador[];
+}) {
   const caja = useRef<HTMLDivElement>(null);
   const actual = useRef(curva);
+  const inicial = useRef(referencia);
   const tablero = useRef<Board | null>(null);
   const [error, setError] = useState(false);
   const [x0, x1] = curva.x;
@@ -36,6 +59,15 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
           zoom: { wheel: false },
           defaultAxes: { x: eje, y: eje },
         });
+        const comparar = inicial.current;
+        if (comparar)
+          b.create('functiongraph', [(x: number) => valorEn(comparar, x), x0, x1], {
+            strokeColor: color('--tinta-suave'),
+            strokeOpacity: 0.55,
+            strokeWidth: 2,
+            dash: 1,
+            highlight: false,
+          });
         b.create('functiongraph', [(x: number) => valorEn(actual.current, x), x0, x1], {
           strokeColor: color('--acento'),
           strokeWidth: 3,
@@ -49,7 +81,7 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
             [1, k],
           ],
           {
-            strokeColor: color('--error'),
+            strokeColor: color('--asintota'),
             strokeWidth: 2,
             dash: 2,
             highlight: false,
@@ -93,8 +125,40 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
       </p>
     );
   return (
-    <div className="grafica" role="img" aria-label={descripcion}>
-      <div ref={caja} className="grafica-lienzo" inert />
+    <div className="grafica">
+      <div role="img" aria-label={descripcion}>
+        <div ref={caja} className="grafica-lienzo" inert />
+      </div>
+      {tiradores.map((t) => (
+        <PuntoArrastrable key={t.clase} tirador={t} curva={curva} />
+      ))}
     </div>
+  );
+}
+
+/** Solo el punto captura el dedo; el resto de la gráfica deja desplazar la página. */
+function PuntoArrastrable({ tirador: t, curva }: { tirador: Tirador; curva: Curva }) {
+  const [x0, x1] = curva.x;
+  const [y0, y1] = curva.y;
+  const [moviendo, setMoviendo] = useState(false);
+
+  function mover(e: PointerEvent<HTMLDivElement>) {
+    const marco = e.currentTarget.parentElement?.getBoundingClientRect();
+    if (moviendo && marco) t.onMover(y1 - ((e.clientY - marco.top) / marco.height) * (y1 - y0));
+  }
+
+  return (
+    <div
+      className={`tirador ${t.clase}`}
+      aria-hidden="true"
+      style={{ left: `${((t.x - x0) / (x1 - x0)) * 100}%`, top: `${((y1 - t.y) / (y1 - y0)) * 100}%` }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setMoviendo(true);
+      }}
+      onPointerMove={mover}
+      onPointerUp={() => setMoviendo(false)}
+      onPointerCancel={() => setMoviendo(false)}
+    />
   );
 }

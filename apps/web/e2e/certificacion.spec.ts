@@ -16,6 +16,18 @@ const marcador = (page: Page) => page.getByTestId('marcador');
 const alternativa = (page: Page, texto: RegExp) =>
   page.getByRole('group', { name: 'Alternativas' }).getByRole('button', { disabled: false }).filter({ hasText: texto });
 const siguiente = (page: Page) => page.getByRole('button', { name: 'Siguiente reto' }).click();
+/** Arrastra un punto de la gráfica en vertical, en píxeles. */
+async function arrastrar(page: Page, punto: string, dy: number) {
+  const tirador = page.locator(punto);
+  await tirador.scrollIntoViewIfNeeded();
+  const caja = await tirador.boundingBox();
+  if (!caja) throw new Error(`no se ve ${punto}`);
+  const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + dy, { steps: 5 });
+  await page.mouse.up();
+}
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
   await page.getByRole('button', { name: 'Comprobar' }).click();
@@ -56,6 +68,13 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       // Laboratorio: al bajar de 1, la curva decrece.
       await page.getByRole('slider', { name: /Base/ }).fill('0.5');
       await expect(page.getByLabel('Laboratorio')).toContainText('decrece');
+
+      // El punto también se arrastra: hacia arriba la base sube y la curva vuelve a crecer.
+      await arrastrar(page, '.tirador-curva', -60);
+      await expect(page.getByLabel('Laboratorio')).toContainText('crece.');
+      expect(Number(await page.getByRole('slider', { name: /Base/ }).inputValue())).toBeGreaterThan(1.5);
+      await page.getByRole('button', { name: 'Reiniciar gráfica' }).click();
+      await expect(page.getByRole('slider', { name: /Base/ })).toHaveValue('2');
       await page.getByText('Teoría: La función exponencial').click();
       await revisarPagina(page);
 
@@ -97,6 +116,8 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
 
       // Fase 2
       await expect(page.getByRole('slider', { name: /Desplazamiento/ })).toBeVisible();
+      await arrastrar(page, '.tirador-asintota', -40);
+      expect(Number(await page.getByRole('slider', { name: /Desplazamiento/ }).inputValue())).toBeGreaterThan(0);
       await alternativa(page, /Rango.*[−-]2,.*∞.*Asíntota/).click();
       await siguiente(page);
       await alternativa(page, /Dominio.*Rango.*\(1,/).click();
@@ -141,7 +162,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(page.getByText('Es el modelo clásico de la curva del olvido')).toBeVisible();
       await revisarPagina(page);
       await expect(page.getByText('Avance guardado.')).toBeVisible();
-      await page.getByRole('button', { name: '← Volver' }).click();
+      await page.getByRole('button', { name: 'Volver', exact: true }).click();
       await expect(page.getByRole('button', { name: /^Repasar certificación/ })).toBeVisible();
 
       // Aunque la docente quite el tema, la constancia sigue en el inicio.

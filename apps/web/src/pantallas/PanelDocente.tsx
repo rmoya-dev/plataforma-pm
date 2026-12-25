@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Award, CalendarDays, ClipboardCheck, GraduationCap, ListChecks, PencilLine, UserCog, Zap } from 'lucide-react';
 import { useState } from 'react';
 import type { Perfil } from '../datos.ts';
 import { Docentes, Periodos } from './Administracion.tsx';
@@ -10,14 +11,14 @@ import { Notas } from './Notas.tsx';
 import { SalaDocente } from './SalaDocente.tsx';
 
 const PESTANAS = [
-  { id: 'secciones', texto: 'Mis secciones', soloAdmin: false },
-  { id: 'vivo', texto: 'En vivo', soloAdmin: false },
-  { id: 'calificar', texto: 'Calificar', soloAdmin: false },
-  { id: 'notas', texto: 'Notas', soloAdmin: false },
-  { id: 'ejercicios', texto: 'Ejercicios', soloAdmin: false },
-  { id: 'certificaciones', texto: 'Certificaciones', soloAdmin: false },
-  { id: 'periodos', texto: 'Periodos', soloAdmin: true },
-  { id: 'docentes', texto: 'Docentes', soloAdmin: true },
+  { id: 'secciones', texto: 'Mis secciones', Icono: GraduationCap, soloAdmin: false },
+  { id: 'vivo', texto: 'En vivo', Icono: Zap, soloAdmin: false },
+  { id: 'calificar', texto: 'Calificar', Icono: ClipboardCheck, soloAdmin: false },
+  { id: 'notas', texto: 'Notas', Icono: ListChecks, soloAdmin: false },
+  { id: 'ejercicios', texto: 'Ejercicios', Icono: PencilLine, soloAdmin: false },
+  { id: 'certificaciones', texto: 'Certificaciones', Icono: Award, soloAdmin: false },
+  { id: 'periodos', texto: 'Periodos', Icono: CalendarDays, soloAdmin: true },
+  { id: 'docentes', texto: 'Docentes', Icono: UserCog, soloAdmin: true },
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
@@ -28,16 +29,17 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
 
   return (
     <>
-      <nav className="pestanas" aria-label={esAdmin ? 'Administración' : 'Panel docente'}>
+      <nav className="menu-docente" aria-label={esAdmin ? 'Administración' : 'Panel docente'}>
         {PESTANAS.filter((p) => esAdmin || !p.soloAdmin).map((p) => (
           <button
             key={p.id}
             type="button"
-            className={`boton pestana ${pestana === p.id ? 'pestana-activa' : ''}`}
+            className="menu-opcion"
             aria-current={pestana === p.id ? 'page' : undefined}
             onClick={() => setPestana(p.id)}
           >
-            {p.texto}
+            <p.Icono />
+            <span>{p.texto}</span>
           </button>
         ))}
       </nav>

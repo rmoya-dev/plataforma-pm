@@ -113,6 +113,13 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Ensayo con celulares reales en el aula
 - [ ] Rondas de los demás temas, y que cada docente pueda crear las suyas
 
+## En curso — Diseño visual y experiencia de uso
+Detalle y pendientes en `docs/DISENO_VISUAL.md`.
+- [x] Base visual, certificación, laboratorio con arrastre, inicio del estudiante y menú del docente
+- [ ] La responsable confirma la ADR-0015 y revisa el diseño en su celular
+- [ ] La responsable elige qué innovaciones se construyen
+- [ ] Extender el diseño a retos relámpago, banco, calificación y notas
+
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
 
