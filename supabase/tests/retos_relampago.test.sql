@@ -1,7 +1,7 @@
 -- Pruebas de los retos relámpago (H3). Usan la semilla ficticia de supabase/seed.sql.
 -- Dentro de una transacción now() no avanza: el reloj se simula moviendo las horas de la pregunta.
 begin;
-select plan(41);
+select plan(44);
 
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
 \set doc2  '''d0000000-0000-4000-8000-000000000002'''
@@ -64,6 +64,9 @@ select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 
 select throws_ok('select secreto from public.salas', '42501', null, 'el secreto de la mezcla no se lee, ni siendo docente');
 reset role;
 
+select is((select count(*)::int from public.relampago_preguntas where tema = 8 and pista is null), 0, 'cada pregunta del tema 8 tiene pista');
+select is((select count(*)::int from public.relampago_preguntas where position(opciones[correcta] in pista) > 0), 0, 'ninguna pista copia la respuesta');
+
 -- Entrar
 select pg_temp.como(:elena);
 set local role authenticated;
@@ -92,7 +95,8 @@ set local role authenticated;
 select throws_ok(format('select public.responder_relampago(%L, 1::smallint, 1)', pg_temp.sala()), '55000', 'pregunta_cerrada', 'en la cuenta regresiva no se responde');
 select pg_temp.pasan(30);
 select is(pg_temp.ver() -> 'pregunta' -> 'solucion', 'null'::jsonb, 'mientras está abierta no viaja la solución');
-select ok(pg_temp.ver()::text !~* 'correcta|explicacion|secreto', 'ni ninguna pista de ella');
+select ok(pg_temp.ver()::text !~* 'correcta|explicacion|secreto', 'ni nada que la delate');
+select ok(pg_temp.ver() -> 'pregunta' ->> 'pista' like 'Compara la base%', 'la pista llega mientras responde');
 select throws_ok(format('select public.responder_relampago(%L, 1::smallint, 9)', pg_temp.sala()), '22023', 'opcion_no_valida', 'solo valen las alternativas mostradas');
 select public.responder_relampago(pg_temp.sala(), 1::smallint, pg_temp.posicion(true));
 select public.responder_relampago(pg_temp.sala(), 1::smallint, pg_temp.posicion(false));

@@ -83,7 +83,10 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Conectar el ensayo con GitHub para que las migraciones se apliquen al integrar, sin tokens (25/12/2026)
 - [ ] Comprobar esa conexión con la próxima migración
 - [x] Crear en el ensayo el periodo «Ensayo enero–febrero 2027» (4/1 al 28/2/2027) y la «Sección de prueba», semipresencial y sin estudiantes (25/12/2026)
-- [ ] Ensayar con esa sección: abrir un tema y dirigir una ronda en vivo
+- [x] Ensayar con esa sección: tema 8 abierto y una ronda en vivo como docente (25/12/2026). Resultado: 1 minuto es corto y faltan pistas
+- [x] Retos en vivo: 1½ minutos como tiempo inicial y una pista por pregunta en las 7 rondas del tema 8 (esquema v11, ADR-0014)
+- [ ] La responsable revisa las 35 pistas (`docs/PISTAS_RETOS_TEMA_8.md`)
+- [ ] Ensayar una ronda en el servidor con una cuenta de estudiante, cuando se apruebe el aviso
 - [ ] Permitir borrar o renombrar periodos y secciones desde la plataforma (hoy no hay botón)
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 

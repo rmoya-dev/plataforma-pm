@@ -26,6 +26,15 @@ export function Reloj({
   );
 }
 
+export function Pista({ pregunta }: { pregunta: PreguntaEnVivo }) {
+  if (!pregunta.pista) return null;
+  return (
+    <p className="aviso idea">
+      <strong>💡 Pista:</strong> <Texto>{pregunta.pista}</Texto>
+    </p>
+  );
+}
+
 /** Alternativas con la correcta marcada y, si se pide, cuántos eligieron cada una. */
 export function AlternativasResueltas({ pregunta, conteo }: { pregunta: PreguntaEnVivo; conteo: boolean }) {
   const s = pregunta.solucion;

@@ -14,6 +14,8 @@ export interface Solucion {
 export interface PreguntaEnVivo {
   numero: number;
   enunciado: string;
+  /** Regla que ayuda a pensar, sin revelar la respuesta. */
+  pista?: string | null;
   opciones: string[];
   inicia_en: string;
   cierra_en: string;
@@ -43,6 +45,9 @@ export interface Sala {
   ranking: Puesto[];
   yo: Omit<Puesto, 'nombre' | 'yo'> | null;
 }
+
+/** Analizar toma tiempo: se propone 1½ minutos y el docente puede cambiarlo. */
+export const SEGUNDOS_INICIALES = 90;
 
 export const TIEMPOS = [
   { segundos: 60, texto: '1 minuto' },
