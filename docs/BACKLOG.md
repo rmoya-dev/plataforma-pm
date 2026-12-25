@@ -44,7 +44,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
 - [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
 - [x] Proyecto de ensayo en Supabase (São Paulo), con tablas, permisos y filtro de correos comprobado (24/12/2026)
-- [ ] Anular el token de acceso al terminar la configuración
+- [x] Anular el token de acceso al terminar la configuración (24/12/2026)
 - [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
