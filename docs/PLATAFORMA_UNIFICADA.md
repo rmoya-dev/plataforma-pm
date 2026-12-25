@@ -326,6 +326,7 @@ Las fechas meta están en `ACUERDO_PRODUCTO.md`, sección 8.
 | D17 | ¿Se mantiene el bono por rapidez en las rondas relámpago (hasta 4 de 10 XP por pregunta)? | Mantener / quitar / configurable por sección | **Resuelta:** se mantiene como está en la versión actual | Flor |
 | D18 | ¿Qué nombre muestra el ranking, ahora que los datos salen de la cuenta institucional y no se pide apodo? | Nombre + inicial / nombre completo / solo primer nombre | **Resuelta:** nombre y la inicial del apellido (p. ej. «María Q.»); nunca el nombre completo. Se elimina el apodo | Flor |
 | D19 | ¿Repositorio privado o público? | Privado / público | **Resuelta:** público, para poder proteger `main` sin costo. Antes de publicarlo se retiraron de `legacy/` la URL del Apps Script de producción y el PIN docente; nunca se suben secretos ni datos de estudiantes | Flor |
+| D20 | ¿Dónde va el servidor en Supabase? | Reactivar el proyecto de Estados Unidos ligado a Vercel / proyecto nuevo en São Paulo | **Resuelta (24/12/2026):** proyecto nuevo en São Paulo, en una organización propia (ADR-0012) | Flor |
 
 **D9 — Comparativo que sustenta la decisión (Supabase)**
 

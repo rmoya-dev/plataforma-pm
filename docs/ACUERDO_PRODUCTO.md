@@ -142,6 +142,10 @@ Para el ciclo de marzo también hacen falta las certificaciones cortas de las un
 - Tema 14: se enseña a calcular el **tiempo**, como en los seis casos de la guía, aunque el título diga «tasa de crecimiento».
 - Tecnología: Supabase (datos, ingreso, fotos) y Cloudflare Pages (publicación). Apps Script solo queda como plan B.
 
+- Servidor de ensayo nuevo en São Paulo, en una organización propia de Supabase. Supabase y Cloudflare van en la cuenta personal de la responsable (ADR-0006 y ADR-0012).
+- La certificación corta de Modelado exponencial tiene 9 retos en 3 fases, tomados de los 39 de la original. La selección está sujeta a la revisión de la responsable.
+- En los retos de alternativas, la pista aparece desde el primer error; en los numéricos, desde el segundo.
+
 ## 10. Pendiente
 
 - [ ] Ejercicios para el tema 5: el Tutor no tiene.

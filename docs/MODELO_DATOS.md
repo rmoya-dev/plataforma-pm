@@ -107,7 +107,11 @@ Solo la docente de la sección o la administradora pueden importar.
 
 ### Nombre para el ranking
 
-Google entrega el nombre y el apellido por separado (`given_name`, `family_name`). Se guardan en `nombres` y `apellidos`; `nombre_ranking` = primer nombre + inicial del primer apellido. Si el nombre de Moodle y el de Google difieren, gana el de Google (es el de la cuenta).
+`nombre_ranking` = primer nombre + inicial del primer apellido.
+
+**Comprobado el 24/12/2026 con un ingreso real:** a través de Supabase, Google entrega solo el nombre completo, sin `given_name` ni `family_name`. Hoy todo queda en `nombres` y `apellidos` queda vacío. Las listas muestran bien el nombre completo, pero el ranking mostraría «María» en vez de «María Q.». Hay que resolverlo antes de usar el ranking (ver `docs/BACKLOG.md`).
+
+Si el nombre de Moodle y el de Google difieren, gana el de Google (es el de la cuenta).
 
 ## 4. Inicio de sesión
 

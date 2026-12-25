@@ -39,9 +39,18 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Interfaz docente: importar el CSV de Moodle (español o inglés; coma, punto y coma o tabulación), ver la lista, corregir la carrera y quitar estudiantes; función `importar_matriculas` (esquema v3)
 - [x] Interfaz de administración: periodos (un solo activo) y alta de docentes por correo, también antes de su primer ingreso (esquema v4)
 - [x] Preparación para la nube: guía de despliegue, cabeceras de seguridad, mensajes de error al volver de Google y opción de ocultar el enlace por correo → `docs/DESPLIEGUE.md`
-- [ ] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados (los usa el ranking)
+- [x] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados: no, solo el nombre completo (24/12/2026)
+- [ ] Obtener el apellido por separado antes de usar el ranking; hoy mostraría «María» en vez de «María Q.»
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
-- [ ] Configurar Google OAuth (proyecto de Google Cloud de la responsable) y el proyecto de staging en Supabase
+- [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
+- [x] Proyecto de ensayo en Supabase (São Paulo), con tablas, permisos y filtro de correos comprobado (24/12/2026)
+- [x] Anular el token de acceso al terminar la configuración (24/12/2026)
+- [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
+- [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
+- [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
+- [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
+- [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
+- [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
 - [x] Borrador completo del aviso de privacidad → `docs/AVISO_PRIVACIDAD.md`
 - [ ] La Universidad aprueba el aviso y se completan sus datos pendientes (responsable, contacto, plazo)
 
@@ -52,6 +61,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Banco de ejercicios en la base de datos: base, versiones por docente, ocultar y clave protegida (esquema v5)
 - [x] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios (mismo formato del Tutor PM), con vista previa y avisos de fórmulas
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
+- [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)
 - [ ] Cargar ese archivo en el banco base de la nube con «Pegar varios», cuando exista el servidor
 - [ ] La responsable revisa las observaciones de contenido halladas en la carga y aporta los ejercicios del tema 5
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
@@ -73,6 +83,15 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
 - [ ] El docente ve el avance de su sección en las certificaciones
 - [ ] Retos relámpago en vivo, controlados por el docente
+
+## Prioridad acordada (24/12/2026)
+El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
+
+Orden del desarrollo: avance, nota por unidad y exportación → constancia por tema → retos relámpago en vivo.
+
+## Mantenimiento
+- [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
+- [ ] Actualizar `cross-spawn` y `minimatch`: 4 alertas de GitHub (1 crítica, 2 altas, 1 baja), solo en herramientas de desarrollo
 
 ## Siguiente
 - [ ] H3 — Duelos y equipos en vivo, con calificación en servidor
