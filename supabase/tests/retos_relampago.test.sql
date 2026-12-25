@@ -38,9 +38,10 @@ update public.perfiles set consentimiento_en = now(), nombre_ranking = null wher
 delete from public.salas;
 
 -- Contenido migrado
-select is((select count(*)::int from public.relampago_preguntas where tema = 8), 35, '35 preguntas del tema 8');
-select is((select count(*)::int from (select 1 from public.relampago_preguntas group by tema, ronda having count(*) = 5) t), 7,
-  'siete rondas de cinco');
+select is((select count(distinct tema)::int from public.relampago_preguntas), 14, 'los 14 temas tienen retos en vivo');
+select is((select count(*)::int from public.relampago_rondas r
+  where (select count(*) from public.relampago_preguntas p where p.tema = r.tema and p.ronda = r.ronda) <> 5), 0,
+  'todas las rondas tienen cinco preguntas');
 
 -- Quién controla
 select pg_temp.como(:ana);
@@ -64,7 +65,7 @@ select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 
 select throws_ok('select secreto from public.salas', '42501', null, 'el secreto de la mezcla no se lee, ni siendo docente');
 reset role;
 
-select is((select count(*)::int from public.relampago_preguntas where tema = 8 and pista is null), 0, 'cada pregunta del tema 8 tiene pista');
+select is((select count(*)::int from public.relampago_preguntas where pista is null), 0, 'cada pregunta tiene pista');
 select is((select count(*)::int from public.relampago_preguntas where position(opciones[correcta] in pista) > 0), 0, 'ninguna pista copia la respuesta');
 
 -- Entrar

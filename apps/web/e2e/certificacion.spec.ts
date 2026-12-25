@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PUBLICADAS } from '../src/certificaciones.ts';
 import {
   aceptarAvisoSiAparece,
   borrarDocente,
@@ -55,7 +56,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
 
       // Laboratorio: al bajar de 1, la curva decrece.
       await page.getByRole('slider', { name: /Base/ }).fill('0.5');
-      await expect(page.getByLabel('Laboratorio')).toContainText('decrece');
+      await expect(page.getByRole('region', { name: 'Laboratorio' })).toContainText('decrece');
       await page.getByText('Teoría: La función exponencial').click();
       await revisarPagina(page);
 
@@ -166,7 +167,10 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
-      await page.getByRole('list', { name: 'Certificaciones' }).getByRole('button').click();
+      await page
+        .getByRole('list', { name: 'Certificaciones' })
+        .getByRole('button', { name: /Modelado exponencial/ })
+        .click();
       await expect(page.getByText('tus respuestas no se guardan')).toBeVisible();
       await page.getByRole('button', { name: '3. Aplica' }).click();
       await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
@@ -178,4 +182,59 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await borrarDocente(docente);
     }
   });
+
+  for (const c of PUBLICADAS) {
+    test(`el tema ${c.tema} se resuelve completo`, async ({ page }, info) => {
+      // En GitHub, el recorrido completo va en los dos extremos: el celular más angosto y el escritorio oscuro.
+      test.skip(!!process.env.CI && !['movil-320-claro', 'escritorio-1200-oscuro'].includes(info.project.name));
+      test.setTimeout(90_000);
+      const errores = vigilarErrores(page);
+      const docente = await crearDocente();
+      const { contenido, respuestas, graficas, laboratorios } = await c.cargar();
+      try {
+        await ingresar(page, docente.correo);
+        await aceptarAvisoSiAparece(page);
+        await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
+        await page
+          .getByRole('list', { name: 'Certificaciones' })
+          .getByRole('button')
+          .nth(c.tema - 1)
+          .click();
+        await expect(page.getByRole('heading', { name: c.titulo, exact: true, level: 2 })).toBeVisible();
+        for (const [i, fase] of contenido.fases.entries()) {
+          if (laboratorios[fase.clave]) await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
+          for (const [j, reto] of fase.retos.entries()) {
+            const pasos = page.locator('.paso');
+            for (const [n, paso] of reto.pasos.entries()) {
+              const actual = pasos.nth(n);
+              const clave = respuestas.retos[reto.clave]?.pasos[paso.clave];
+              if (paso.tipo === 'opciones') {
+                // Se prueban en el orden en que salen: cada error muestra su pista.
+                while ((await actual.locator('.explicacion').count()) === 0)
+                  await actual.getByRole('group').getByRole('button', { disabled: false }).first().click();
+              } else if (paso.tipo === 'numero' && clave?.tipo === 'numero') {
+                await actual.getByRole('textbox').fill(clave.valor.toFixed(paso.decimales));
+                await actual.getByRole('button', { name: 'Comprobar' }).click();
+              } else if (paso.tipo === 'clasificar' && clave?.tipo === 'clasificar') {
+                for (const e of paso.elementos)
+                  await actual
+                    .locator(`input[name="${paso.clave}-${e.clave}"]`)
+                    .nth(paso.categorias.findIndex((k) => k.clave === clave.correctas[e.clave]))
+                    .check();
+                await actual.getByRole('button', { name: 'Comprobar' }).click();
+              }
+              await expect(actual.locator('.explicacion')).toBeVisible();
+            }
+            if (graficas[reto.clave]) await expect(page.locator('.reto .grafica-lienzo svg')).toBeVisible();
+            await revisarPagina(page);
+            if (i < contenido.fases.length - 1 || j < fase.retos.length - 1) await siguiente(page);
+          }
+        }
+        await expect(marcador(page)).toContainText('9 de 9 retos · 165 de 165 XP');
+        expect(errores).toEqual([]);
+      } finally {
+        await borrarDocente(docente);
+      }
+    });
+  }
 });

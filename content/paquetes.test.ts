@@ -1,0 +1,128 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
+import { describe, expect, it } from 'vitest';
+import type { Dibujo, Laboratorio, PaqueteCertificacion } from './tipos.ts';
+import { valorEn } from './tipos.ts';
+
+const aqui = new URL('.', import.meta.url);
+const claves = readdirSync(aqui, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+  .map((d) => d.name);
+const sql = readdirSync(new URL('../supabase/migrations/', aqui))
+  .map((f) => readFileSync(new URL(`../supabase/migrations/${f}`, aqui), 'utf8'))
+  .join('\n')
+  .replace(/\s+/g, ' ');
+
+const paquetes = await Promise.all(
+  claves.map(async (c) => ((await import(`./${c}/index.ts`)) as { paquete: PaqueteCertificacion }).paquete),
+);
+
+/** Fuera de `$…$` no puede quedar notación matemática, ni `NaN` por un cálculo sin sentido. */
+function crudo(texto: string): string[] {
+  const fuera = texto.replace(/\$[^$]+\$/g, '');
+  return /[$^\\]|NaN|Infinity|undefined/.test(fuera) || /NaN|Infinity|undefined/.test(texto) ? [texto] : [];
+}
+
+function revisarDibujo(d: Dibujo) {
+  expect(d.x[0]).toBeLessThan(d.x[1]);
+  expect(d.y[0]).toBeLessThan(d.y[1]);
+  expect(d.trazos.length).toBeLessThanOrEqual(3);
+  // Cada trazo pasa por la ventana: si no, el estudiante vería una gráfica vacía.
+  for (const { funcion } of d.trazos) {
+    const pasos = Array.from({ length: 401 }, (_, i) => d.x[0] + ((d.x[1] - d.x[0]) * i) / 400);
+    expect(pasos.some((x) => valorEn(funcion, x) >= d.y[0] && valorEn(funcion, x) <= d.y[1])).toBe(true);
+  }
+}
+
+/** Extremos y centro de cada deslizador, en todas las combinaciones. */
+function combinaciones(l: Laboratorio): Record<string, number>[] {
+  return l.parametros.reduce<Record<string, number>[]>(
+    (todas, p) => {
+      const n = Math.round((p.maximo - p.minimo) / p.paso);
+      const valores = Array.from({ length: n + 1 }, (_, i) => p.minimo + i * p.paso);
+      const usados =
+        valores.length <= 14 ? valores : valores.filter((_, i) => i % Math.ceil(valores.length / 12) === 0 || i === n);
+      return todas.flatMap((c) => usados.map((v) => ({ ...c, [p.clave]: v })));
+    },
+    [{}],
+  );
+}
+
+it('hay una certificación por tema', () => expect(claves).toHaveLength(14));
+
+describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave, paquete) => {
+  const { contenido, respuestas, teoria, graficas, laboratorios } = paquete;
+  const retos = contenido.fases.flatMap((f) => f.retos);
+
+  it('la carpeta, el contenido y las respuestas encajan', () => {
+    expect(claves).toContain(clave);
+    expect(validarCertificacion(contenido, respuestas)).toEqual([]);
+  });
+
+  it('es corta, termina en un caso final y el último nivel pide todos los XP', () => {
+    expect(retos.length).toBeGreaterThanOrEqual(6);
+    expect(retos.length).toBeLessThanOrEqual(10);
+    expect(resumirAvance(totalesPorFase(contenido), {}).xpMaximo).toBe(contenido.niveles.at(-1)?.xpMinimo);
+    const jefe = retos.at(-1);
+    expect(jefe?.jefe).toBe(true);
+    expect(respuestas.retos[jefe?.clave ?? '']?.dictamen).toBeTruthy();
+  });
+
+  it('cada paso tiene pista y explicación, y la pista no dice la respuesta', () => {
+    for (const reto of retos)
+      for (const paso of reto.pasos as readonly Paso[]) {
+        const c = respuestas.retos[reto.clave]?.pasos[paso.clave];
+        expect(c?.explicacion, `${reto.clave}/${paso.clave}`).toBeTruthy();
+        expect(c?.pista, `${reto.clave}/${paso.clave}`).toBeTruthy();
+        if (c?.tipo === 'opciones' && paso.tipo === 'opciones') {
+          const correcta = paso.opciones.find((o) => o.clave === c.correcta)?.texto ?? '';
+          expect(c.pista?.includes(correcta), `${reto.clave}/${paso.clave}`).toBe(false);
+        }
+        // En el tema 8, los números de un solo paso se resuelven con la pista.
+        if (c?.tipo === 'numero' && clave !== 'modelado-exponencial')
+          expect(c.guia?.length, `${reto.clave}/${paso.clave}`).toBeGreaterThan(0);
+      }
+  });
+
+  it('los textos no tienen fórmulas crudas', () => {
+    const textos: string[] = [];
+    JSON.stringify([contenido, respuestas, teoria], (_, v: unknown) => {
+      if (typeof v === 'string') textos.push(v);
+      return v;
+    });
+    expect(textos.flatMap(crudo)).toEqual([]);
+    expect(Object.keys(teoria)).toEqual(contenido.fases.map((f) => f.clave));
+  });
+
+  it('las gráficas son de retos que existen y se ven', () => {
+    for (const [reto, d] of Object.entries(graficas)) {
+      expect(retos.map((r) => r.clave)).toContain(reto);
+      revisarDibujo(d);
+    }
+  });
+
+  it('los laboratorios funcionan en todo su recorrido', () => {
+    expect(Object.keys(laboratorios).length).toBeGreaterThan(0);
+    for (const [fase, l] of Object.entries(laboratorios)) {
+      expect(contenido.fases.map((f) => f.clave)).toContain(fase);
+      const formas = new Set<string>();
+      for (const v of combinaciones(l)) {
+        const dicho = [l.lectura(v), ...(l.medidores?.(v).map((m) => m.etiqueta) ?? [])];
+        expect(dicho.flatMap(crudo)).toEqual([]);
+        expect(dicho.join(' '), JSON.stringify(v)).not.toMatch(/--|\+-|\+\+/);
+        const d = l.dibujo?.(v);
+        if (d) formas.add([d.trazos.length, d.guias?.length, d.puntos?.length, d.x, d.y].join('|'));
+      }
+      // La gráfica se crea una vez: no puede cambiar de ventana ni de cantidad de elementos.
+      expect(formas.size).toBeLessThanOrEqual(1);
+      const inicial = l.dibujo?.(Object.fromEntries(l.parametros.map((p) => [p.clave, p.inicial])));
+      if (inicial) revisarDibujo(inicial);
+    }
+  });
+
+  it('la base de datos conoce los mismos retos', () => {
+    expect(sql).toMatch(
+      new RegExp(`\\('${clave}', \\d+, array\\[${retos.map((r) => `'${r.clave}'`).join(', ')}\\]\\)`),
+    );
+  });
+});

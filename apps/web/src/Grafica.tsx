@@ -1,15 +1,24 @@
 import type { Board } from 'jsxgraph';
 import { useEffect, useRef, useState } from 'react';
-import { valorEn, type Curva } from '../../../content/tipos.ts';
+import { valorEn, type Dibujo } from '../../../content/tipos.ts';
 
-/** Curva exponencial con su asíntota punteada y el punto donde corta al eje y. */
-export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: string }) {
+const COLORES = ['--acento', '--trazo-2', '--trazo-3'] as const;
+
+/** Borde izquierdo con lugar para los números del eje vertical, también en un celular angosto. */
+function bordeIzquierdo(x0: number, x1: number, y0: number, y1: number): number {
+  const cifras = Math.max(3, String(Math.trunc(Math.max(Math.abs(y0), Math.abs(y1)))).length);
+  const parte = 0.06 + 0.035 * cifras;
+  return x1 > 0 ? Math.min(x0, (-parte * x1) / (1 - parte)) : x0;
+}
+
+/** Funciones, rectas punteadas de referencia y puntos. La cantidad de cada uno no cambia mientras se ve. */
+export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: string }) {
   const caja = useRef<HTMLDivElement>(null);
-  const actual = useRef(curva);
+  const actual = useRef(dibujo);
   const tablero = useRef<Board | null>(null);
   const [error, setError] = useState(false);
-  const [x0, x1] = curva.x;
-  const [y0, y1] = curva.y;
+  const [x0, x1] = dibujo.x;
+  const [y0, y1] = dibujo.y;
 
   useEffect(() => {
     let vivo = true;
@@ -27,7 +36,7 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
           ticks: { strokeColor: color('--borde'), label: { strokeColor: color('--tinta-suave'), highlight: false } },
         };
         const b = JXG.JSXGraph.initBoard(nodo, {
-          boundingbox: [x0, y1, x1, y0],
+          boundingbox: [bordeIzquierdo(x0, x1, y0, y1), y1, x1, y0],
           axis: true,
           showCopyright: false,
           showNavigation: false,
@@ -36,19 +45,31 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
           zoom: { wheel: false },
           defaultAxes: { x: eje, y: eje },
         });
-        b.create('functiongraph', [(x: number) => valorEn(actual.current, x), x0, x1], {
-          strokeColor: color('--acento'),
-          strokeWidth: 3,
-          highlight: false,
+        actual.current.trazos.forEach((_, i) => {
+          b.create(
+            'functiongraph',
+            [
+              (x: number) => {
+                const trazo = actual.current.trazos[i];
+                return trazo ? valorEn(trazo.funcion, x) : NaN;
+              },
+              x0,
+              x1,
+            ],
+            { strokeColor: color(COLORES[i] ?? '--acento'), strokeWidth: 3, highlight: false },
+          );
         });
-        const k = () => actual.current.k;
-        b.create(
-          'line',
-          [
-            [0, k],
-            [1, k],
-          ],
-          {
+        (actual.current.guias ?? []).forEach((_, i) => {
+          const extremo = (n: 0 | 1) => {
+            const en = (eje: 'x' | 'y') => {
+              const guia = actual.current.guias?.[i];
+              if (!guia) return NaN;
+              if ('y' in guia) return eje === 'y' ? guia.y : n;
+              return eje === 'x' ? guia.x : n;
+            };
+            return [() => en('x'), () => en('y')];
+          };
+          b.create('line', [extremo(0), extremo(1)], {
             strokeColor: color('--error'),
             strokeWidth: 2,
             dash: 2,
@@ -56,14 +77,20 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
             fixed: true,
             point1: { visible: false },
             point2: { visible: false },
-          },
-        );
-        b.create('point', [0, () => valorEn(actual.current, 0)], {
-          name: '',
-          size: 4,
-          fillColor: color('--acento'),
-          strokeColor: color('--superficie'),
-          highlight: false,
+          });
+        });
+        (actual.current.puntos ?? []).forEach((_, i) => {
+          b.create(
+            'point',
+            [() => actual.current.puntos?.[i]?.[0] ?? NaN, () => actual.current.puntos?.[i]?.[1] ?? NaN],
+            {
+              name: '',
+              size: 4,
+              fillColor: color('--acento'),
+              strokeColor: color('--superficie'),
+              highlight: false,
+            },
+          );
         });
         tablero.current = b;
         quitar = () => {
@@ -82,9 +109,9 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
   }, [x0, x1, y0, y1]);
 
   useEffect(() => {
-    actual.current = curva;
+    actual.current = dibujo;
     tablero.current?.update();
-  }, [curva]);
+  }, [dibujo]);
 
   if (error)
     return (
@@ -92,9 +119,27 @@ export function Grafica({ curva, descripcion }: { curva: Curva; descripcion: str
         No se pudo cargar la gráfica. Revisa tu conexión; puedes continuar con el reto.
       </p>
     );
+  const conNombre = dibujo.trazos.filter((t) => t.nombre);
   return (
-    <div className="grafica" role="img" aria-label={descripcion}>
-      <div ref={caja} className="grafica-lienzo" inert />
-    </div>
+    <figure className="grafica-marco">
+      <div className="grafica" role="img" aria-label={descripcion}>
+        <div ref={caja} className="grafica-lienzo" inert />
+      </div>
+      {(conNombre.length > 0 || dibujo.ejes) && (
+        <figcaption className="nota">
+          {conNombre.map((t, i) => (
+            <span key={t.nombre} className="leyenda">
+              <span className="leyenda-color" style={{ background: `var(${COLORES[i] ?? '--acento'})` }} />
+              {t.nombre}
+            </span>
+          ))}
+          {dibujo.ejes && (
+            <span className="leyenda">
+              Horizontal: {dibujo.ejes.x}. Vertical: {dibujo.ejes.y}.
+            </span>
+          )}
+        </figcaption>
+      )}
+    </figure>
   );
 }

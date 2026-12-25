@@ -1,0 +1,51 @@
+# Por revisar
+
+Lista única de lo que la responsable debe revisar o decidir. Lo que se aprueba se marca y pasa a `docs/BACKLOG.md`. Las correcciones se piden con el tema y el número de reto, por ejemplo: «tema 6, fase 2, reto 1: cambiar el precio».
+
+## 1. Contenido de las 14 certificaciones
+
+Se revisa en la plataforma, en «Certificaciones»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
+
+| Revisado | Tema | Origen | Qué mirar con más cuidado |
+|---|---|---|---|
+| [ ] | 1. Ecuaciones lineales | Escrito a partir de la guía (sem. 1) | Todo es redacción nueva |
+| [ ] | 2. Ecuaciones cuadráticas | Escrito a partir de la guía (sem. 2) | En el caso de las oficinas se agregó un tope de renta de S/ 450 para que solo sirva una de las dos soluciones |
+| [ ] | 3. Ingreso, costo y utilidad | Escrito a partir de la guía (sem. 3) | El caso de la editorial y la condición del banco |
+| [ ] | 4. Máximos y mínimos | Certificación anterior y guía (sem. 4) | El caso final usa las oficinas de la guía |
+| [ ] | 5. Sistemas: métodos | Certificación anterior y guía (sem. 5) | El caso final (facturas del estudio jurídico) es nuevo |
+| [ ] | 6. Dos incógnitas | Certificación anterior | El reto de edades (derecho de familia) es nuevo; la feria se ambientó en salud mental |
+| [ ] | 7. Tres incógnitas | Certificación anterior | El caso del estadio se convirtió en auditoría: la cifra declarada de 15 000 palcos es nueva |
+| [ ] | 8. Modelado exponencial | Certificación anterior | Selección de 9 de los 39 retos |
+| [ ] | 9. Crecimiento poblacional | Certificación anterior | Selección de retos |
+| [ ] | 10. Interés compuesto | Certificación anterior | Selección de retos |
+| [ ] | 11. Interés continuo | Certificación anterior | Selección de retos |
+| [ ] | 12. Logaritmos | Escrito a partir de la guía (sem. 13) | En el caso del testigo, el límite de 63 puntos es inventado para el ejercicio; no es una regla legal |
+| [ ] | 13. Periodo de tiempo | Certificación anterior | Selección de retos |
+| [ ] | 14. Cálculo del tiempo | Escrito a partir de la guía (sem. 15) | El contrato de la represa exige aquí 8 000 peces antes del cuarto año; en el tema 9 exige 9 000 en el quinto |
+
+## 2. Retos en vivo: 60 rondas y 300 preguntas
+
+Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
+
+| Revisado | Temas | Origen |
+|---|---|---|
+| [ ] | 8 | 7 rondas de la versión anterior; pistas nuevas (`docs/PISTAS_RETOS_TEMA_8.md`) |
+| [ ] | 9, 10, 11 y 13 | 26 rondas de la versión anterior; las 130 pistas son nuevas |
+| [ ] | 1 a 7, 12 y 14 | 27 rondas nuevas, 3 por tema: preguntas, alternativas, explicaciones y pistas |
+
+## 3. Ejercicios del Tutor PM
+
+- [ ] Los 18 ejercicios del tema 5 formulados para la plataforma; después se cargan con «Pegar varios». No están en el repositorio, porque el banco no se publica.
+
+## 4. Decisiones pendientes
+
+- [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
+- [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4 durante el primer minuto (D17). Se revisa al pulir.
+- [ ] Plazo para conservar las fotos de las entregas.
+- [ ] Plan de Supabase para producción.
+
+## 5. Trámites que solo puede hacer la responsable
+
+- [ ] Enviar a la Universidad la solicitud del aviso de privacidad (`docs/SOLICITUD_APROBACION_AVISO.md`). Es lo más urgente.
+- [ ] Anular el token temporal usado para el esquema v10 (Supabase → Account → Access Tokens).
+- [ ] Publicar la aplicación de Google antes de que entren estudiantes.

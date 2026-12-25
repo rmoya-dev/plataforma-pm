@@ -158,6 +158,17 @@ Para el ciclo de marzo también hacen falta las certificaciones cortas de las un
 - La certificación corta de Modelado exponencial tiene 9 retos en 3 fases, tomados de los 39 de la original. La selección está sujeta a la revisión de la responsable.
 - En los retos de alternativas, la pista aparece desde el primer error; en los numéricos, desde el segundo.
 
+### Todos los temas (25/12/2026)
+
+La responsable pidió construir de una vez las certificaciones cortas y los retos en vivo que faltaban, y revisarlos al final. Reglas acordadas:
+
+- Cada certificación tiene entre 6 y 10 retos, elegidos de las anteriores donde las hay.
+- Los temas 1, 2, 3, 12 y 14 se escriben a partir de la guía del curso. Es una excepción a la regla de no inventar contenido, como la del tema 5.
+- Los cambios se integran cuando todas las comprobaciones están en verde. Se consulta antes si algo cuesta dinero, borra datos, cambia accesos o involucra a estudiantes reales.
+- El puntaje por rapidez no cambia por ahora (D17).
+- El chat de ayuda, la ficha de estudio y el aviso por correo no están definidos: se conversan antes de construirlos.
+- Todo lo pendiente de revisión está en una sola lista: `docs/POR_REVISAR.md`.
+
 ### Aviso de privacidad (24/12/2026)
 
 Se aplica a estudiantes y docentes. Es obligatorio aceptarlo para usar la plataforma, y la responsable gestiona su aprobación con la Universidad.

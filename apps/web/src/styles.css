@@ -8,6 +8,8 @@
   --ok: #1f7a4d;
   --error: #b3261e;
   --sobre-acento: #ffffff;
+  --trazo-2: #b45309;
+  --trazo-3: #1f7a4d;
   --tamano-base: 16px;
   color-scheme: light;
 }
@@ -23,6 +25,8 @@
     --ok: #5fd39a;
     --error: #ff8a80;
     --sobre-acento: #14141c;
+    --trazo-2: #f5b75c;
+    --trazo-3: #5fd39a;
     color-scheme: dark;
   }
 }
@@ -552,6 +556,90 @@ h4 {
   position: relative;
   height: 13rem;
   pointer-events: none;
+}
+
+.grafica-marco {
+  margin: 0;
+}
+
+.leyenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 1rem;
+}
+
+.leyenda-color {
+  width: 1.25rem;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.medidores {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.medidores li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+
+.medidores .medidor-cumple {
+  border-color: var(--ok);
+}
+
+.medidor-cumple strong {
+  color: var(--ok);
+}
+
+/* Una tabla ancha se desplaza dentro de su marco, no la página. */
+.tabla-marco {
+  overflow-x: auto;
+}
+
+.tabla-reto {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tabla-reto th,
+.tabla-reto td {
+  border: 1px solid var(--borde);
+  padding: 0.35rem 0.4rem;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.tabla-reto * {
+  overflow-wrap: normal;
+}
+
+.clasificar {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.clasificar-mal {
+  border-color: var(--error);
+}
+
+.clasificar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-right: 1rem;
 }
 
 .deslizador {
