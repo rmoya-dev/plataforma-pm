@@ -11,6 +11,7 @@ import {
 const unidad = (n: number, cambios: Partial<ResumenUnidad> = {}): ResumenUnidad => ({
   unidad: n,
   exigidos: 0,
+  con_meta: false,
   entregados: 0,
   calificados: 0,
   avance: null,

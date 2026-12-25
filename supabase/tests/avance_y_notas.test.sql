@@ -1,6 +1,6 @@
 -- Pruebas del avance y la nota ajustada (H5). Usan la semilla ficticia de supabase/seed.sql.
 begin;
-select plan(25);
+select plan(31);
 
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
 \set doc2  '''d0000000-0000-4000-8000-000000000002'''
@@ -68,6 +68,7 @@ select is(pg_temp.dato(1, 'exigidos'), '2', 'la meta del docente reemplaza a lo 
 select is(pg_temp.dato(1, 'nota_ajustada'), '15.5', 'al cumplir la meta, la nota es el promedio');
 update public.metas_unidad set ejercicios = 1 where seccion_id = :secA and unidad = 1;
 select is(pg_temp.dato(1, 'avance'), '100', 'hacer más de lo pedido no pasa de 100 %');
+select is(pg_temp.dato(1, 'con_meta'), 'true', 'e indica que el 100 % es una meta');
 delete from public.metas_unidad where seccion_id = :secA;
 
 insert into public.ejercicios_ocultos (docente_id, ejercicio_id) values (:doc1, 'f1000000-0000-4000-8000-000000000001');
@@ -95,6 +96,11 @@ reset role;
 select pg_temp.como(:ana);
 set local role authenticated;
 select throws_ok(format('select * from public.registro_notas(%L)', :secA), '42501', 'sin_permiso', 'el estudiante tampoco');
+select is(public.mi_avance(:secA) -> 0 ->> 'nota_ajustada', '15.5', 'pero ve su propia nota ajustada, la misma que ve su docente');
+select is(public.mi_avance(:secA) -> 2 ->> 'certificaciones_completas', '1', 'y sus certificaciones');
+select is(jsonb_typeof(public.mi_avance(:secA)) || jsonb_array_length(public.mi_avance(:secA)), 'array4', 'solo sus cuatro unidades, sin filas de otros');
+select throws_ok(format('select public.mi_avance(%L)', :secC), '42501', 'sin_permiso', 'no la de una sección ajena');
+select throws_ok(format('select * from public.calcular_notas(%L, null)', :secA), '42501', null, 'ni puede llamar al cálculo interno');
 reset role;
 select pg_temp.como(:admin);
 set local role authenticated;

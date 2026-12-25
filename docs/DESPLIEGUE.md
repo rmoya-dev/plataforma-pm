@@ -105,7 +105,7 @@ La página se publica sola al integrar en `main`, pero la base de datos no. Mien
 2. Se integra el *pull request* y se aplican las migraciones pendientes.
 3. Se comprueba la versión en el pie de página y se anula el token.
 
-Última actualización del ensayo: v9, el 24/12/2026. El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
+Última actualización del ensayo: v9, el 24/12/2026. Pendiente: v10 («Mi avance»). El servicio de tiempo real crea sus tablas en la primera conexión: antes de eso, los avisos de la sala no salen. En un servidor nuevo, abrir la pestaña «En vivo» con una sección creada antes de la primera clase.
 
 ## Reversión
 

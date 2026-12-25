@@ -76,8 +76,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
 - [ ] Limpieza periódica de fotos sin entrega o vencidas (espera la política de retención)
 - [x] Avance, nota ajustada por unidad y exportación en CSV: pestaña «Notas» del docente, con meta opcional de ejercicios por unidad (esquema v8, ADR-0013)
-- [ ] La responsable confirma la ADR-0013: sobre qué se mide el 100 % y la meta por unidad
-- [ ] El estudiante ve su avance y su nota ajustada por unidad (hoy ve la nota y el comentario de cada entrega)
+- [x] La responsable confirma la ADR-0013: el 100 % son los ejercicios ya abiertos o la meta de la unidad (24/12/2026)
+- [x] El estudiante ve «Mi avance»: avance, promedio y nota ajustada por unidad (esquema v10)
+- [ ] Aplicar el esquema v10 en el servidor de ensayo, con un token temporal
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo
 
 ## En curso — H2 Motor único (issue #3)
@@ -106,7 +107,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.
 
-Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → ~~retos relámpago en vivo~~ (hecho). Con esto se completa el orden acordado; falta acordar el siguiente.
+Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → ~~retos relámpago en vivo~~ (hecho). Con esto se completa el orden acordado; después se agregó «Mi avance» para el estudiante. Falta acordar el siguiente paso.
 
 ## Mantenimiento
 - [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general

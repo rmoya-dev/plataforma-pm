@@ -5,6 +5,7 @@ import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
 import { Constancias } from './Constancias.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
+import { MiAvance } from './MiAvance.tsx';
 import { MisEntregas } from './MisEntregas.tsx';
 import { SalaEstudiante } from './SalaEstudiante.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
@@ -79,6 +80,7 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
             estudianteId={perfil.id}
             onAbrir={(tema, actividad) => setAbierto({ tema, actividad, seccionId: s.id })}
           />
+          <MiAvance sb={sb} seccionId={s.id} />
           <Constancias sb={sb} seccionId={s.id} estudianteId={perfil.id} />
           <MisEntregas sb={sb} seccionId={s.id} estudianteId={perfil.id} />
         </Fragment>

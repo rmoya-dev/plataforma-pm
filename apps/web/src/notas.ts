@@ -7,6 +7,8 @@ export interface ResumenUnidad {
   unidad: number;
   /** Ejercicios que valen el 100 %: la meta del docente o, sin meta, los que la sección ya abrió. */
   exigidos: number;
+  /** El docente fijó cuántos ejercicios pide. */
+  con_meta: boolean;
   entregados: number;
   calificados: number;
   /** De 0 a 100. Vacío si la unidad aún no tiene ejercicios abiertos. */
@@ -53,6 +55,13 @@ export async function cargarRegistro(
       ((metas.data ?? []) as { unidad: number; ejercicios: number }[]).map((m) => [m.unidad, m.ejercicios]),
     ),
   };
+}
+
+/** Lo mismo que ve el docente, pero solo lo propio y sin las unidades que aún no empiezan. */
+export async function miAvance(sb: SupabaseClient, seccionId: string): Promise<ResumenUnidad[]> {
+  const { data, error } = await sb.rpc('mi_avance', { p_seccion: seccionId });
+  falla(error);
+  return ((data ?? []) as ResumenUnidad[]).filter((u) => u.exigidos > 0 || u.entregados > 0 || u.certificaciones > 0);
 }
 
 /** Lee la meta escrita: entero de 1 a 100, o `null` si se deja vacía (cuentan todos los abiertos). */

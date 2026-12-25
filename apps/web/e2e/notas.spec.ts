@@ -16,7 +16,12 @@ import {
 test.describe('avance y notas (H5)', () => {
   test.skip(!HAY_SERVIDOR && !process.env.CI, 'Necesita Supabase local y E2E_SUPABASE_SECRET_KEY en .env');
 
-  test('la docente ve el avance, fija cuántos ejercicios pide y descarga el registro', async ({ page }) => {
+  test('la docente ve el avance, fija cuántos pide y descarga; el estudiante ve lo mismo', async ({
+    page,
+    browser,
+    contextOptions,
+  }) => {
+    const otro = await browser.newContext(contextOptions);
     const errores = vigilarErrores(page);
     const docente = await crearDocente();
     const correo = correoNuevo('e2e-not');
@@ -35,7 +40,7 @@ test.describe('avance y notas (H5)', () => {
       estudianteId = usuario.id;
       await servidor(`/rest/v1/perfiles?id=eq.${usuario.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ carrera: 'derecho' }),
+        body: JSON.stringify({ carrera: 'derecho', consentimiento_en: new Date().toISOString() }),
       });
       await servidor('/rest/v1/aperturas', {
         method: 'POST',
@@ -79,6 +84,20 @@ test.describe('avance y notas (H5)', () => {
       await expect(page.getByRole('listitem').filter({ hasText: sinCuenta })).toContainText('Aún no ingresa');
       await revisarPagina(page);
 
+      const suya = await otro.newPage();
+      const erroresSuyos = vigilarErrores(suya);
+      await ingresar(suya, correo);
+      const avance = suya.getByRole('list', { name: 'Mi avance por unidad' }).getByRole('listitem');
+      await expect(avance).toHaveCount(1);
+      await expect(avance).toContainText('Avance 50 % (2 de 4 ejercicios)');
+      await expect(avance).toContainText('Promedio 15.5');
+      await expect(avance).toContainText('7.8Nota ajustada');
+      await expect(avance).toContainText('1 entrega espera calificación');
+      await suya.getByText('Cómo se calcula mi nota ajustada').click();
+      await expect(suya.getByText('Si tu docente abre más ejercicios')).toHaveCount(0);
+      await revisarPagina(suya);
+      expect(erroresSuyos).toEqual([]);
+
       const espera = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Descargar notas (CSV)' }).click();
       const descarga = await espera;
@@ -92,6 +111,7 @@ test.describe('avance y notas (H5)', () => {
       await expect(meta).toHaveValue('4');
       expect(errores).toEqual([]);
     } finally {
+      await otro.close();
       await borrarDocente(docente);
       if (estudianteId) await servidor(`/auth/v1/admin/users/${estudianteId}`, { method: 'DELETE' });
     }
