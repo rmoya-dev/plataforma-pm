@@ -50,7 +50,8 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
 - [x] Páginas públicas, sin iniciar sesión: inicio que explica la plataforma y aviso de privacidad completo en `/privacidad`; Google las pide para publicar
-- [ ] Aplicar el esquema v8 en el servidor de ensayo al integrar el PR; necesita un token temporal (ver `docs/DESPLIEGUE.md`)
+- [x] Aplicar el esquema v8 en el servidor de ensayo (24/12/2026)
+- [ ] Anular el token temporal usado para el esquema v8
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes
