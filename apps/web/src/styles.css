@@ -1170,13 +1170,6 @@ form > .boton {
     gap: 1rem;
     align-items: start;
   }
-  /* La gráfica queda a la vista mientras se resuelven los retos. */
-  .columna-fija {
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-  }
   .columnas .grafica-lienzo {
     height: 16rem;
   }
@@ -1184,6 +1177,14 @@ form > .boton {
   .menu-docente ~ * .pregunta-viva {
     font-size: 2rem;
     line-height: 1.35;
+  }
+}
+
+/* La gráfica queda a la vista mientras se resuelven los retos, si la pantalla alcanza para todo el laboratorio. */
+@media (min-width: 60rem) and (min-height: 62rem) {
+  .columna-fija {
+    position: sticky;
+    top: 1rem;
   }
 }
 

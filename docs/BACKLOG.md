@@ -114,6 +114,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [ ] Rondas de los demás temas, y que cada docente pueda crear las suyas
 
 ## En curso — Diseño visual y experiencia de uso
+- [x] Corregir las curvas, que no se dibujaban en la página publicada: la política de seguridad bloqueaba la librería de gráficas. El entorno de pruebas usa ahora la misma restricción (25/12/2026)
 Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [x] Base visual, certificación, laboratorio con arrastre, inicio del estudiante y menú del docente
 - [ ] La responsable confirma la ADR-0015 y revisa el diseño en su celular
