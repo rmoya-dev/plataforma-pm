@@ -152,7 +152,7 @@ Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certifi
 |---|---|---|
 | `metas_unidad` | Cuántos ejercicios calificados valen el 100 % de una unidad en una sección. Sin fila: todos los que la sección ya abrió | El docente de la sección y la administradora |
 
-`registro_notas(seccion)` devuelve una fila por matrícula, con el resumen de las cuatro unidades: ejercicios exigidos, entregados y calificados, avance, promedio, nota ajustada y certificaciones completas. Solo responde al docente de la sección y a la administradora. Las notas ajustadas no se guardan; las reglas están en la ADR-0013.
+`registro_notas(seccion)` devuelve una fila por matrícula, con el resumen de las cuatro unidades: ejercicios exigidos, entregados y calificados, avance, promedio, nota ajustada y certificaciones completas. Solo responde al docente de la sección y a la administradora. Desde el esquema v10, `mi_avance(seccion)` devuelve al estudiante solo sus cuatro resúmenes; ambas usan `calcular_notas`, interna, así que coinciden. Las notas ajustadas no se guardan; las reglas están en la ADR-0013.
 
 ### Retos relámpago en vivo (esquema v9, ADR-0014)
 
