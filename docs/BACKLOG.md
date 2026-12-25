@@ -40,6 +40,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Interfaz de administración: periodos (un solo activo) y alta de docentes por correo, también antes de su primer ingreso (esquema v4)
 - [x] Preparación para la nube: guía de despliegue, cabeceras de seguridad, mensajes de error al volver de Google y opción de ocultar el enlace por correo → `docs/DESPLIEGUE.md`
 - [x] Comprobar en el primer ingreso real si Google entrega nombre y apellido separados: no, solo el nombre completo (24/12/2026)
+- [ ] Quitar «Borrador» del aviso y completar responsable, contacto y plazo cuando la Universidad lo apruebe
 - [ ] Obtener el apellido por separado antes de usar el ranking; hoy mostraría «María» en vez de «María Q.»
 - [ ] Servicio de correo propio (SMTP): el de Supabase no escribe a estudiantes; necesario para el enlace de respaldo y los avisos por correo
 - [x] Decidir dónde va el servidor: organización propia y región São Paulo → ADR-0012 (24/12/2026)
@@ -48,7 +49,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Página de ensayo publicada en Cloudflare Pages: <https://plataforma-pm-staging.pages.dev> (24/12/2026)
 - [x] Ingreso con Google configurado y probado con la cuenta institucional de la responsable (24/12/2026)
 - [x] Comprobar desde la página que una cuenta de Gmail es rechazada (24/12/2026)
-- [ ] Páginas públicas, sin iniciar sesión: inicio que explique la plataforma y aviso de privacidad; Google las pide para publicar
+- [x] Páginas públicas, sin iniciar sesión: inicio que explica la plataforma y aviso de privacidad completo en `/privacidad`; Google las pide para publicar
 - [ ] Publicar la aplicación en Google antes de que entren estudiantes: completar «Branding» y cambiar el correo de contacto personal
 - [ ] Comprobar con una cuenta de estudiante, o preguntar a TI, si la Universidad permite aplicaciones externas (con la cuenta de la responsable funcionó)
 - [ ] Decidir el plan de Supabase para producción antes de que entren estudiantes

@@ -134,6 +134,16 @@ Las clases empiezan el lunes 4 de enero de 2027. No es obligatorio llegar a esa 
 
 Si la prueba del 18 de enero no llega, se pasa directamente al 1 de febrero.
 
+### Cuándo se prueba **(propuesta)**
+
+No se espera al final: cada parte se prueba al terminarla.
+
+| Prueba | Quién | Cuándo |
+|---|---|---|
+| Panel docente en el servidor de ensayo | La responsable, con datos ficticios | Desde ahora |
+| Recorrido completo: abrir un tema, entregar una foto desde un celular, calificar y ver el avance | La responsable y una cuenta de estudiante | Al terminar avance y notas, con el aviso aprobado |
+| Primera prueba con una sección | Estudiantes reales | 18 de enero, con el aviso aprobado y la aplicación publicada en Google |
+
 Para el ciclo de marzo también hacen falta las certificaciones cortas de las unidades 1 y 2, el chat de ayuda, la ficha y los reportes completos.
 
 ## 9. Resuelto el 24/12/2026
@@ -145,6 +155,10 @@ Para el ciclo de marzo también hacen falta las certificaciones cortas de las un
 - Servidor de ensayo nuevo en São Paulo, en una organización propia de Supabase. Supabase y Cloudflare van en la cuenta personal de la responsable (ADR-0006 y ADR-0012).
 - La certificación corta de Modelado exponencial tiene 9 retos en 3 fases, tomados de los 39 de la original. La selección está sujeta a la revisión de la responsable.
 - En los retos de alternativas, la pista aparece desde el primer error; en los numéricos, desde el segundo.
+
+### Aviso de privacidad (24/12/2026)
+
+Se aplica a estudiantes y docentes. Es obligatorio aceptarlo para usar la plataforma, y la responsable gestiona su aprobación con la Universidad.
 
 ### Ejercicios del tema 5 (24/12/2026)
 

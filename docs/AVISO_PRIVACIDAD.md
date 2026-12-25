@@ -2,7 +2,7 @@
 
 - **Estado:** Borrador del 24/12/2026. **No es un texto legal aprobado.** Debe revisarlo el área competente de la Universidad antes de que ingrese un estudiante real (Ley 29733).
 - Para pedir la aprobación: `docs/SOLICITUD_APROBACION_AVISO.md`.
-- La versión corta que ve el estudiante está en `apps/web/src/pantallas/AvisoPrivacidad.tsx`. Si cambia una, se cambia la otra.
+- **En la plataforma:** el texto completo es público en `/privacidad` (`Privacidad.tsx`) y el resumen que se acepta está en `AvisoPrivacidad.tsx`, ambos en `apps/web/src/pantallas/`. Si cambia uno, se cambian los otros. Mientras falten los datos de la tabla, la página lo dice.
 
 ## Datos que faltan
 
@@ -17,9 +17,13 @@
 
 ## Texto propuesto
 
+**A quién se aplica.** A estudiantes y docentes que usan la plataforma.
+
+**Qué recibimos de Google.** Tu nombre, tu correo y la dirección de tu foto de perfil. Los usamos solo para identificarte. La foto no se muestra en la plataforma. No recibimos tu contraseña ni accedemos a tus correos, archivos o contactos.
+
 **Para qué usamos tus datos.** La plataforma apoya el curso de Pensamiento Matemático: te muestra los temas y ejercicios de tu sección, recibe tus entregas y permite que tu docente las califique. El responsable de tus datos es **[RESPONSABLE]**.
 
-**Qué guardamos.** Tu nombre y tu correo institucional; tu carrera; tu sección; tu avance y tus respuestas; las fotos de los ejercicios que entregues, con su nota y comentario. El correo puede contener tu número de DNI, por eso nunca lo mostramos a tus compañeros. No pedimos contraseñas, teléfono, dirección ni ubicación. Las fotos se procesan en tu dispositivo antes de enviarse, lo que elimina los datos ocultos de la cámara.
+**Qué guardamos.** De todos: nombre, correo institucional y la fecha en que se aceptó el aviso. De los estudiantes: carrera, sección, avance, respuestas y las fotos de los ejercicios entregados, con su nota y comentario. De los docentes: secciones, ejercicios propios y las calificaciones que registran. El correo puede contener tu número de DNI, por eso nunca lo mostramos a tus compañeros. No pedimos teléfono, dirección ni ubicación. Las fotos se procesan en tu dispositivo antes de enviarse, lo que elimina los datos ocultos de la cámara.
 
 **Quién los ve.** Tu docente y la administradora de la plataforma. Tus compañeros solo ven tu nombre y la inicial de tu apellido en las actividades en grupo. No vendemos tus datos ni los usamos para publicidad.
 
@@ -34,5 +38,6 @@
 ## Comprobación con el sistema
 
 - El consentimiento guarda su fecha en `perfiles.consentimiento_en`; sin él, el servidor rechaza las entregas.
+- Supabase guarda en el registro de ingreso lo que envía Google, incluida la dirección de la foto de perfil. La plataforma no la usa.
 - Al iniciar sesión se crea el perfil (nombre y correo) **antes** de mostrar el aviso. Conviene que la Universidad lo sepa.
 - La eliminación de datos es manual y las fotos se borran aparte (ADR-0011).

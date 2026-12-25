@@ -5,8 +5,9 @@ import { cargarPerfil, darConsentimiento, elegirCarrera, misSecciones, type Perf
 import { AvisoPrivacidad } from './pantallas/AvisoPrivacidad.tsx';
 import { ElegirCarrera } from './pantallas/ElegirCarrera.tsx';
 import { InicioEstudiante } from './pantallas/InicioEstudiante.tsx';
-import { Ingreso } from './pantallas/Ingreso.tsx';
 import { PanelDocente } from './pantallas/PanelDocente.tsx';
+import { Portada } from './pantallas/Portada.tsx';
+import { Privacidad, RUTA_PRIVACIDAD } from './pantallas/Privacidad.tsx';
 import { SinMatricula } from './pantallas/SinMatricula.tsx';
 import { useSesion } from './sesion.ts';
 import { consultarServidor, supabase, type EstadoServidor } from './supabase.ts';
@@ -15,6 +16,9 @@ const TAMANOS = ['normal', 'grande', 'muy-grande'] as const;
 type Tamano = (typeof TAMANOS)[number];
 const ETIQUETA_TAMANO: Record<Tamano, string> = { normal: 'Aa', grande: 'Aa+', 'muy-grande': 'Aa++' };
 const CLAVE_TAMANO = 'pm-tamano-letra';
+
+/** El aviso se ve sin iniciar sesión y aunque el servidor no responda. */
+const EN_PRIVACIDAD = window.location.pathname.replace(/\/+$/, '') === RUTA_PRIVACIDAD;
 
 function leerTamano(): Tamano {
   try {
@@ -82,16 +86,23 @@ export function App() {
       </header>
 
       <main>
-        {!supabase ? null : sesion === undefined ? (
+        {EN_PRIVACIDAD ? (
+          <Privacidad />
+        ) : !supabase ? null : sesion === undefined ? (
           <p className="tarjeta">Cargando…</p>
         ) : sesion === null ? (
-          <Ingreso sb={supabase} />
+          <Portada sb={supabase} />
         ) : (
           <ConSesion sb={supabase} sesion={sesion} onSalir={salir} />
         )}
       </main>
 
       <footer>
+        {!EN_PRIVACIDAD && (
+          <a className="enlace" href={RUTA_PRIVACIDAD}>
+            Aviso de privacidad
+          </a>
+        )}
         <p className={`estado ${ok ? 'estado-ok' : ''}`} role="status" data-testid="estado-servidor">
           <TextoEstado estado={estado} />
         </p>
