@@ -8,6 +8,7 @@ import {
   cerrarPregunta,
   momentoDe,
   seccionConSala,
+  SEGUNDOS_INICIALES,
   terminarSala,
   TIEMPOS,
   useReloj,
@@ -17,7 +18,7 @@ import {
   type Sala,
 } from '../relampago.ts';
 import { Texto } from '../Texto.tsx';
-import { AlternativasResueltas, letra, Ranking, Reloj } from './RelampagoPartes.tsx';
+import { AlternativasResueltas, letra, Pista, Ranking, Reloj } from './RelampagoPartes.tsx';
 
 /** El docente abre la sala y marca el ritmo. Esta pantalla se puede proyectar: no adelanta la respuesta. */
 export function SalaDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
@@ -214,6 +215,7 @@ function PreguntaDocente({
       <p className="pregunta-viva">
         <Texto>{p.enunciado}</Texto>
       </p>
+      <Pista pregunta={p} />
       {p.solucion ? (
         <>
           <AlternativasResueltas pregunta={p} conteo />
@@ -274,7 +276,7 @@ function AbrirSala({
   onAbrir: (r: Ronda, segundos: number) => void;
 }) {
   const [indice, setIndice] = useState(0);
-  const [segundos, setSegundos] = useState<number>(TIEMPOS[0].segundos);
+  const [segundos, setSegundos] = useState<number>(SEGUNDOS_INICIALES);
   const ronda = rondas[indice];
   if (!ronda) return <p>Todavía no hay rondas preparadas.</p>;
   return (

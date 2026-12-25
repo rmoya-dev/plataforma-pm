@@ -13,7 +13,7 @@ import {
 } from '../relampago.ts';
 import { Texto } from '../Texto.tsx';
 import { NombreRanking } from './NombreRanking.tsx';
-import { AlternativasResueltas, letra, Ranking, Reloj } from './RelampagoPartes.tsx';
+import { AlternativasResueltas, letra, Pista, Ranking, Reloj } from './RelampagoPartes.tsx';
 
 /** Fuera de la sala es un aviso para entrar; dentro, ocupa la pantalla. El docente marca el ritmo. */
 export function SalaEstudiante({
@@ -184,6 +184,7 @@ function Pregunta({
         <p className="pregunta-viva">
           <Texto>{pregunta.enunciado}</Texto>
         </p>
+        <Pista pregunta={pregunta} />
         <p role="status">
           <strong>
             {pregunta.mi_opcion === null
@@ -230,6 +231,7 @@ function Pregunta({
       <p className="pregunta-viva">
         <Texto>{pregunta.enunciado}</Texto>
       </p>
+      <Pista pregunta={pregunta} />
       <fieldset className="opciones" disabled={respondida !== null || envio === 'enviando' || momento === 'cerrada'}>
         <legend className="solo-lector">Alternativas</legend>
         {pregunta.opciones.map((o, i) => (

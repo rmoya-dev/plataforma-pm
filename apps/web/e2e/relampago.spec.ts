@@ -64,7 +64,7 @@ test.describe('retos relámpago en vivo (H3)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'En vivo', exact: true }).click();
-      await page.getByLabel('Tiempo por pregunta').selectOption({ label: '1½ minutos' });
+      await expect(page.getByLabel('Tiempo por pregunta')).toHaveValue('90');
       await page.getByRole('button', { name: 'Abrir la sala' }).click();
       await expect(page.getByText('0 de 2 estudiantes en la sala.')).toBeVisible();
 
@@ -82,6 +82,8 @@ test.describe('retos relámpago en vivo (H3)', () => {
 
       // Pregunta 1: nadie ve la solución hasta que la docente cierra.
       await page.getByRole('button', { name: 'Lanzar la primera pregunta' }).click();
+      await expect(p1.getByText('Pista:')).toBeVisible();
+      await expect(page.getByText('Pista:')).toBeVisible();
       await responder(p1, 'Crece');
       await responder(p2, 'Decrece');
       await expect(page.getByText('Respondieron 2 de 2.')).toBeVisible();

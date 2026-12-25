@@ -15,6 +15,8 @@ La sala anterior consultaba el servidor cada pocos segundos, enviaba las respues
 5. **Puntos:** se conserva la regla anterior: 6 por acierto y hasta 4 por rapidez, que se agotan al minuto (D17). Fallar no resta. Vale la primera respuesta. Desempate: puntos, aciertos, menor tiempo. **No lleva nota** y los resultados quedan visibles 2 horas.
 6. **Nombre para el ranking:** la primera vez que entra a una sala, el estudiante señala cuál palabra de su nombre institucional es su nombre y cuál su primer apellido. No escribe nada, así que no puede poner otro nombre.
 7. **Preguntas:** las 7 rondas de 5 preguntas de Modelado exponencial (tema 8), tomadas sin cambios de la certificación original.
+8. **Pistas (pedido de la responsable, 25/12/2026):** cada pregunta muestra una pista breve desde que se abre. Recuerda la regla (por ejemplo, «si $a>1$ crece; si $0<a<1$, decrece») y no dice cuál es la alternativa correcta. Son opcionales por pregunta. Las 35 del tema 8 están en `docs/PISTAS_RETOS_TEMA_8.md`.
+9. **Tiempo inicial de 1½ minutos (pedido de la responsable, 25/12/2026):** 1 minuto resultó corto para analizar. El docente puede elegir 1 o 2. Los puntos por rapidez del punto 5 no cambian: se agotan al minuto.
 
 ## Medición (24/12/2026, equipo de desarrollo)
 Con 150 estudiantes simulados en una sala, todos vieron la pregunta en menos de 0,3 s y las 150 respuestas, enviadas a la vez, se guardaron (95 % en menos de 0,6 s). En la primera conexión tras un rato sin uso, el aviso tardó casi 4 s; la cuenta regresiva de 4 s lo absorbió. Falta medir 300 estudiantes en una sala y 450 en varias (ADR-0008), en el servidor de ensayo o de producción.
