@@ -58,7 +58,7 @@ jobs:
         with:
           version: 3.2.0
       - name: Levantar Supabase local (base, Auth, API, fotos y Mailpit)
-        run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: supabase start -x imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Escribir .env con los valores de Supabase local
         run: |
           eval "$(supabase status -o env)"

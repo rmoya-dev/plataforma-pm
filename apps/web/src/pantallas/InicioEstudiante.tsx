@@ -6,17 +6,33 @@ import { Certificacion } from './Certificacion.tsx';
 import { Constancias } from './Constancias.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
 import { MisEntregas } from './MisEntregas.tsx';
+import { SalaEstudiante } from './SalaEstudiante.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
 
-export function InicioEstudiante({
-  sb,
-  perfil,
-  secciones,
-}: {
-  sb: SupabaseClient;
-  perfil: Perfil;
-  secciones: Seccion[];
-}) {
+/** El aviso de reto relámpago aparece sobre cualquier pantalla del estudiante. */
+export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
+  const { sb, secciones } = props;
+  const [enSala, setEnSala] = useState<string | null>(null);
+  return (
+    <>
+      {secciones
+        .filter((s) => enSala === null || enSala === s.id)
+        .map((s) => (
+          <SalaEstudiante
+            key={s.id}
+            sb={sb}
+            seccionId={s.id}
+            dentro={enSala === s.id}
+            onEntrar={() => setEnSala(s.id)}
+            onSalir={() => setEnSala(null)}
+          />
+        ))}
+      {enSala === null && <Contenido {...props} />}
+    </>
+  );
+}
+
+function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
   const [abierto, setAbierto] = useState<{ tema: Tema; actividad: Actividad; seccionId: string } | null>(null);
   const guardado = useMemo(
     () => (abierto ? { sb, seccionId: abierto.seccionId, estudianteId: perfil.id } : null),

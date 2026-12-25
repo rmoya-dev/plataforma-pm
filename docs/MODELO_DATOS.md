@@ -109,7 +109,9 @@ Solo la docente de la sección o la administradora pueden importar.
 
 `nombre_ranking` = primer nombre + inicial del primer apellido.
 
-**Comprobado el 24/12/2026 con un ingreso real:** a través de Supabase, Google entrega solo el nombre completo, sin `given_name` ni `family_name`. Hoy todo queda en `nombres` y `apellidos` queda vacío. Las listas muestran bien el nombre completo, pero el ranking mostraría «María» en vez de «María Q.». Hay que resolverlo antes de usar el ranking (ver `docs/BACKLOG.md`).
+**Comprobado el 24/12/2026 con un ingreso real:** a través de Supabase, Google entrega solo el nombre completo, sin `given_name` ni `family_name`. Todo queda en `nombres` y `apellidos` queda vacío.
+
+Por eso, desde el esquema v9, el estudiante señala una vez cuál palabra es su nombre y cuál su primer apellido (`elegir_nombre_ranking`). Se guarda «María Q.» en `perfiles.nombre_ranking`. No puede escribir otro nombre.
 
 Si el nombre de Moodle y el de Google difieren, gana el de Google (es el de la cuenta).
 
@@ -151,6 +153,16 @@ Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certifi
 | `metas_unidad` | Cuántos ejercicios calificados valen el 100 % de una unidad en una sección. Sin fila: todos los que la sección ya abrió | El docente de la sección y la administradora |
 
 `registro_notas(seccion)` devuelve una fila por matrícula, con el resumen de las cuatro unidades: ejercicios exigidos, entregados y calificados, avance, promedio, nota ajustada y certificaciones completas. Solo responde al docente de la sección y a la administradora. Las notas ajustadas no se guardan; las reglas están en la ADR-0013.
+
+### Retos relámpago en vivo (esquema v9, ADR-0014)
+
+| Tabla | Contenido | Quién la lee |
+|---|---|---|
+| `relampago_rondas`, `relampago_preguntas` | Rondas por tema; las preguntas incluyen la respuesta | Docentes y administradora |
+| `salas` | Sala de una sección: ronda, tiempo, estado y pregunta actual. Una abierta por sección | El docente de la sección y la administradora, sin el secreto de la mezcla |
+| `sala_participantes`, `sala_respuestas` | Quién entró y qué respondió, con puntos y tiempo | Nadie directamente |
+
+Todo pasa por funciones. El docente usa `abrir_sala`, `avanzar_sala`, `cerrar_pregunta` y `terminar_sala`; el estudiante, `entrar_sala` y `responder_relampago`. `ver_sala(seccion)` arma lo que cada quien puede ver: la solución y el ranking aparecen solo con la pregunta cerrada. El canal privado `seccion:<id>` avisa que algo cambió, sin contenido.
 
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 

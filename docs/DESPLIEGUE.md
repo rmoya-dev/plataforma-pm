@@ -105,7 +105,7 @@ La página se publica sola al integrar en `main`, pero la base de datos no. Mien
 2. Se integra el *pull request* y se aplican las migraciones pendientes.
 3. Se comprueba la versión en el pie de página y se anula el token.
 
-Última actualización del ensayo: v8, el 24/12/2026.
+Última actualización del ensayo: v8, el 24/12/2026. Pendiente: v9 (retos relámpago), que también solo agrega. Tras aplicarla, comprobar además que la sala avise en vivo: en **Realtime → Settings** debe seguir permitido el uso de canales privados.
 
 ## Reversión
 

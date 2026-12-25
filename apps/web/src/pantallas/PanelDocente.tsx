@@ -7,9 +7,11 @@ import { Calificar } from './Calificar.tsx';
 import { CertificacionesDocente } from './CertificacionesDocente.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 import { Notas } from './Notas.tsx';
+import { SalaDocente } from './SalaDocente.tsx';
 
 const PESTANAS = [
   { id: 'secciones', texto: 'Mis secciones', soloAdmin: false },
+  { id: 'vivo', texto: 'En vivo', soloAdmin: false },
   { id: 'calificar', texto: 'Calificar', soloAdmin: false },
   { id: 'notas', texto: 'Notas', soloAdmin: false },
   { id: 'ejercicios', texto: 'Ejercicios', soloAdmin: false },
@@ -40,6 +42,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
         ))}
       </nav>
       {pestana === 'secciones' && <InicioDocente sb={sb} perfil={perfil} />}
+      {pestana === 'vivo' && <SalaDocente sb={sb} perfil={perfil} />}
       {pestana === 'calificar' && <Calificar sb={sb} perfil={perfil} />}
       {pestana === 'notas' && <Notas sb={sb} perfil={perfil} />}
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
