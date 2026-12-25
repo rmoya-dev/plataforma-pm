@@ -18,6 +18,10 @@ export const equilibrio: Laboratorio = {
     y: [-700, 6000],
     ejes: { x: 'participantes', y: 'soles' },
   }),
+  tiradores: ({ p = 60, f = 1200 }) => [
+    { x: 0, y: f, eje: 'y', mover: (_, py) => ({ f: py }) },
+    { x: 40, y: 40 * p, eje: 'y', mover: (_, py) => ({ p: py / 40 }) },
+  ],
   lectura: ({ p = 60, v = 20, f = 1200 }) => {
     if (p <= v)
       return `Cada participante paga ${soles(p, 0)} y cuesta ${soles(v, 0)}: así nunca se recupera el costo fijo.`;
@@ -36,6 +40,7 @@ export const utilidad: Laboratorio = {
     y: [-1500, 1500],
     ejes: { x: 'participantes', y: 'soles' },
   }),
+  tiradores: ({ x = 0 }) => [{ x: x, y: 40 * x - 1200, eje: 'x', mover: (px) => ({ x: px }) }],
   lectura: ({ x = 0 }) => {
     const u = 40 * x - 1200;
     const caso = u === 0 ? 'no gana ni pierde: es el equilibrio' : u > 0 ? 'hay ganancia' : 'hay pérdida';

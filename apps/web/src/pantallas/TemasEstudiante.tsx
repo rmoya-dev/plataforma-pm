@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Award, PencilLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cargarCompletadas, certificacionDeTema } from '../certificaciones.ts';
 import {
@@ -85,7 +86,11 @@ export function TemasEstudiante({
                     : 'Continuar certificación';
               return (
                 <li key={t.numero} className="lista-item">
-                  <span className="lista-titulo">{t.titulo}</span>
+                  <span className="nota">Tema {t.numero}</span>
+                  <span className="lista-titulo">
+                    {t.titulo}
+                    {completa && <span className="insignia">Completada</span>}
+                  </span>
                   {carga.aperturas
                     .filter((a) => a.tema === t.numero)
                     .map((a) => {
@@ -111,17 +116,17 @@ export function TemasEstudiante({
                         aria-label={`${textoBoton} de ${t.titulo}`}
                         onClick={() => onAbrir(t, 'certificacion')}
                       >
-                        {textoBoton}
+                        <Award /> {textoBoton}
                       </button>
                     )}
                     {abierta(t.numero, 'tutor') && (
                       <button
                         type="button"
-                        className="boton boton-principal"
+                        className={`boton ${certificacion && abierta(t.numero, 'certificacion') ? '' : 'boton-principal'}`}
                         aria-label={`Ver ejercicios de ${t.titulo}`}
                         onClick={() => onAbrir(t, 'tutor')}
                       >
-                        Ver ejercicios
+                        <PencilLine /> Ver ejercicios
                       </button>
                     )}
                   </div>

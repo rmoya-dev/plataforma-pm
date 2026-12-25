@@ -39,6 +39,8 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 
 ## 4. Decisiones pendientes
 
+- [ ] Diseño visual: verlo en el celular y confirmar la ADR-0015 (colores, letras e íconos).
+- [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir cuáles se construyen. Ninguna está aprobada.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
 - [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4 durante el primer minuto (D17). Se revisa al pulir.
 - [ ] Plazo para conservar las fotos de las entregas.

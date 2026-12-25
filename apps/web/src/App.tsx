@@ -72,7 +72,13 @@ export function App() {
   return (
     <div className="pagina">
       <header className="cabecera">
-        <h1>Plataforma PM</h1>
+        <h1>
+          <svg className="marca" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" />
+            <path d="M6 24Q19 23 25 8" />
+          </svg>
+          Plataforma PM
+        </h1>
         <div className="acciones">
           <button type="button" className="boton" onClick={siguiente} aria-label="Cambiar tamaño de letra">
             {ETIQUETA_TAMANO[tamano]}

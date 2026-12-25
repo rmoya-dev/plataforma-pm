@@ -15,6 +15,10 @@ export const honorarios: Laboratorio = {
     y: [-300, 3200],
     ejes: { x: 'horas', y: 'soles' },
   }),
+  tiradores: ({ b = 0, m = 0, x = 0 }) => [
+    { x: 0, y: b, eje: 'y', mover: (_, py) => ({ b: py }) },
+    { x: x, y: m * x + b, eje: 'x', mover: (px) => ({ x: px }) },
+  ],
   lectura: ({ b = 0, m = 0, x = 0 }) =>
     `$${num(b)}+${m}\\cdot${x}=${num(m * x + b)}$ soles. El monto fijo sube toda la recta; el pago por hora la inclina.`,
 };
@@ -36,6 +40,7 @@ export const balanza: Laboratorio = {
     x: [-1.5, 13],
     y: [-8, 48],
   }),
+  tiradores: ({ x = 0 }) => [{ x: x, y: 4 * x - 3, eje: 'x', mover: (px) => ({ x: px }) }],
   lectura: ({ x = 0 }) => {
     const a = 4 * x - 3;
     const b = 2 * x + 9;
@@ -58,6 +63,9 @@ export const depreciacion: Laboratorio = {
     y: [-400, 3700],
     ejes: { x: 'años', y: 'soles' },
   }),
+  tiradores: ({ u = 8, t = 3 }) => [
+    { x: Math.min(t, u), y: Math.max(0, 3200 * (1 - t / u)), eje: 'x', mover: (px) => ({ t: px }) },
+  ],
   lectura: ({ u = 8, t = 3 }) =>
     t >= u
       ? `Con una vida útil de ${u} años, a los ${t} años el bien ya no tiene valor contable.`

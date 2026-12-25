@@ -69,7 +69,7 @@ export function InicioDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perf
         ) : secciones.length === 0 ? (
           <p>Todavía no tienes secciones. Crea la primera abajo.</p>
         ) : (
-          <ul className="lista" aria-label="Mis secciones">
+          <ul className="lista rejilla" aria-label="Mis secciones">
             {secciones.map((s) => (
               <li key={s.id}>
                 <button type="button" className="lista-item lista-boton" onClick={() => setAbierta(s)}>

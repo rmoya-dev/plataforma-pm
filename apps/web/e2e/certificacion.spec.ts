@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PUBLICADAS } from '../src/certificaciones.ts';
 import {
   aceptarAvisoSiAparece,
@@ -17,6 +17,30 @@ const marcador = (page: Page) => page.getByTestId('marcador');
 const alternativa = (page: Page, texto: RegExp) =>
   page.getByRole('group', { name: 'Alternativas' }).getByRole('button', { disabled: false }).filter({ hasText: texto });
 const siguiente = (page: Page) => page.getByRole('button', { name: 'Siguiente reto' }).click();
+/** Arrastra un punto de la gráfica, en píxeles. */
+async function arrastrar(page: Page, tirador: Locator, dx: number, dy: number) {
+  await tirador.scrollIntoViewIfNeeded();
+  const caja = await tirador.boundingBox();
+  if (!caja) throw new Error(`no se ve el punto`);
+  const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 5 });
+  await page.mouse.up();
+}
+/** Cada punto del laboratorio mueve algún valor al arrastrarlo, y el botón los devuelve al inicio. */
+async function arrastrarPuntos(page: Page) {
+  const valores = () => page.getByRole('slider').evaluateAll((s) => s.map((e) => (e as HTMLInputElement).value));
+  const reiniciar = page.getByRole('button', { name: 'Reiniciar gráfica' });
+  for (const punto of await page.locator('.tirador').all()) {
+    const inicio = await valores();
+    await arrastrar(page, punto, 40, 40);
+    if ((await valores()).join() === inicio.join()) await arrastrar(page, punto, -40, -40);
+    expect(await valores()).not.toEqual(inicio);
+    await reiniciar.click();
+    expect(await valores()).toEqual(inicio);
+  }
+}
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
   await page.getByRole('button', { name: 'Comprobar' }).click();
@@ -57,6 +81,13 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       // Laboratorio: al bajar de 1, la curva decrece.
       await page.getByRole('slider', { name: /Base/ }).fill('0.5');
       await expect(page.getByRole('region', { name: 'Laboratorio' })).toContainText('decrece');
+
+      // El punto también se arrastra: hacia arriba la base sube y la curva vuelve a crecer.
+      await arrastrar(page, page.locator('.tirador'), 0, -60);
+      await expect(page.getByRole('region', { name: 'Laboratorio' })).toContainText('crece.');
+      expect(Number(await page.getByRole('slider', { name: /Base/ }).inputValue())).toBeGreaterThan(1.5);
+      await page.getByRole('button', { name: 'Reiniciar gráfica' }).click();
+      await expect(page.getByRole('slider', { name: /Base/ })).toHaveValue('2');
       await page.getByText('Teoría: La función exponencial').click();
       await revisarPagina(page);
 
@@ -98,6 +129,8 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
 
       // Fase 2
       await expect(page.getByRole('slider', { name: /Desplazamiento/ })).toBeVisible();
+      await arrastrar(page, page.locator('.tirador-guia'), 0, -40);
+      expect(Number(await page.getByRole('slider', { name: /Desplazamiento/ }).inputValue())).toBeGreaterThan(0);
       await alternativa(page, /Rango.*[−-]2,.*∞.*Asíntota/).click();
       await siguiente(page);
       await alternativa(page, /Dominio.*Rango.*\(1,/).click();
@@ -142,7 +175,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(page.getByText('Es el modelo clásico de la curva del olvido')).toBeVisible();
       await revisarPagina(page);
       await expect(page.getByText('Avance guardado.')).toBeVisible();
-      await page.getByRole('button', { name: '← Volver' }).click();
+      await page.getByRole('button', { name: 'Volver', exact: true }).click();
       await expect(page.getByRole('button', { name: /^Repasar certificación/ })).toBeVisible();
 
       // Aunque la docente quite el tema, la constancia sigue en el inicio.
@@ -203,6 +236,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         await expect(page.getByRole('heading', { name: c.titulo, exact: true, level: 2 })).toBeVisible();
         for (const [i, fase] of contenido.fases.entries()) {
           if (laboratorios[fase.clave]) await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
+          await arrastrarPuntos(page);
           for (const [j, reto] of fase.retos.entries()) {
             const pasos = page.locator('.paso');
             for (const [n, paso] of reto.pasos.entries()) {

@@ -24,6 +24,7 @@ export const llegada: Laboratorio = {
     y: [-200, 2300],
     ejes: { x: 'periodos', y: 'población (la línea punteada es la cantidad buscada)' },
   }),
+  tiradores: ({ n = 1200 }) => [{ x: 27, y: n, eje: 'y', guia: true, mover: (_, py) => ({ n: py }) }],
   lectura: ({ b = 2, n = 1200 }) =>
     `$12\\cdot${b.toFixed(1)}^{x}=${num(n)}$ se cumple en $x\\approx${(Math.log(n / 12) / Math.log(b)).toFixed(2)}$ periodos.`,
 };
@@ -42,6 +43,7 @@ export const declive: Laboratorio = {
     y: [-300, 3100],
     ejes: { x: 'años', y: 'pobladores (la línea punteada es la cantidad buscada)' },
   }),
+  tiradores: ({ n = 2000 }) => [{ x: 73, y: n, eje: 'y', guia: true, mover: (_, py) => ({ n: py }) }],
   lectura: ({ r = 3, n = 2000 }) =>
     `De $2\\,800$ a $${num(n)}$ pobladores: $x=\\dfrac{\\ln(${num(n)}/2\\,800)}{\\ln(${(1 - r / 100).toFixed(2)})}\\approx${(Math.log(n / 2800) / Math.log(1 - r / 100)).toFixed(2)}$ años.`,
 };

@@ -1,6 +1,6 @@
 import type { Board } from 'jsxgraph';
-import { useEffect, useRef, useState } from 'react';
-import { valorEn, type Dibujo } from '../../../content/tipos.ts';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { valorEn, type Dibujo, type Tirador, type Trazo } from '../../../content/tipos.ts';
 
 const COLORES = ['--acento', '--trazo-2', '--trazo-3'] as const;
 
@@ -11,14 +11,32 @@ function bordeIzquierdo(x0: number, x1: number, y0: number, y1: number): number 
   return x1 > 0 ? Math.min(x0, (-parte * x1) / (1 - parte)) : x0;
 }
 
-/** Funciones, rectas punteadas de referencia y puntos. La cantidad de cada uno no cambia mientras se ve. */
-export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: string }) {
+/**
+ * Funciones, rectas punteadas y puntos. La cantidad de cada uno no cambia mientras se ve.
+ * `inicial` deja una curva tenue para comparar. Los tiradores son para el dedo o el mouse:
+ * quien use teclado o lector de pantalla tiene los deslizadores del laboratorio.
+ */
+export function Grafica({
+  dibujo,
+  descripcion,
+  inicial = [],
+  tiradores = [],
+  onArrastrar,
+}: {
+  dibujo: Dibujo;
+  descripcion: string;
+  inicial?: readonly Trazo[];
+  tiradores?: readonly Tirador[];
+  onArrastrar?: (tirador: number, x: number, y: number) => void;
+}) {
   const caja = useRef<HTMLDivElement>(null);
   const actual = useRef(dibujo);
+  const comparar = useRef(inicial);
   const tablero = useRef<Board | null>(null);
   const [error, setError] = useState(false);
   const [x0, x1] = dibujo.x;
   const [y0, y1] = dibujo.y;
+  const izquierda = bordeIzquierdo(x0, x1, y0, y1);
 
   useEffect(() => {
     let vivo = true;
@@ -36,7 +54,7 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
           ticks: { strokeColor: color('--borde'), label: { strokeColor: color('--tinta-suave'), highlight: false } },
         };
         const b = JXG.JSXGraph.initBoard(nodo, {
-          boundingbox: [bordeIzquierdo(x0, x1, y0, y1), y1, x1, y0],
+          boundingbox: [izquierda, y1, x1, y0],
           axis: true,
           showCopyright: false,
           showNavigation: false,
@@ -45,6 +63,14 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
           zoom: { wheel: false },
           defaultAxes: { x: eje, y: eje },
         });
+        for (const { funcion } of comparar.current)
+          b.create('functiongraph', [(x: number) => valorEn(funcion, x), izquierda, x1], {
+            strokeColor: color('--tinta-suave'),
+            strokeOpacity: 0.55,
+            strokeWidth: 2,
+            dash: 1,
+            highlight: false,
+          });
         actual.current.trazos.forEach((_, i) => {
           b.create(
             'functiongraph',
@@ -53,7 +79,7 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
                 const trazo = actual.current.trazos[i];
                 return trazo ? valorEn(trazo.funcion, x) : NaN;
               },
-              x0,
+              izquierda,
               x1,
             ],
             { strokeColor: color(COLORES[i] ?? '--acento'), strokeWidth: 3, highlight: false },
@@ -70,7 +96,7 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
             return [() => en('x'), () => en('y')];
           };
           b.create('line', [extremo(0), extremo(1)], {
-            strokeColor: color('--error'),
+            strokeColor: color('--asintota'),
             strokeWidth: 2,
             dash: 2,
             highlight: false,
@@ -106,7 +132,7 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
       vivo = false;
       quitar();
     };
-  }, [x0, x1, y0, y1]);
+  }, [izquierda, x1, y0, y1]);
 
   useEffect(() => {
     actual.current = dibujo;
@@ -119,27 +145,89 @@ export function Grafica({ dibujo, descripcion }: { dibujo: Dibujo; descripcion: 
         No se pudo cargar la gráfica. Revisa tu conexión; puedes continuar con el reto.
       </p>
     );
-  const conNombre = dibujo.trazos.filter((t) => t.nombre);
+  const nombres = dibujo.trazos.map((t) => t.nombre ?? (inicial.length > 0 ? 'Tu gráfica' : null));
+  const conLeyenda = nombres.some(Boolean) || dibujo.nombreGuia;
   return (
     <figure className="grafica-marco">
-      <div className="grafica" role="img" aria-label={descripcion}>
-        <div ref={caja} className="grafica-lienzo" inert />
+      <div className="grafica">
+        <div role="img" aria-label={descripcion}>
+          <div ref={caja} className="grafica-lienzo" inert />
+        </div>
+        {tiradores.map((t, i) => (
+          <PuntoArrastrable
+            key={i}
+            tirador={t}
+            ventana={[izquierda, x1, y0, y1]}
+            onMover={(x, y) => onArrastrar?.(i, x, y)}
+          />
+        ))}
       </div>
-      {(conNombre.length > 0 || dibujo.ejes) && (
-        <figcaption className="nota">
-          {conNombre.map((t, i) => (
-            <span key={t.nombre} className="leyenda">
-              <span className="leyenda-color" style={{ background: `var(${COLORES[i] ?? '--acento'})` }} />
-              {t.nombre}
-            </span>
-          ))}
+      {(conLeyenda || dibujo.ejes) && (
+        <figcaption>
+          {conLeyenda && (
+            <ul className="leyenda">
+              {nombres.map(
+                (n, i) =>
+                  n && (
+                    <li key={n} style={{ '--trazo': `var(${COLORES[i] ?? '--acento'})` } as CSSProperties}>
+                      {n}
+                    </li>
+                  ),
+              )}
+              {inicial.length > 0 && <li className="leyenda-inicial">Al inicio</li>}
+              {dibujo.nombreGuia && <li className="leyenda-asintota">{dibujo.nombreGuia}</li>}
+            </ul>
+          )}
           {dibujo.ejes && (
-            <span className="leyenda">
+            <p className="nota">
               Horizontal: {dibujo.ejes.x}. Vertical: {dibujo.ejes.y}.
-            </span>
+            </p>
           )}
         </figcaption>
       )}
     </figure>
+  );
+}
+
+const entre = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/** Solo el punto captura el dedo; el resto de la gráfica deja desplazar la página. */
+function PuntoArrastrable({
+  tirador: t,
+  ventana: [x0, x1, y0, y1],
+  onMover,
+}: {
+  tirador: Tirador;
+  ventana: readonly [number, number, number, number];
+  onMover: (x: number, y: number) => void;
+}) {
+  const [moviendo, setMoviendo] = useState(false);
+
+  function mover(e: PointerEvent<HTMLDivElement>) {
+    const marco = e.currentTarget.parentElement?.getBoundingClientRect();
+    if (!moviendo || !marco) return;
+    onMover(
+      x0 + ((e.clientX - marco.left) / marco.width) * (x1 - x0),
+      y1 - ((e.clientY - marco.top) / marco.height) * (y1 - y0),
+    );
+  }
+
+  return (
+    <div
+      className={`tirador tirador-${t.eje} ${t.guia ? 'tirador-guia' : ''}`}
+      aria-hidden="true"
+      // Si el punto sale de la ventana, espera en el borde para poder traerlo de vuelta.
+      style={{
+        left: `${entre((t.x - x0) / (x1 - x0), 0, 1) * 100}%`,
+        top: `${entre((y1 - t.y) / (y1 - y0), 0, 1) * 100}%`,
+      }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setMoviendo(true);
+      }}
+      onPointerMove={mover}
+      onPointerUp={() => setMoviendo(false)}
+      onPointerCancel={() => setMoviendo(false)}
+    />
   );
 }

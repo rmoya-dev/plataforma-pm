@@ -1,21 +1,44 @@
+import { RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ajustarParametro, trazosQueCambian, valoresIniciales } from '../../../../content/tipos.ts';
 import type { Laboratorio, Medidor, Valores } from '../../../../content/tipos.ts';
+import { Formula } from '../Formula.tsx';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
 
 /** El estudiante mueve los parámetros y ve cómo cambian la gráfica, los medidores y la lectura. */
 export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
   const { parametros } = laboratorio;
-  const [valores, setValores] = useState<Valores>(() =>
-    Object.fromEntries(parametros.map((p) => [p.clave, p.inicial])),
-  );
+  const [valores, setValores] = useState<Valores>(() => valoresIniciales(laboratorio));
+  const inicial = useMemo(() => trazosQueCambian(laboratorio), [laboratorio]);
   const dibujo = useMemo(() => laboratorio.dibujo?.(valores), [laboratorio, valores]);
   const medidores = laboratorio.medidores?.(valores);
+  const tiradores = laboratorio.tiradores?.(valores) ?? [];
+  const cambio = parametros.some((p) => valores[p.clave] !== p.inicial);
+
+  function arrastrar(i: number, x: number, y: number) {
+    const nuevos = tiradores[i]?.mover(x, y);
+    if (nuevos) setValores((v) => ({ ...v, ...ajustarParametro(parametros, nuevos) }));
+  }
 
   return (
     <section className="laboratorio" aria-label="Laboratorio">
       <h4>Laboratorio: {laboratorio.titulo}</h4>
-      {dibujo && <Grafica dibujo={dibujo} descripcion={`Gráfica del laboratorio: ${laboratorio.titulo}`} />}
+      {tiradores.length > 0 && (
+        <p className="nota nota-junta">
+          {tiradores.length > 1 ? 'Arrastra los puntos' : 'Arrastra el punto'} o usa los controles.
+        </p>
+      )}
+      {dibujo && (
+        <Grafica
+          dibujo={dibujo}
+          inicial={inicial}
+          tiradores={tiradores}
+          onArrastrar={arrastrar}
+          descripcion={`Gráfica del laboratorio: ${laboratorio.titulo}`}
+        />
+      )}
+      {laboratorio.formula && <Formula bloque tex={laboratorio.formula(valores)} />}
       {parametros.map((p) => {
         const valor = valores[p.clave] ?? p.inicial;
         const id = `lab-${p.clave}`;
@@ -44,6 +67,14 @@ export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
       <p className="lectura" aria-live="polite">
         <Texto>{laboratorio.lectura(valores)}</Texto>
       </p>
+      <button
+        type="button"
+        className="boton"
+        disabled={!cambio}
+        onClick={() => setValores(valoresIniciales(laboratorio))}
+      >
+        <RotateCcw /> {dibujo ? 'Reiniciar gráfica' : 'Reiniciar valores'}
+      </button>
     </section>
   );
 }

@@ -14,6 +14,7 @@ export const forma: Laboratorio = {
     x: [-8, 8],
     y: [-10, 10],
   }),
+  tiradores: ({ h = 0, k = 0 }) => [{ x: h, y: k, eje: 'xy', mover: (px, py) => ({ h: px, k: py }) }],
   lectura: ({ a = 1, h = 0, k = 0 }) => {
     if (a === 0) return 'Con $a=0$ ya no hay parábola: queda una recta horizontal.';
     const inicio = a === 1 ? '' : a === -1 ? '-' : String(a);
@@ -35,6 +36,7 @@ export const vertice: Laboratorio = {
     x: [-1.5, 10],
     y: [-8, 30],
   }),
+  tiradores: ({ b = 8, x = 0 }) => [{ x: x, y: -x * x + b * x + 2, eje: 'x', mover: (px) => ({ x: px }) }],
   lectura: ({ b = 8, x = 0 }) => {
     const valor = -x * x + b * x + 2;
     const inicio = `$f(x)=-x^{2}+${b}x+2$ vale $${valor}$ en $x=${x}$.`;

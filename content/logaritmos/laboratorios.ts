@@ -9,6 +9,7 @@ export const baseLogaritmo: Laboratorio = {
   dibujo: ({ b = 2, h = 0 }) => ({
     trazos: [{ funcion: { tipo: 'logaritmo', a: 1, base: b, h: -h, k: 0 } }],
     guias: [{ x: h }],
+    nombreGuia: 'Asíntota',
     puntos: [
       [h + 1, 0],
       [h + b, 1],
@@ -16,6 +17,10 @@ export const baseLogaritmo: Laboratorio = {
     x: [-3, 15],
     y: [-4, 5],
   }),
+  tiradores: ({ b = 2, h = 0 }) => [
+    { x: h + b, y: 1, eje: 'x', mover: (px) => ({ b: px - h }) },
+    { x: h, y: -3, eje: 'x', guia: true, mover: (px) => ({ h: px }) },
+  ],
   lectura: ({ b = 2, h = 0 }) => {
     const dentro = h === 0 ? 'x' : h > 0 ? `x-${h}` : `x+${-h}`;
     return `$f(x)=\\log_{${b}}(${dentro})$ existe solo para $x>${h}$. Vale $0$ en $x=${h + 1}$ y $1$ en $x=${h + b}$.`;
@@ -36,6 +41,7 @@ export const exponenteBuscado: Laboratorio = {
     y: [-2, 22],
     ejes: { x: 'exponente', y: 'resultado de la potencia' },
   }),
+  tiradores: ({ a = 8 }) => [{ x: 7, y: a, eje: 'y', guia: true, mover: (_, py) => ({ a: py }) }],
   lectura: ({ b = 3, a = 8 }) =>
     `Para que $${b}^{x}=${a}$, el exponente es $x=\\dfrac{\\ln(${a})}{\\ln(${b})}\\approx${(Math.log(a) / Math.log(b)).toFixed(2)}$.`,
 };
