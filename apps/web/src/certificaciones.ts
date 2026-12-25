@@ -6,6 +6,8 @@ import { conReintentos } from './entregas.ts';
 interface Publicada {
   clave: string;
   tema: number;
+  unidad: number;
+  titulo: string;
   /** Cada certificación se descarga solo al abrirla. */
   cargar: () => Promise<PaqueteCertificacion>;
 }
@@ -14,12 +16,19 @@ const PUBLICADAS: readonly Publicada[] = [
   {
     clave: 'modelado-exponencial',
     tema: 8,
+    unidad: 3,
+    titulo: 'Modelado exponencial y su gráfica',
     cargar: () => import('../../../content/modelado-exponencial/index.ts').then((m) => m.paquete),
   },
 ];
 
 export function certificacionDeTema(tema: number): Publicada | undefined {
   return PUBLICADAS.find((c) => c.tema === tema);
+}
+
+/** Con su título, que el estudiante no puede leer de la base de datos si el tema no está abierto. */
+export function certificacionPorClave(clave: string): Publicada | undefined {
+  return PUBLICADAS.find((c) => c.clave === clave);
 }
 
 /** Dónde se guarda el avance. El docente la recorre sin guardar nada. */

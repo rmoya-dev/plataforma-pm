@@ -8,9 +8,9 @@ Guía para crear el ambiente de ensayo (`staging`) y, después, producción. Las
 |---|---|
 | Organización «Plataforma PM» en Supabase | Creada |
 | Proyecto `plataforma-pm-staging` en São Paulo (ADR-0012) | Creado y vinculado |
-| Tablas y permisos (esquema v7) | Aplicados: 15 tablas y 28 reglas, igual que en local; sin datos de prueba |
+| Tablas y permisos (esquema v8) | Aplicados: 16 tablas; permisos y cálculo de notas comprobados; sin datos de prueba |
 | Filtro de correos de la Universidad | Activo: un correo de otro dominio recibe un error 403 |
-| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v7) |
+| Página en Cloudflare | Publicada en <https://plataforma-pm-staging.pages.dev>; conecta con el servidor (esquema v8) |
 | Dirección de la página en Supabase (*Site URL* y *Redirect URLs*) | Registrada |
 | Ingreso con Google | Activo, en modo de prueba: solo entran las personas de la lista de Google |
 | Prueba con una cuenta de la Universidad | Correcta con la cuenta de la responsable; falta una de estudiante |
@@ -105,7 +105,7 @@ La página se publica sola al integrar en `main`, pero la base de datos no. Mien
 2. Se integra el *pull request* y se aplican las migraciones pendientes.
 3. Se comprueba la versión en el pie de página y se anula el token.
 
-Pendiente: el ensayo está en v7 y la pestaña «Notas» necesita la v8.
+Última actualización del ensayo: v8, el 24/12/2026.
 
 ## Reversión
 

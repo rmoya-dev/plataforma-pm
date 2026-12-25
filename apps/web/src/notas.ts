@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { paraArchivo } from './archivos.ts';
 import { NOMBRE_CARRERA, type Carrera } from './datos.ts';
 
 /** Avance y nota de un estudiante en una unidad. Lo calcula el servidor (ADR-0013). */
@@ -136,11 +137,5 @@ export function csvDeRegistro(filas: readonly FilaRegistro[]): string {
 }
 
 export function nombreDeArchivo(seccion: string, dia: string): string {
-  const limpio = seccion
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .toLowerCase();
-  return `notas-${limpio || 'seccion'}-${dia}.csv`;
+  return `notas-${paraArchivo(seccion) || 'seccion'}-${dia}.csv`;
 }

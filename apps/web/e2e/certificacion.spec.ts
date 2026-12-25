@@ -33,6 +33,10 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       const [seccion] = (await servidor(`/rest/v1/secciones?docente_id=eq.${docente.id}`)) as { id: string }[];
       if (!seccion) throw new Error('la docente de prueba no tiene sección');
       await matricular(correo, seccion.id);
+      await servidor(`/rest/v1/matriculas?correo=eq.${encodeURIComponent(correo)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ nombres_moodle: 'Lucía Prueba Moodle' }),
+      });
       await servidor('/rest/v1/aperturas', {
         method: 'POST',
         body: JSON.stringify({ seccion_id: seccion.id, tema: 8, actividad: 'certificacion' }),
@@ -120,6 +124,17 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(marcador(page)).toContainText('9 de 9 retos · 165 de 165 XP · Maestro de Exponenciales');
       await expect(page.getByText('¡Completaste la certificación!')).toBeVisible();
 
+      // La constancia usa el nombre de la lista de Moodle, porque el enlace por correo no lo trae.
+      const constancia = page.getByRole('list', { name: 'Mis constancias' });
+      await constancia.getByText('Constancia:').click();
+      const imagen = constancia.getByRole('img', { name: /Lucía Prueba Moodle completó la certificación del tema 8/ });
+      await expect(imagen).toBeVisible();
+      expect(await imagen.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1080, 1350]);
+      await revisarPagina(page);
+      const espera = page.waitForEvent('download');
+      await constancia.getByRole('link', { name: 'Descargar constancia' }).click();
+      expect((await espera).suggestedFilename()).toBe('constancia-tema-8-lucia-prueba-moodle.png');
+
       // Repaso de un reto anterior, con su respuesta y explicación.
       await page.getByRole('button', { name: '1. Explora' }).click();
       await page.getByRole('button', { name: 'Reto 2, resuelto' }).click();
@@ -128,6 +143,14 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(page.getByText('Avance guardado.')).toBeVisible();
       await page.getByRole('button', { name: '← Volver' }).click();
       await expect(page.getByRole('button', { name: /^Repasar certificación/ })).toBeVisible();
+
+      // Aunque la docente quite el tema, la constancia sigue en el inicio.
+      await servidor(`/rest/v1/aperturas?seccion_id=eq.${seccion.id}`, { method: 'DELETE' });
+      await page.reload();
+      await expect(page.getByText('Tu docente todavía no abre ningún tema')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Mis constancias' })).toBeVisible();
+      await page.getByText('Constancia:').click();
+      await expect(imagen).toBeVisible();
       expect(errores.filter((e) => !e.includes('ERR_INTERNET_DISCONNECTED'))).toEqual([]);
     } finally {
       await context.setOffline(false);

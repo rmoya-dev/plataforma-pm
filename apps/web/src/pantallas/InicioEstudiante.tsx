@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
 import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
+import { Constancias } from './Constancias.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
 import { MisEntregas } from './MisEntregas.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
@@ -62,6 +63,7 @@ export function InicioEstudiante({
             estudianteId={perfil.id}
             onAbrir={(tema, actividad) => setAbierto({ tema, actividad, seccionId: s.id })}
           />
+          <Constancias sb={sb} seccionId={s.id} estudianteId={perfil.id} />
           <MisEntregas sb={sb} seccionId={s.id} estudianteId={perfil.id} />
         </Fragment>
       ))}

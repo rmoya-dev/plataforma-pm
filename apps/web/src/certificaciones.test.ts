@@ -5,6 +5,7 @@ it('cada certificación publicada carga con su clave', async () => {
   const c = certificacionDeTema(8);
   const paquete = await c?.cargar();
   expect(paquete?.contenido.clave).toBe(c?.clave);
+  expect(paquete?.contenido.titulo).toBe(c?.titulo);
   expect(certificacionDeTema(1)).toBeUndefined();
 });
 
