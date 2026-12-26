@@ -59,7 +59,6 @@ it('resume cada tema: qué falta, completo o sin nada que hacer', () => {
     [null, tareas(), 'neutro', 'Aún sin ejercicios'],
     [hecha, cerradas, 'neutro', 'Sin pendientes'],
     [{ abierta: false, completa: false }, tareas('calificado'), 'neutro', 'Sin pendientes'],
-    [{ abierta: false, completa: false }, cerradas, 'neutro', 'Cerrado'],
   ] as const;
   for (const [certificacion, t, estado, texto] of casos) {
     expect(resumenTema({ certificacion, tareas: t })).toEqual({ estado, texto });

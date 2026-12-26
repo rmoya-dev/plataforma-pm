@@ -149,6 +149,7 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
   - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
   - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
   - [x] Inicio del estudiante más corto y con color: una unidad a la vez, cada tema en una línea (verde «Completo», ámbar «Pendiente» con lo que falta, gris «Cerrado») que se despliega al tocarla; lo terminado ya no pide «Repasar». Color también en «Mis notas» y «Constancias» (26/12/2026)
+  - [x] El estudiante solo ve los temas abiertos: los cerrados salen de la lista (sus notas y constancias siguen en sus pestañas), entra en una unidad con temas abiertos y la lista se actualiza al volver a la página (26/12/2026)
   - [ ] La responsable revisa el inicio nuevo en Android y en iPhone
 - [x] Signo negativo en el celular: botón «+/−» en todos los campos de respuesta numérica (temas 2, 3 y 5 tienen respuestas negativas); el despeje acepta dividir entre un número negativo (26/12/2026)
 - [ ] La responsable prueba el botón «+/−» en su celular Android
