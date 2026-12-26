@@ -62,6 +62,7 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Retos relámpago (ADR-0017): en el celular, la pregunta ocupa toda la pantalla y «Enviar respuesta» queda siempre a la vista; podio, puesto propio y repaso al terminar. Para el aula, una ventana de proyección aparte. Estilos en `apps/web/src/en-vivo.css` (25/12/2026)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
+- [x] «Cómo va el curso»: primero lo que se debe atender, con un botón para escribir al docente; después, secciones y temas (26/12/2026)
 - [ ] Calculadora flotante que se pueda mover
 
 ### Referencias
