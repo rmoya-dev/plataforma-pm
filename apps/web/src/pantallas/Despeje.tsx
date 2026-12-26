@@ -5,6 +5,7 @@ import { describir, enTex, operar, resuelta, type Operacion } from '../../../../
 import type { EcuacionLineal } from '../../../../content/tipos.ts';
 import { Formula } from '../Formula.tsx';
 import { Texto } from '../Texto.tsx';
+import { CampoNumero } from './CampoNumero.tsx';
 
 /** El estudiante elige qué hacer en los dos lados y ve cómo queda la ecuación. No da XP ni se guarda. */
 export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] }) {
@@ -23,7 +24,7 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
     e.preventDefault();
     // Con la casilla de x marcada, un campo vacío vale 1x.
     const n = leerNumero(texto.trim() === '' && conX && hacer !== 'dividir' ? '1' : texto);
-    if (n === null || n <= 0) return setAviso('Escribe un número mayor que cero.');
+    if (n === null || n === 0) return setAviso('Escribe un número distinto de cero.');
     const o: Operacion = hacer === 'dividir' ? { hacer, numero: n } : { hacer, numero: n, conX };
     const queda = operar(actual, o);
     if (!queda) return;
@@ -66,14 +67,11 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
             ))}
           </div>
           <div className="acciones">
-            <input
-              className="campo campo-nota"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-label="Número para los dos lados"
-              value={texto}
-              onChange={(e) => {
-                setTexto(e.target.value);
+            <CampoNumero
+              etiqueta="Número para los dos lados"
+              valor={texto}
+              onCambio={(t) => {
+                setTexto(t);
                 setAviso(null);
               }}
             />

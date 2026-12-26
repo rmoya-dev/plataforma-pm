@@ -71,7 +71,10 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] «Crear con ayuda de IA»: la plataforma arma el prompt (ejercicios nuevos o conversión de los que ya tiene el docente), lee la respuesta aunque traiga otro formato y permite revisar, corregir y guardar uno por uno. La IA se usa fuera de la plataforma, sin costo ni claves
 - [x] «Pegar varios» ya no pierde ejercicios cuando faltan las líneas `===`, y un error en uno no impide guardar los demás
 - [x] Banco en lista con el ejercicio completo al costado (en celular, uno a la vez), con buscador y «Duplicar» para crear variantes
-- [ ] Editor manual por pasos, con botones para insertar fórmulas y vista previa al costado
+- [x] Banco: etiqueta de color y filtro «Origen» para distinguir lo propio del banco base (lo recién pegado se muestra aparte), y «Eliminar» con aviso si ya hay entregas; el banco base solo lo elimina quien lo administra
+- [x] Editor manual en tres pasos (caso, preguntas y clave opcional), con botones que escriben las fórmulas y vista previa al costado
+- [x] Aviso de posible repetido al pegar ejercicios; no impide guardar, porque puede ser una variante
+- [x] Banco: número de entregas en la lista y «Seleccionar varios» para ocultar o eliminar a la vez (solo se eliminan los propios)
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
 - [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)
 - [x] Formular 18 ejercicios del tema 5 a partir de la guía, por encargo de la responsable; soluciones comprobadas y cargados en el banco base **local** (24/12/2026)
@@ -140,6 +143,11 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
   - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
   - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
   - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
+  - [x] Inicio del estudiante más corto y con color: una unidad a la vez, cada tema en una línea (verde «Completo», ámbar «Pendiente» con lo que falta, gris «Cerrado») que se despliega al tocarla; lo terminado ya no pide «Repasar». Color también en «Mis notas» y «Constancias» (26/12/2026)
+  - [ ] La responsable revisa el inicio nuevo en Android y en iPhone
+- [x] Signo negativo en el celular: botón «+/−» en todos los campos de respuesta numérica (temas 2, 3 y 5 tienen respuestas negativas); el despeje acepta dividir entre un número negativo (26/12/2026)
+- [ ] La responsable prueba el botón «+/−» en su celular Android
+- [ ] Teclas matemáticas propias (ln, log, potencia, fracción), cuando un reto pida escribir una expresión; hoy todas las respuestas escritas son números → `docs/DISENO_VISUAL.md`
 - [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)

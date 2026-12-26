@@ -8,13 +8,13 @@ export function BotonesUnidad({
 }: {
   valor: number;
   /** Lo que se ve bajo el número y lo que escucha quien usa lector de pantalla. */
-  detalle: (unidad: number) => { texto: string; lectura: string };
+  detalle: (unidad: number) => { texto: string; lectura: string; tono?: 'ok' | 'pendiente' };
   onElegir: (unidad: number) => void;
 }) {
   return (
     <div className="modos botones-unidad" role="group" aria-label="Unidad">
       {UNIDADES.map((u) => {
-        const { texto, lectura } = detalle(u);
+        const { texto, lectura, tono } = detalle(u);
         return (
           <button
             key={u}
@@ -24,7 +24,7 @@ export function BotonesUnidad({
             onClick={() => onElegir(u)}
           >
             <span>U{u}</span>
-            <strong>{texto}</strong>
+            <strong className={tono && `tono-${tono}`}>{texto}</strong>
           </button>
         );
       })}

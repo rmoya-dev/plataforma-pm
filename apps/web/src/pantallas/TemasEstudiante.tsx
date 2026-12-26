@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, Award, PencilLine } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronDown, Circle, Lock, PencilLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cargarProgreso, certificacionDeTema, RETOS_POR_CERTIFICACION, type Progreso } from '../certificaciones.ts';
 import { ejerciciosAbiertos, estadoEjercicio, misEntregas, type Entrega, type EstadoEjercicio } from '../entregas.ts';
@@ -8,19 +8,23 @@ import {
   cargarTemas,
   estadoApertura,
   fechaCorta,
-  NOMBRE_ACTIVIDAD,
   NOMBRE_UNIDAD,
-  porUnidad,
   type Actividad,
   type Apertura,
   type Tema,
 } from '../temas.ts';
-import { siguientePaso } from '../siguiente.ts';
+import { resumenTema, siguientePaso, type ResumenTema } from '../siguiente.ts';
+import { BotonesUnidad } from './BotonesUnidad.tsx';
 import { Casillas } from './Casillas.tsx';
 
 const ACTIVIDADES: readonly Actividad[] = ['certificacion', 'tutor'];
 
-/** Temas que el docente ya abrió. Los demás ni siquiera llegan del servidor. */
+const ICONO_ESTADO = { completo: Check, pendiente: Circle, neutro: Lock } as const;
+
+/**
+ * Arriba, lo único que toca hacer ahora. Debajo, los temas de una unidad a la vez, cada uno en una línea
+ * que se despliega: la pantalla no crece con el curso. Los temas sin abrir ni siquiera llegan del servidor.
+ */
 export function TemasEstudiante({
   sb,
   seccionId,
@@ -45,6 +49,7 @@ export function TemasEstudiante({
     ahora: Date;
   } | null>(null);
   const [error, setError] = useState(false);
+  const [elegida, setElegida] = useState<number | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -82,7 +87,6 @@ export function TemasEstudiante({
   const conAlgo = (t: Tema) => ACTIVIDADES.some((a) => estaAbierta(de(t.numero, a)));
   const publicados = carga.temas.filter((t) => ACTIVIDADES.some((a) => de(t.numero, a)));
   const abiertos = publicados.filter(conAlgo);
-  const cerrados = publicados.filter((t) => !conAlgo(t));
 
   const estadosDe = (tema: number) =>
     carga.ejercicios
@@ -105,18 +109,42 @@ export function TemasEstudiante({
   );
   const temaDelPaso = paso && abiertos.find((t) => t.numero === paso.tema);
 
+  const resumenes = new Map<number, ResumenTema>(
+    publicados.map((t) => {
+      const c = certificacionDeTema(t.numero);
+      const enClase = de(t.numero, 'certificacion');
+      const enCasa = de(t.numero, 'tutor');
+      return [
+        t.numero,
+        resumenTema({
+          certificacion:
+            c && enClase
+              ? { abierta: estaAbierta(enClase), completa: carga.progreso.get(c.clave)?.completa ?? false }
+              : null,
+          tareas: enCasa ? { abierta: estaAbierta(enCasa), estados: estadosDe(t.numero) } : null,
+        }),
+      ];
+    }),
+  );
+  const deUnidad = (n: number) => publicados.filter((t) => t.unidad === n);
+  const unidad = elegida ?? temaDelPaso?.unidad ?? Math.max(1, ...publicados.map((t) => t.unidad));
+  const IconoPaso = !paso ? Check : paso.que === 'certificacion' ? Award : PencilLine;
+
   return (
     <>
       {abiertos.length > 0 && (
-        <section className="tarjeta siguiente" aria-labelledby={`siguiente-${seccionId}`}>
-          <div>
+        <section className={`tarjeta siguiente ${paso ? '' : 'al-dia'}`} aria-labelledby={`siguiente-${seccionId}`}>
+          <span className="disco">
+            <IconoPaso />
+          </span>
+          <div className="siguiente-texto">
             <h2 id={`siguiente-${seccionId}`}>{paso ? 'Lo siguiente' : 'Estás al día'}</h2>
-            <p className="nota-junta">
+            <p>
               {!paso || !temaDelPaso
-                ? 'Terminaste todo lo que está abierto. Puedes repasar cuando quieras.'
+                ? 'Terminaste todo lo que está abierto.'
                 : `${paso.que === 'certificacion' ? 'Certificación' : paso.que === 'tareas' ? 'Tareas' : 'Confirma tu envío'} · ${temaDelPaso.titulo}`}
             </p>
-            {paso?.cierra && <p className="nota nota-junta">Cierra el {fechaCorta(paso.cierra)}</p>}
+            {paso?.cierra && <p className="nota">Cierra el {fechaCorta(paso.cierra)}</p>}
           </div>
           {paso && temaDelPaso && (
             <button
@@ -133,123 +161,158 @@ export function TemasEstudiante({
       )}
       <section className="tarjeta" aria-label={`Temas de ${nombre}`}>
         <h2>Tus temas</h2>
-        {publicados.length === 0 && <p>Tu docente todavía no abre ningún tema. Aparecerán aquí cuando lo haga.</p>}
-        {publicados.length > 0 && abiertos.length === 0 && (
-          <p>Ahora no tienes temas abiertos. Aparecerán aquí cuando tu docente abra el siguiente.</p>
-        )}
-        {porUnidad(abiertos).map(([unidad, lista]) => (
-          <div key={unidad}>
+        {publicados.length === 0 ? (
+          <p>Tu docente todavía no abre ningún tema. Aparecerán aquí cuando lo haga.</p>
+        ) : (
+          <>
+            <BotonesUnidad
+              valor={unidad}
+              detalle={(n) => {
+                const suyos = deUnidad(n);
+                const faltan = suyos.filter((t) => resumenes.get(t.numero)?.estado === 'pendiente').length;
+                if (suyos.length === 0) return { texto: '—', lectura: 'aún sin temas' };
+                if (faltan === 0) return { texto: 'Al día', lectura: 'al día', tono: 'ok' };
+                return {
+                  texto: `${faltan === 1 ? 'Falta' : 'Faltan'} ${faltan}`,
+                  lectura: `${faltan} ${faltan === 1 ? 'tema pendiente' : 'temas pendientes'}`,
+                  tono: 'pendiente',
+                };
+              }}
+              onElegir={setElegida}
+            />
             <h3>
               Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
             </h3>
-            <ul className="lista rejilla rejilla-ancha">
-              {lista.map((t) => {
+            {deUnidad(unidad).length === 0 && <p>Tu docente todavía no abre esta unidad.</p>}
+            <ul className="lista">
+              {deUnidad(unidad).map((t) => {
+                const resumen = resumenes.get(t.numero) ?? { estado: 'neutro', texto: '' };
+                const Icono = ICONO_ESTADO[resumen.estado];
                 const certificacion = certificacionDeTema(t.numero);
-                const avance = certificacion && carga.progreso.get(certificacion.clave);
-                const completa = avance?.completa;
                 const enClase = de(t.numero, 'certificacion');
                 const enCasa = de(t.numero, 'tutor');
-                const textoBoton =
-                  completa === undefined
-                    ? 'Empezar certificación'
-                    : completa
-                      ? 'Repasar certificación'
-                      : 'Continuar certificación';
                 return (
-                  <li key={t.numero} className="lista-item tema">
-                    <span className="nota">Tema {t.numero}</span>
-                    <span className="lista-titulo tema-titulo">{t.titulo}</span>
-                    <div className="actividades">
-                      {certificacion && enClase && (
-                        <div className="actividad">
-                          <span className="actividad-titulo">
-                            <Award /> Certificación
-                            {completa && <span className="insignia">Completada</span>}
+                  <li key={t.numero}>
+                    {/* Con el mismo `name`, al desplegar un tema se pliega el anterior. */}
+                    <details name={`temas-${seccionId}`} className="desplegable">
+                      <summary>
+                        <span className={`disco disco-${resumen.estado}`}>
+                          <Icono />
+                        </span>
+                        <span className="desplegable-texto">
+                          <span className="lista-titulo">
+                            {t.numero}. {t.titulo}
                           </span>
-                          <span className="nota">
-                            En clase, con tu docente · <Plazo apertura={enClase} abierta={estaAbierta(enClase)} />
-                          </span>
-                          {avance && !completa && (
-                            <>
-                              <progress
-                                className="progreso"
-                                max={RETOS_POR_CERTIFICACION}
-                                value={avance.retos}
-                                aria-label={`Avance de la certificación de ${t.titulo}`}
+                          <span className={`tono-${resumen.estado}`}>{resumen.texto}</span>
+                        </span>
+                        <ChevronDown className="desplegable-flecha" />
+                      </summary>
+                      <div className="actividades">
+                        {certificacion && enClase && (
+                          <EnClase
+                            titulo={t.titulo}
+                            apertura={enClase}
+                            abierta={estaAbierta(enClase)}
+                            avance={carga.progreso.get(certificacion.clave)}
+                            onAbrir={() => onAbrir(t, 'certificacion')}
+                            onConstancias={onConstancias}
+                          />
+                        )}
+                        {enCasa && (
+                          <div className="actividad">
+                            <span className="actividad-titulo">
+                              <PencilLine /> Tareas
+                            </span>
+                            <span className="nota">
+                              Por tu cuenta, con foto · <Plazo apertura={enCasa} abierta={estaAbierta(enCasa)} />
+                            </span>
+                            {estaAbierta(enCasa) && (
+                              <Tareas
+                                titulo={t.titulo}
+                                estados={estadosDe(t.numero)}
+                                onAbrir={(ejercicio) => onAbrir(t, 'tutor', ejercicio)}
                               />
-                              <span className="nota">
-                                {avance.retos} de {RETOS_POR_CERTIFICACION} retos
-                              </span>
-                            </>
-                          )}
-                          {estaAbierta(enClase) && (
-                            <button
-                              type="button"
-                              className="boton boton-principal"
-                              aria-label={`${textoBoton} de ${t.titulo}`}
-                              onClick={() => onAbrir(t, 'certificacion')}
-                            >
-                              {textoBoton}
-                            </button>
-                          )}
-                          {completa && (
-                            <button
-                              type="button"
-                              className="boton boton-suave"
-                              aria-label={`Ver constancia de ${t.titulo}`}
-                              onClick={onConstancias}
-                            >
-                              Ver constancia
-                            </button>
-                          )}
-                        </div>
-                      )}
-                      {enCasa && (
-                        <div className="actividad">
-                          <span className="actividad-titulo">
-                            <PencilLine /> Tareas
-                          </span>
-                          <span className="nota">
-                            Por tu cuenta, con foto · <Plazo apertura={enCasa} abierta={estaAbierta(enCasa)} />
-                          </span>
-                          {estaAbierta(enCasa) && (
-                            <Tareas
-                              titulo={t.titulo}
-                              estados={estadosDe(t.numero)}
-                              principal={!certificacion || !estaAbierta(enClase)}
-                              onAbrir={(ejercicio) => onAbrir(t, 'tutor', ejercicio)}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </details>
                   </li>
                 );
               })}
             </ul>
-          </div>
-        ))}
-        {cerrados.length > 0 && (
-          <details className="temas-cerrados">
-            <summary>Temas cerrados ({cerrados.length})</summary>
-            <ul className="lista">
-              {cerrados.map((t) => (
-                <li key={t.numero} className="lista-item">
-                  <span className="lista-titulo">
-                    {t.numero}. {t.titulo}
-                  </span>
-                  {ACTIVIDADES.filter((a) => de(t.numero, a)).map((a) => (
-                    <span key={a} className="nota">
-                      {NOMBRE_ACTIVIDAD[a]}: cerrado
-                    </span>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </details>
+          </>
         )}
       </section>
     </>
+  );
+}
+
+function EnClase({
+  titulo,
+  apertura,
+  abierta,
+  avance,
+  onAbrir,
+  onConstancias,
+}: {
+  titulo: string;
+  apertura: Apertura;
+  abierta: boolean;
+  avance: Progreso | undefined;
+  onAbrir: () => void;
+  onConstancias: () => void;
+}) {
+  const completa = avance?.completa ?? false;
+  const accion = avance ? 'Continuar certificación' : 'Empezar certificación';
+  return (
+    <div className="actividad">
+      <span className="actividad-titulo">
+        <Award /> Certificación
+        {completa && <span className="insignia">Completada</span>}
+      </span>
+      {!completa && (
+        <span className="nota">
+          En clase, con tu docente · <Plazo apertura={apertura} abierta={abierta} />
+        </span>
+      )}
+      {avance && !completa && (
+        <>
+          <progress
+            className="progreso"
+            max={RETOS_POR_CERTIFICACION}
+            value={avance.retos}
+            aria-label={`Avance de la certificación de ${titulo}`}
+          />
+          <span className="nota">
+            {avance.retos} de {RETOS_POR_CERTIFICACION} retos
+          </span>
+        </>
+      )}
+      {completa ? (
+        <div className="acciones">
+          <button type="button" className="boton" aria-label={`Ver constancia de ${titulo}`} onClick={onConstancias}>
+            Ver constancia
+          </button>
+          {abierta && (
+            <button
+              type="button"
+              className="boton boton-suave"
+              aria-label={`Ver de nuevo la certificación de ${titulo}`}
+              onClick={onAbrir}
+            >
+              Ver de nuevo
+            </button>
+          )}
+        </div>
+      ) : (
+        abierta && (
+          <button type="button" className="boton" aria-label={`${accion} de ${titulo}`} onClick={onAbrir}>
+            {accion}
+          </button>
+        )
+      )}
+    </div>
   );
 }
 
@@ -266,12 +329,10 @@ function Plazo({ apertura, abierta }: { apertura: Apertura; abierta: boolean }) 
 function Tareas({
   titulo,
   estados,
-  principal,
   onAbrir,
 }: {
   titulo: string;
   estados: EstadoEjercicio[];
-  principal: boolean;
   onAbrir: (ejercicio: number) => void;
 }) {
   const enviados = estados.filter((e) => e !== 'pendiente').length;
@@ -290,7 +351,7 @@ function Tareas({
       )}
       <button
         type="button"
-        className={`boton ${principal ? 'boton-principal' : ''}`}
+        className="boton"
         aria-label={`Ver ejercicios de ${titulo}`}
         onClick={() => onAbrir(siguiente)}
       >

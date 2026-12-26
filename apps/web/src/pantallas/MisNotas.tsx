@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { certificacionDeTema } from '../certificaciones.ts';
 import { estadoEjercicio, misEntregas, type Entrega } from '../entregas.ts';
 import { conUnDecimal, empezada, miAvance, ultimaEmpezada, type ResumenUnidad } from '../notas.ts';
@@ -85,7 +85,7 @@ function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; ent
   return (
     <>
       {u.avance !== null && (
-        <>
+        <div className="panel-nota">
           <p className="nota-grande">
             <strong>{conUnDecimal(u.nota_ajustada)}</strong>{' '}
             <span>{u.nota_ajustada === null ? 'Aún sin nota' : 'de 20 · nota ajustada'}</span>
@@ -96,7 +96,7 @@ function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; ent
               Promedio {conUnDecimal(u.promedio)} × avance {u.avance} % = {conUnDecimal(u.nota_ajustada)}
             </p>
           )}
-        </>
+        </div>
       )}
       {u.certificaciones > 0 && (
         <p>
@@ -147,6 +147,12 @@ const MAXIMO_TRAMOS = 20;
 function Tramos({ u, sinConfirmar }: { u: ResumenUnidad; sinConfirmar: number }) {
   const espera = u.entregados - u.calificados - sinConfirmar;
   const faltan = Math.max(0, u.exigidos - u.entregados);
+  const leyenda = [
+    { clase: 'tramo-calificado', texto: `${u.calificados} ${u.calificados === 1 ? 'calificado' : 'calificados'}` },
+    ...(sinConfirmar > 0 ? [{ clase: 'tramo-entregado', texto: `${sinConfirmar} sin confirmar` }] : []),
+    ...(espera > 0 ? [{ clase: 'tramo-entregado', texto: `${espera} en espera` }] : []),
+    ...(faltan > 0 ? [{ clase: '', texto: `${faltan} por hacer` }] : []),
+  ];
   return (
     <>
       {u.exigidos === 0 || u.exigidos > MAXIMO_TRAMOS ? (
@@ -161,15 +167,16 @@ function Tramos({ u, sinConfirmar }: { u: ResumenUnidad; sinConfirmar: number })
           ))}
         </span>
       )}
-      <p className="nota nota-junta">
-        {[
-          `${u.calificados} ${u.calificados === 1 ? 'calificado' : 'calificados'}`,
-          sinConfirmar > 0 && `${sinConfirmar} sin confirmar`,
-          espera > 0 && `${espera} en espera`,
-          faltan > 0 && `${faltan} por hacer`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+      <p className="nota nota-junta cuenta-tramos">
+        {leyenda.map(({ clase, texto }, i) => (
+          <Fragment key={texto}>
+            <span>
+              <span className={`punto ${clase}`} aria-hidden="true" />
+              {texto}
+            </span>
+            {i < leyenda.length - 1 && ' · '}
+          </Fragment>
+        ))}
       </p>
     </>
   );
