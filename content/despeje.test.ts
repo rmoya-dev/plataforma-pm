@@ -14,6 +14,12 @@ it('despeja paso a paso y reconoce el final', () => {
   expect(tres && resuelta(tres)).toBe(true);
 });
 
+it('se puede dividir entre un número negativo', () => {
+  const x = operar({ a: -2, b: 0, c: 0, d: 6 }, { hacer: 'dividir', numero: -2 });
+  expect(x && enTex(x)).toBe('x=-3');
+  expect(x && resuelta(x)).toBe(true);
+});
+
 it('también vale dejar la incógnita a la derecha', () => {
   expect(resuelta({ a: 0, b: 6, c: 1, d: 0 })).toBe(true);
   expect(resuelta({ a: 1, b: 0, c: 1, d: 0 })).toBe(false);
@@ -25,5 +31,6 @@ it('escribe negativos, decimales y ceros, y no divide entre cero', () => {
   expect(tercio && enTex(tercio)).toBe('1.33x-1=0.67x+3');
   expect(enTex({ a: -1, b: 0, c: 0, d: -2.5 })).toBe('-x=-2.5');
   expect(describir({ hacer: 'restar', numero: 1, conX: true })).toBe('Restar $x$');
+  expect(describir({ hacer: 'sumar', numero: -1, conX: true })).toBe('Sumar $-x$');
   expect(describir({ hacer: 'dividir', numero: 40 })).toBe('Dividir entre $40$');
 });

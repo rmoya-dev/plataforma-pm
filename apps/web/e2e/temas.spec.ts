@@ -4,6 +4,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarTema,
   HAY_SERVIDOR,
   ingresar,
   matricular,
@@ -66,16 +67,17 @@ test.describe('temas y fechas (H5)', () => {
       await panel.getByRole('button', { name: 'Cerrar ahora' }).click();
       await expect(panel.getByText('Temas cerrados.')).toBeVisible();
       await vista.reload();
-      // «Mis notas» también nombra las ecuaciones lineales: se busca solo en la lista de temas.
       const temas = vista.getByRole('region', { name: /^Temas de/ });
       await expect(vista.getByText(/abierto hasta el/)).toHaveCount(3);
-      // Lo cerrado queda plegado, fuera de lo que toca hacer.
-      await expect(temas.getByText('Tutor PM (tareas): cerrado')).toBeHidden();
-      await temas.getByText('Temas cerrados (1)').click();
-      await expect(temas.getByRole('listitem').filter({ hasText: 'Ecuaciones lineales' })).toContainText(
-        'Tutor PM (tareas): cerrado',
-      );
-      await expect(temas.getByText('Tutor PM (tareas): cerrado')).toBeVisible();
+      // Lo cerrado se distingue en la lista, sin nada que hacer.
+      await desplegarTema(vista, 1, 'Cerrado');
+      await expect(temas.getByRole('button', { name: /^Ver ejercicios de Ecuaciones lineales/ })).toHaveCount(0);
+      // Se despliega un tema a la vez, y las unidades sin abrir lo dicen.
+      await temas.getByRole('listitem').filter({ hasText: '3. Ingreso' }).locator('summary').click();
+      await expect(temas.locator('details[open]')).toHaveCount(1);
+      await revisarPagina(vista);
+      await temas.getByRole('button', { name: 'Unidad 2, aún sin temas' }).click();
+      await expect(temas).toContainText('Tu docente todavía no abre esta unidad.');
 
       // Las dos actividades a la vez.
       await panel.getByRole('checkbox', { name: /Máximos y mínimos/ }).check();
