@@ -227,9 +227,9 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
               const nombre = por === 'estudiante' ? primera.estudiante : primera.titulo;
               return (
                 <section key={clave} className="grupo-entregas" aria-label={nombre}>
-                  <h4>
+                  <h3>
                     <Texto>{nombre}</Texto>
-                  </h4>
+                  </h3>
                   <span className="nota">
                     {por === 'estudiante' ? primera.seccion : nombreTema(primera.tema)} · {suyas.length}{' '}
                     {pendientes ? 'por calificar' : suyas.length === 1 ? 'calificada' : 'calificadas'}

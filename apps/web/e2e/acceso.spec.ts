@@ -101,6 +101,12 @@ test.describe('acceso (H1)', () => {
       await expect(lista).not.toContainText('Sección C (prueba)');
       await revisarPagina(page);
 
+      // «Atrás» regresa a la primera pestaña, sin salir de la plataforma.
+      await page.getByRole('button', { name: 'Ejercicios', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Banco de ejercicios' })).toBeVisible();
+      await page.goBack();
+      await expect(lista).toBeVisible();
+
       // La ruta dice qué sigue: ya hay sección, faltan los estudiantes.
       const ruta = page.getByRole('list', { name: 'Pasos para trabajar con tu sección' });
       await expect(ruta.locator('[aria-current=step]')).toContainText('Agrega a tus estudiantes');

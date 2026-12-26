@@ -409,6 +409,19 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await desplegarTema(page, 1);
       await page.getByRole('button', { name: /^Empezar certificación/ }).click();
 
+      // «Atrás» del celular regresa al inicio, sin salir de la plataforma; después no queda una pulsación en falso.
+      const inicio = page.getByRole('region', { name: 'Lo siguiente' });
+      await page.goBack();
+      await expect(inicio).toBeVisible();
+      await page.getByRole('button', { name: 'Mis notas', exact: true }).click();
+      await page.goBack();
+      await expect(inicio).toBeVisible();
+      await inicio.getByRole('button').click();
+      await page.getByRole('button', { name: 'Volver', exact: true }).click();
+      await expect(inicio).toBeVisible();
+      await expect.poll(() => page.evaluate(() => history.state as unknown)).toBeNull();
+      await inicio.getByRole('button').click();
+
       // Curiosidad: se apuesta, se recuerda y la respuesta espera al final.
       const curiosidad = page.getByRole('region', { name: /^Unos honorarios de/ });
       await curiosidad.getByRole('button', { name: /igual que al inicio/ }).click();

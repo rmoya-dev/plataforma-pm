@@ -129,6 +129,10 @@ test.describe('retos relámpago en vivo (H3)', () => {
       await expect(p1.getByText('Ya estás en la sala.')).toBeVisible();
       await expect(p1.getByText('Rosa Q.')).toBeVisible();
       await foto(p1, 'estudiante-1-espera');
+      // «Atrás» sin querer no saca de la sala.
+      await p1.evaluate(() => history.back());
+      await p1.waitForTimeout(300);
+      await expect(p1.getByText('Ya estás en la sala.')).toBeVisible();
       await p1.getByRole('button', { name: 'Cambiar', exact: true }).click();
       await p1.getByRole('group', { name: 'Tu nombre' }).getByText('Maria').click();
       await expect(p1.getByText('Aparecerás como Maria Q.')).toBeVisible();

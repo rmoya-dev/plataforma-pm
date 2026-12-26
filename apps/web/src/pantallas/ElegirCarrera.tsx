@@ -23,7 +23,10 @@ export function ElegirCarrera({ onElegir }: { onElegir: (c: Carrera) => Promise<
   return (
     <section className="tarjeta" aria-labelledby="titulo-carrera">
       <h2 id="titulo-carrera">¿Qué carrera estudias?</h2>
-      <p>La usamos para el duelo por equipos. Solo la eliges una vez; si te equivocas, avísale a tu docente.</p>
+      <p>
+        La usamos para mostrarte los ejercicios que te corresponden. Solo la eliges una vez; si te equivocas, avísale a
+        tu docente.
+      </p>
       <fieldset className="opciones">
         <legend className="solo-lector">Carrera</legend>
         {OPCIONES.map((c) => (
