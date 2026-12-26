@@ -52,7 +52,7 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] «Nueva sección» plegada cuando ya hay secciones
 - [x] Menú del docente en el orden de uso: Preparar, En clase, Revisar y Administrar
 - [x] Sección en dos vistas. «Estudiantes»: filas a lo ancho, buscador, cuántos ingresaron y alta de uno en uno. «Temas y fechas»: el estado de tareas y certificación en cada tema, y las fechas siempre a la vista
-- [x] Temas del estudiante: separa «Certificación» (en clase) de «Tareas» (por su cuenta), con una casilla por ejercicio; lo cerrado queda plegado
+- [x] Temas del estudiante: separa «Certificación» (en clase) de «Tareas» (por su cuenta), con una casilla por ejercicio; lo cerrado no se lista
 - [x] Ejercicios tipo cuestionario: uno a la vez, con navegación numerada; las fotos elegidas no se pierden al cambiar de ejercicio
 - [x] «Mi avance»: un tramo por ejercicio; no muestra unidades sin trabajo ni temas abiertos
 - [x] Calificar: la foto junto al formulario de la nota en pantallas anchas. Notas, Ejercicios, Certificaciones y En vivo aprovechan el ancho

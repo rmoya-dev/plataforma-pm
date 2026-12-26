@@ -223,7 +223,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
         }),
       });
       await vista.reload();
-      await desplegarTema(vista, 1, 'Cerrado');
+      await expect(vista.getByText('No hay temas abiertos ahora.')).toBeVisible();
       await expect(vista.getByRole('button', { name: /^Ver ejercicios de/ })).toHaveCount(0);
       await vista.getByRole('button', { name: 'Mis notas', exact: true }).click();
       const mia = vista

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, Award, Check, ChevronDown, Circle, Lock, PencilLine } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronDown, Circle, Minus, PencilLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cargarProgreso, certificacionDeTema, RETOS_POR_CERTIFICACION, type Progreso } from '../certificaciones.ts';
 import { ejerciciosAbiertos, estadoEjercicio, misEntregas, type Entrega, type EstadoEjercicio } from '../entregas.ts';
@@ -19,11 +19,12 @@ import { Casillas } from './Casillas.tsx';
 
 const ACTIVIDADES: readonly Actividad[] = ['certificacion', 'tutor'];
 
-const ICONO_ESTADO = { completo: Check, pendiente: Circle, neutro: Lock } as const;
+const ICONO_ESTADO = { completo: Check, pendiente: Circle, neutro: Minus } as const;
 
 /**
  * Arriba, lo único que toca hacer ahora. Debajo, los temas de una unidad a la vez, cada uno en una línea
- * que se despliega: la pantalla no crece con el curso. Los temas sin abrir ni siquiera llegan del servidor.
+ * que se despliega: la pantalla no crece con el curso. Solo se ve lo abierto; lo que se hizo en un tema ya
+ * cerrado queda en «Mis notas» y «Constancias».
  */
 export function TemasEstudiante({
   sb,
@@ -53,23 +54,38 @@ export function TemasEstudiante({
 
   useEffect(() => {
     let vivo = true;
-    Promise.all([
-      cargarTemas(sb),
-      cargarAperturas(sb, seccionId),
-      cargarProgreso(sb, seccionId, estudianteId),
-      ejerciciosAbiertos(sb),
-      misEntregas(sb, estudianteId, seccionId),
-    ]).then(
-      ([temas, aperturas, progreso, ejercicios, entregas]) => {
-        if (!vivo) return;
-        setCarga({ temas, aperturas, progreso, ejercicios, entregas, ahora: new Date() });
-      },
-      () => {
-        if (vivo) setError(true);
-      },
-    );
+    let cargado = false;
+    const recargar = () => {
+      Promise.all([
+        cargarTemas(sb),
+        cargarAperturas(sb, seccionId),
+        cargarProgreso(sb, seccionId, estudianteId),
+        ejerciciosAbiertos(sb),
+        misEntregas(sb, estudianteId, seccionId),
+      ]).then(
+        ([temas, aperturas, progreso, ejercicios, entregas]) => {
+          if (!vivo) return;
+          cargado = true;
+          setError(false);
+          setCarga({ temas, aperturas, progreso, ejercicios, entregas, ahora: new Date() });
+        },
+        () => {
+          // Si falla al volver, se queda lo que ya se veía.
+          if (vivo && !cargado) setError(true);
+        },
+      );
+    };
+    recargar();
+    // Mientras no miraba, el docente pudo abrir o cerrar un tema.
+    const volver = () => {
+      if (!document.hidden) recargar();
+    };
+    window.addEventListener('online', volver);
+    document.addEventListener('visibilitychange', volver);
     return () => {
       vivo = false;
+      window.removeEventListener('online', volver);
+      document.removeEventListener('visibilitychange', volver);
     };
   }, [sb, seccionId, estudianteId]);
 
@@ -84,10 +100,9 @@ export function TemasEstudiante({
   const de = (tema: number, actividad: Actividad) =>
     carga.aperturas.find((a) => a.tema === tema && a.actividad === actividad);
   const estaAbierta = (a: Apertura | undefined) => estadoApertura(a, carga.ahora) === 'abierta';
-  const conAlgo = (t: Tema) => ACTIVIDADES.some((a) => estaAbierta(de(t.numero, a)));
-  const publicados = carga.temas.filter((t) => ACTIVIDADES.some((a) => de(t.numero, a)));
-  const abiertos = publicados.filter(conAlgo);
+  const abiertos = carga.temas.filter((t) => ACTIVIDADES.some((a) => estaAbierta(de(t.numero, a))));
 
+  const completa = (tema: number) => carga.progreso.get(certificacionDeTema(tema)?.clave ?? '')?.completa ?? false;
   const estadosDe = (tema: number) =>
     carga.ejercicios
       .filter((e) => e.tema === tema)
@@ -100,9 +115,7 @@ export function TemasEstudiante({
       return {
         tema: t.numero,
         certificacion:
-          c && enClase && estaAbierta(enClase)
-            ? { cierra: enClase.cierra_en, completa: carga.progreso.get(c.clave)?.completa ?? false }
-            : null,
+          c && enClase && estaAbierta(enClase) ? { cierra: enClase.cierra_en, completa: completa(t.numero) } : null,
         tareas: enCasa && estaAbierta(enCasa) ? { cierra: enCasa.cierra_en, estados: estadosDe(t.numero) } : null,
       };
     }),
@@ -110,24 +123,21 @@ export function TemasEstudiante({
   const temaDelPaso = paso && abiertos.find((t) => t.numero === paso.tema);
 
   const resumenes = new Map<number, ResumenTema>(
-    publicados.map((t) => {
+    abiertos.map((t) => {
       const c = certificacionDeTema(t.numero);
       const enClase = de(t.numero, 'certificacion');
       const enCasa = de(t.numero, 'tutor');
       return [
         t.numero,
         resumenTema({
-          certificacion:
-            c && enClase
-              ? { abierta: estaAbierta(enClase), completa: carga.progreso.get(c.clave)?.completa ?? false }
-              : null,
+          certificacion: c && enClase ? { abierta: estaAbierta(enClase), completa: completa(t.numero) } : null,
           tareas: enCasa ? { abierta: estaAbierta(enCasa), estados: estadosDe(t.numero) } : null,
         }),
       ];
     }),
   );
-  const deUnidad = (n: number) => publicados.filter((t) => t.unidad === n);
-  const unidad = elegida ?? temaDelPaso?.unidad ?? Math.max(1, ...publicados.map((t) => t.unidad));
+  const deUnidad = (n: number) => abiertos.filter((t) => t.unidad === n);
+  const unidad = elegida ?? temaDelPaso?.unidad ?? Math.max(1, ...abiertos.map((t) => t.unidad));
   const IconoPaso = !paso ? Check : paso.que === 'certificacion' ? Award : PencilLine;
 
   return (
@@ -161,8 +171,12 @@ export function TemasEstudiante({
       )}
       <section className="tarjeta" aria-label={`Temas de ${nombre}`}>
         <h2>Tus temas</h2>
-        {publicados.length === 0 ? (
-          <p>Tu docente todavía no abre ningún tema. Aparecerán aquí cuando lo haga.</p>
+        {abiertos.length === 0 ? (
+          <p>
+            {carga.aperturas.some((x) => estadoApertura(x, carga.ahora) === 'terminada')
+              ? 'No hay temas abiertos ahora. Lo que hiciste sigue en «Mis notas» y «Constancias».'
+              : 'Tu docente todavía no abre ningún tema. Aparecerán aquí cuando lo haga.'}
+          </p>
         ) : (
           <>
             <BotonesUnidad
@@ -170,7 +184,7 @@ export function TemasEstudiante({
               detalle={(n) => {
                 const suyos = deUnidad(n);
                 const faltan = suyos.filter((t) => resumenes.get(t.numero)?.estado === 'pendiente').length;
-                if (suyos.length === 0) return { texto: '—', lectura: 'aún sin temas' };
+                if (suyos.length === 0) return { texto: '—', lectura: 'sin temas abiertos' };
                 if (faltan === 0) return { texto: 'Al día', lectura: 'al día', tono: 'ok' };
                 return {
                   texto: `${faltan === 1 ? 'Falta' : 'Faltan'} ${faltan}`,
@@ -183,7 +197,7 @@ export function TemasEstudiante({
             <h3>
               Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
             </h3>
-            {deUnidad(unidad).length === 0 && <p>Tu docente todavía no abre esta unidad.</p>}
+            {deUnidad(unidad).length === 0 && <p>No hay temas abiertos en esta unidad.</p>}
             <ul className="lista">
               {deUnidad(unidad).map((t) => {
                 const resumen = resumenes.get(t.numero) ?? { estado: 'neutro', texto: '' };
@@ -208,7 +222,8 @@ export function TemasEstudiante({
                         <ChevronDown className="desplegable-flecha" />
                       </summary>
                       <div className="actividades">
-                        {certificacion && enClase && (
+                        {/* De lo cerrado solo queda la certificación completa, por su constancia. */}
+                        {certificacion && enClase && (estaAbierta(enClase) || completa(t.numero)) && (
                           <EnClase
                             titulo={t.titulo}
                             apertura={enClase}
@@ -218,21 +233,19 @@ export function TemasEstudiante({
                             onConstancias={onConstancias}
                           />
                         )}
-                        {enCasa && (
+                        {enCasa && estaAbierta(enCasa) && (
                           <div className="actividad">
                             <span className="actividad-titulo">
                               <PencilLine /> Tareas
                             </span>
                             <span className="nota">
-                              Por tu cuenta, con foto · <Plazo apertura={enCasa} abierta={estaAbierta(enCasa)} />
+                              Por tu cuenta, con foto · <Plazo apertura={enCasa} />
                             </span>
-                            {estaAbierta(enCasa) && (
-                              <Tareas
-                                titulo={t.titulo}
-                                estados={estadosDe(t.numero)}
-                                onAbrir={(ejercicio) => onAbrir(t, 'tutor', ejercicio)}
-                              />
-                            )}
+                            <Tareas
+                              titulo={t.titulo}
+                              estados={estadosDe(t.numero)}
+                              onAbrir={(ejercicio) => onAbrir(t, 'tutor', ejercicio)}
+                            />
                           </div>
                         )}
                       </div>
@@ -273,7 +286,7 @@ function EnClase({
       </span>
       {!completa && (
         <span className="nota">
-          En clase, con tu docente · <Plazo apertura={apertura} abierta={abierta} />
+          En clase, con tu docente · <Plazo apertura={apertura} />
         </span>
       )}
       {avance && !completa && (
@@ -306,18 +319,15 @@ function EnClase({
           )}
         </div>
       ) : (
-        abierta && (
-          <button type="button" className="boton" aria-label={`${accion} de ${titulo}`} onClick={onAbrir}>
-            {accion}
-          </button>
-        )
+        <button type="button" className="boton" aria-label={`${accion} de ${titulo}`} onClick={onAbrir}>
+          {accion}
+        </button>
       )}
     </div>
   );
 }
 
-function Plazo({ apertura, abierta }: { apertura: Apertura; abierta: boolean }) {
-  if (!abierta) return <span>cerrado</span>;
+function Plazo({ apertura }: { apertura: Apertura }) {
   return (
     <span className="estado-ok">
       {apertura.cierra_en ? `abierto hasta el ${fechaCorta(apertura.cierra_en)}` : 'abierto'}

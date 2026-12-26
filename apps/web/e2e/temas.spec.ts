@@ -66,18 +66,34 @@ test.describe('temas y fechas (H5)', () => {
       await panel.getByRole('checkbox', { name: /Ecuaciones lineales/ }).check();
       await panel.getByRole('button', { name: 'Cerrar ahora' }).click();
       await expect(panel.getByText('Temas cerrados.')).toBeVisible();
-      await vista.reload();
+      // Al volver a la página se actualiza sola: el tema cerrado ya no está en la lista.
+      await vista.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       const temas = vista.getByRole('region', { name: /^Temas de/ });
       await expect(vista.getByText(/abierto hasta el/)).toHaveCount(3);
-      // Lo cerrado se distingue en la lista, sin nada que hacer.
-      await desplegarTema(vista, 1, 'Cerrado');
-      await expect(temas.getByRole('button', { name: /^Ver ejercicios de Ecuaciones lineales/ })).toHaveCount(0);
-      // Se despliega un tema a la vez, y las unidades sin abrir lo dicen.
+      await expect(temas.getByRole('listitem').filter({ hasText: '1. Ecuaciones lineales' })).toHaveCount(0);
+      // Se despliega un tema a la vez, y las unidades sin temas abiertos lo dicen.
+      await desplegarTema(vista, 2);
       await temas.getByRole('listitem').filter({ hasText: '3. Ingreso' }).locator('summary').click();
       await expect(temas.locator('details[open]')).toHaveCount(1);
       await revisarPagina(vista);
-      await temas.getByRole('button', { name: 'Unidad 2, aún sin temas' }).click();
-      await expect(temas).toContainText('Tu docente todavía no abre esta unidad.');
+      await temas.getByRole('button', { name: 'Unidad 2, sin temas abiertos' }).click();
+      await expect(temas).toContainText('No hay temas abiertos en esta unidad.');
+
+      // Una unidad posterior ya cerrada no se elige al entrar ni aparece «al día» (caso de la responsable).
+      await servidor('/rest/v1/aperturas', {
+        method: 'POST',
+        body: JSON.stringify({
+          seccion_id: seccion.id,
+          tema: 8,
+          actividad: 'certificacion',
+          abre_en: new Date(Date.now() - 86_400_000).toISOString(),
+          cierra_en: new Date(Date.now() - 60_000).toISOString(),
+        }),
+      });
+      await vista.reload();
+      await expect(vista.getByRole('heading', { name: /^Unidad 1/ })).toBeVisible();
+      await temas.getByRole('button', { name: 'Unidad 3, sin temas abiertos' }).click();
+      await expect(temas.getByRole('listitem')).toHaveCount(0);
 
       // Las dos actividades a la vez.
       await panel.getByRole('checkbox', { name: /Máximos y mínimos/ }).check();

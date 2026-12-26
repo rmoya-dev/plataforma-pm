@@ -34,7 +34,8 @@ export function siguientePaso(temas: readonly TemaAbierto[]): Paso | null {
   return pasos.sort((a, b) => (cuando(a) === cuando(b) ? 0 : cuando(a) - cuando(b)))[0] ?? null;
 }
 
-export interface TemaPublicado {
+/** Un tema con al menos una de sus dos partes abierta: los cerrados no se listan. */
+export interface TemaListado {
   certificacion: { abierta: boolean; completa: boolean } | null;
   /** Con las tareas cerradas no llegan sus ejercicios: `estados` va vacío. */
   tareas: { abierta: boolean; estados: readonly EstadoEjercicio[] } | null;
@@ -46,7 +47,7 @@ export interface ResumenTema {
 }
 
 /** Un tema en una línea: si está completo o qué falta. */
-export function resumenTema({ certificacion: c, tareas: t }: TemaPublicado): ResumenTema {
+export function resumenTema({ certificacion: c, tareas: t }: TemaListado): ResumenTema {
   const cuantos = (e: EstadoEjercicio) => (t?.abierta ? t.estados.filter((x) => x === e).length : 0);
   const porHacer = cuantos('pendiente');
   const porConfirmar = cuantos('entregado');
@@ -59,7 +60,6 @@ export function resumenTema({ certificacion: c, tareas: t }: TemaPublicado): Res
     const ultimo = faltan.pop() ?? '';
     return { estado: 'pendiente', texto: `Pendiente: ${faltan.length ? `${faltan.join(', ')} y ` : ''}${ultimo}` };
   }
-  if (!c?.abierta && !t?.abierta) return { estado: 'neutro', texto: 'Cerrado' };
   if (!c && t?.estados.length === 0) return { estado: 'neutro', texto: 'Aún sin ejercicios' };
   // Una parte cerró sin que se sepa si se terminó: no se da por completo.
   if ((c && !c.completa) || (t && !t.abierta)) return { estado: 'neutro', texto: 'Sin pendientes' };
