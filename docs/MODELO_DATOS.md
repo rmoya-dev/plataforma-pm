@@ -187,6 +187,21 @@ Desde el esquema v16 (ADR-0018): `asistencia_sala(sala)`, solo para quien dicta 
 
 `dicta_seccion`, `es_mi_estudiante` y los permisos de `secciones` también miran el rol: quien perdió el acceso de docente ya no ve sus antiguas secciones.
 
+### Tablero «Cómo va el curso» (esquema v17)
+
+`como_va_el_curso(periodo)` devuelve solo totales, sin nombres ni notas de estudiantes, y no guarda datos nuevos. La administradora puede pedir cualquier periodo; el responsable, solo los que tiene a cargo. Sin periodo, elige el que está en curso.
+
+| Dato | Regla |
+|---|---|
+| Semana | Se cuenta desde el inicio del periodo, con la fecha de Lima |
+| Ritmo | Falta un tema si su semana ya pasó y la sección nunca lo abrió, ni como tarea ni como certificación. El de la semana en curso todavía no cuenta |
+| Ritmo sin calcular | Si el periodo dura distinto que la modalidad (se acepta de una semana menos a tres más que 16 u 8): no se sabe en qué semana del curso va la sección |
+| Activos | Entregaron una tarea, avanzaron en una certificación o entraron a un reto en vivo en los últimos 7 días |
+| Aciertos en vivo | Desde 10 estudiantes que respondieron el tema; con menos, el servidor no entrega el porcentaje |
+| Avisos | Sección sin estudiantes; tareas con más de 7 días sin nota; temas sin abrir; desde la semana 2, la mitad o más sin ingresar |
+
+El servidor entrega los totales; las reglas de ritmo y avisos están en `apps/web/src/curso.ts`.
+
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 
 Con datos **ficticios**: 2 docentes, 3 secciones, 6 estudiantes.

@@ -66,6 +66,7 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Retos relámpago (ADR-0018): aviso a pantalla completa al abrirse la sala, barra fija si se deja para después, y resumen con aciertos, puesto y logro (26/12/2026)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
+- [x] «Cómo va el curso»: primero lo que se debe atender, con un botón para escribir al docente; después, secciones y temas (26/12/2026)
 - [ ] Calculadora flotante que se pueda mover
 
 ### Escribir respuestas en el celular
