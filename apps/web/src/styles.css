@@ -756,10 +756,6 @@ a.boton {
   text-decoration: none;
 }
 
-.aviso-sala {
-  border: 2px solid var(--acento);
-}
-
 .pregunta-viva {
   font-size: 1.25rem;
   font-weight: 600;

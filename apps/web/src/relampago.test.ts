@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   apellidoProbable,
+  logro,
   masFallada,
   mensajeFinal,
   minutosYSegundos,
@@ -45,15 +46,25 @@ describe('resultados', () => {
   });
 
   it('halla la pregunta más fallada y el porcentaje de aciertos', () => {
-    const r = { participantes: 4, preguntas: [pregunta(1, 4), pregunta(2, 1), pregunta(3, 1)] };
+    const r = { tema: 8, participantes: 4, preguntas: [pregunta(1, 4), pregunta(2, 1), pregunta(3, 1)] };
     expect(masFallada(r)?.numero).toBe(2);
     expect(porcentajeAciertos(r)).toBe(50);
   });
 
   it('sin errores o sin participantes no señala ninguna', () => {
-    expect(masFallada({ participantes: 2, preguntas: [pregunta(1, 2)] })).toBeNull();
-    expect(masFallada({ participantes: 0, preguntas: [pregunta(1, 0)] })).toBeNull();
-    expect(porcentajeAciertos({ participantes: 0, preguntas: [] })).toBe(0);
+    expect(masFallada({ tema: 8, participantes: 2, preguntas: [pregunta(1, 2)] })).toBeNull();
+    expect(masFallada({ tema: 8, participantes: 0, preguntas: [pregunta(1, 0)] })).toBeNull();
+    expect(porcentajeAciertos({ tema: 8, participantes: 0, preguntas: [] })).toBe(0);
+  });
+
+  it('destaca un acierto que a la mayoría le costó', () => {
+    const bien = (numero: number, aciertos: number) => ({ ...pregunta(numero, aciertos), acerte: true });
+    const de = (participantes: number, ...preguntas: ReturnType<typeof pregunta>[]) =>
+      logro({ tema: 8, participantes, preguntas });
+    expect(de(10, bien(1, 9), bien(2, 3), pregunta(3, 1))).toEqual({ numero: 2, porcentaje: 30 });
+    expect(de(10, bien(1, 9)), 'casi todos la acertaron').toBeNull();
+    expect(de(10, pregunta(1, 1)), 'no la acertó').toBeNull();
+    expect(de(1, bien(1, 1)), 'jugó sola').toBeNull();
   });
 
   it('el mensaje final reconoce a todos', () => {

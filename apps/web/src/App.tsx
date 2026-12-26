@@ -13,7 +13,7 @@ import { Portada } from './pantallas/Portada.tsx';
 import { Privacidad, RUTA_PRIVACIDAD } from './pantallas/Privacidad.tsx';
 import { Proyeccion } from './pantallas/Proyeccion.tsx';
 import { SinMatricula } from './pantallas/SinMatricula.tsx';
-import { RUTA_PROYECCION } from './relampago.ts';
+import { recordarEntrada, RUTA_ENTRAR, RUTA_PROYECCION } from './relampago.ts';
 import { useSesion } from './sesion.ts';
 import { consultarServidor, supabase, type EstadoServidor } from './supabase.ts';
 
@@ -25,6 +25,11 @@ const CLAVE_TAMANO = 'pm-tamano-letra';
 /** El aviso se ve sin iniciar sesión y aunque el servidor no responda. */
 const RUTA = window.location.pathname.replace(/\/+$/, '');
 const EN_PRIVACIDAD = RUTA === RUTA_PRIVACIDAD;
+/** Desde el QR o el enlace del chat: al terminar de ingresar, el estudiante entra directo a la sala. */
+if (RUTA === RUTA_ENTRAR) {
+  recordarEntrada();
+  window.history.replaceState(null, '', '/');
+}
 /** Ventana aparte para proyectar; el servidor decide quién puede ver la sala. */
 const SECCION_PROYECTADA = RUTA === RUTA_PROYECCION ? new URLSearchParams(window.location.search).get('seccion') : null;
 

@@ -1,21 +1,28 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ChevronRight, X } from 'lucide-react';
+import { Check, ChevronRight, Star, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { certificacionDeTema } from '../certificaciones.ts';
 import {
+  entradaPendiente,
   entrarSala,
+  logro,
   mensajeFinal,
   miNombreRanking,
   momentoDe,
+  olvidarEntrada,
   responder,
   useReloj,
   useResumen,
   useSala,
+  VIGENCIA_ENTRADA,
   type EnVivo,
   type NombreRanking as MiNombre,
   type PreguntaEnVivo,
   type Sala,
 } from '../relampago.ts';
+import { cargarAperturas, cargarTemas, estadoApertura, type Tema } from '../temas.ts';
 import { Texto } from '../Texto.tsx';
+import { AvisoSala, BarraSala } from './AvisoSala.tsx';
 import { NombreRanking } from './NombreRanking.tsx';
 import {
   AlternativasResueltas,
@@ -35,17 +42,22 @@ export function SalaEstudiante({
   dentro,
   onEntrar,
   onSalir,
+  onPracticar,
 }: {
   sb: SupabaseClient;
   seccionId: string;
   dentro: boolean;
   onEntrar: () => void;
   onSalir: () => void;
+  onPracticar: (tema: Tema) => void;
 }) {
   const vivo = useSala(sb, seccionId, dentro ? 15_000 : 60_000);
   const { sala } = vivo;
   const [entrando, setEntrando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Sala que decidió dejar para después: queda una barra, sin tapar lo que estaba haciendo. */
+  const [pospuesta, setPospuesta] = useState<string | null>(null);
+  const [directa, setDirecta] = useState(entradaPendiente);
 
   async function entrar(salaId: string) {
     setEntrando(true);
@@ -61,35 +73,50 @@ export function SalaEstudiante({
     }
   }
 
-  // Si el docente abre otra sala mientras se ven los resultados, hay que volver a entrar.
   const enMarcha = sala && sala.estado !== 'terminada' ? sala : null;
+
+  // Llegó por el QR o el enlace del chat: entra sin otro toque.
+  const idDirecta = !dentro && directa && enMarcha ? enMarcha.id : null;
+  useEffect(() => {
+    if (!idDirecta) return;
+    olvidarEntrada();
+    entrarSala(sb, idDirecta)
+      .then(
+        () => {
+          vivo.recargar();
+          onEntrar();
+        },
+        (e: unknown) => setError(e instanceof Error ? e.message : 'No se pudo entrar.'),
+      )
+      .finally(() => setDirecta(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- se entra una sola vez por sala
+  }, [idDirecta]);
+  useEffect(() => {
+    if (!directa) return;
+    const t = setTimeout(() => setDirecta(false), VIGENCIA_ENTRADA);
+    return () => clearTimeout(t);
+  }, [directa]);
+
+  // Si el docente abre otra sala mientras se ven los resultados, hay que volver a entrar.
   if (!dentro || (enMarcha && !enMarcha.entre)) {
     if (!enMarcha) return null;
-    return (
-      <section className="tarjeta aviso-sala" aria-label="Reto relámpago">
-        <h2>⚡ Reto relámpago en vivo</h2>
-        <p>
-          Tu docente abrió la sala: <strong>{enMarcha.titulo}</strong>
-        </p>
-        <button
-          type="button"
-          className="boton boton-principal boton-ancho"
-          disabled={entrando}
-          onClick={() => void entrar(enMarcha.id)}
-        >
-          {entrando ? 'Entrando…' : enMarcha.entre ? 'Volver a la sala' : 'Entrar a la sala'}
-        </button>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {dentro && (
-          <button type="button" className="boton boton-ancho" onClick={onSalir}>
-            Ahora no, volver al inicio
-          </button>
-        )}
-      </section>
+    const aviso = {
+      sala: enMarcha,
+      entrando: entrando || idDirecta !== null,
+      error,
+      onEntrar: () => void entrar(enMarcha.id),
+    };
+    return pospuesta === enMarcha.id || idDirecta ? (
+      <BarraSala {...aviso} />
+    ) : (
+      <AvisoSala
+        key={enMarcha.id}
+        {...aviso}
+        onLuego={() => {
+          setPospuesta(enMarcha.id);
+          if (dentro) onSalir();
+        }}
+      />
     );
   }
 
@@ -98,7 +125,15 @@ export function SalaEstudiante({
     // Durante la ronda se ocultan la cabecera y el pie: toda la pantalla es para la pregunta.
     <section className={`tarjeta sala-estudiante ${jugando ? 'sala-jugando' : ''}`} aria-labelledby="titulo-sala">
       <div className="sala-barra">
-        <button type="button" className="boton boton-icono" onClick={onSalir} aria-label="Salir de la sala">
+        <button
+          type="button"
+          className="boton boton-icono"
+          onClick={() => {
+            setPospuesta(sala?.id ?? null);
+            onSalir();
+          }}
+          aria-label="Salir de la sala"
+        >
           <X />
         </button>
         <h2 id="titulo-sala">{sala?.titulo ?? 'Reto relámpago'}</h2>
@@ -117,15 +152,28 @@ export function SalaEstudiante({
       {!sala ? (
         <p>{sala === null ? 'La sala ya no está disponible.' : 'Cargando la sala…'}</p>
       ) : (
-        <Contenido sb={sb} sala={sala} vivo={vivo} />
+        <Contenido sb={sb} seccionId={seccionId} sala={sala} vivo={vivo} onPracticar={onPracticar} />
       )}
     </section>
   );
 }
 
-function Contenido({ sb, sala, vivo }: { sb: SupabaseClient; sala: Sala; vivo: EnVivo }) {
+function Contenido({
+  sb,
+  seccionId,
+  sala,
+  vivo,
+  onPracticar,
+}: {
+  sb: SupabaseClient;
+  seccionId: string;
+  sala: Sala;
+  vivo: EnVivo;
+  onPracticar: (tema: Tema) => void;
+}) {
   if (sala.estado === 'espera') return <Espera sb={sb} sala={sala} />;
-  if (sala.estado === 'terminada') return <Final key={sala.id} sb={sb} sala={sala} />;
+  if (sala.estado === 'terminada')
+    return <Final key={sala.id} sb={sb} seccionId={seccionId} sala={sala} onPracticar={onPracticar} />;
   if (!sala.pregunta) return null;
   return (
     <Pregunta
@@ -194,9 +242,44 @@ function Espera({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
   );
 }
 
-function Final({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
+/** El tema de la ronda, solo si su certificación está abierta para esta sección. */
+function useTemaPorPracticar(sb: SupabaseClient, seccionId: string, numero: number | undefined): Tema | null {
+  const [tema, setTema] = useState<Tema | null>(null);
+  useEffect(() => {
+    if (numero === undefined || !certificacionDeTema(numero)) return;
+    let vivo = true;
+    Promise.all([cargarTemas(sb), cargarAperturas(sb, seccionId)]).then(
+      ([temas, aperturas]) => {
+        const apertura = aperturas.find((a) => a.tema === numero && a.actividad === 'certificacion');
+        if (vivo && estadoApertura(apertura, new Date()) === 'abierta')
+          setTema(temas.find((t) => t.numero === numero) ?? null);
+      },
+      () => {
+        /* sin este dato solo falta el botón para practicar */
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [sb, seccionId, numero]);
+  return tema;
+}
+
+function Final({
+  sb,
+  seccionId,
+  sala,
+  onPracticar,
+}: {
+  sb: SupabaseClient;
+  seccionId: string;
+  sala: Sala;
+  onPracticar: (tema: Tema) => void;
+}) {
   const { yo } = sala;
   const { resumen, error } = useResumen(sb, sala.id);
+  const tema = useTemaPorPracticar(sb, seccionId, resumen?.tema);
+  const destacado = resumen && logro(resumen);
   useConfeti((yo?.puesto ?? 99) <= 3 && (yo?.puntos ?? 0) > 0);
   const porRepasar = resumen?.preguntas.filter((p) => !p.acerte) ?? [];
   return (
@@ -204,21 +287,47 @@ function Final({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
       <div>
         {yo && (
           <div className="mi-resultado" role="status">
-            <span>¡Ronda terminada! Tu puesto</span>
-            <strong>{yo.puesto}.º</strong>
+            <span className="mi-resultado-titulo">¡Ronda terminada!</span>
             <span>
-              de {sala.participantes} · {yo.puntos} puntos
+              Acertaste
+              <strong>
+                {yo.aciertos} de {resumen?.preguntas.length ?? sala.total}
+              </strong>
+              {yo.puntos} puntos
             </span>
             <span>
-              Acertaste {yo.aciertos} de {sala.total}
+              Tu puesto
+              <strong>{yo.puesto}.º</strong>
+              de {sala.participantes}
             </span>
           </div>
+        )}
+        {resumen && resumen.preguntas.length > 0 && (
+          <ol className="recorrido-ronda" aria-label="Tus respuestas">
+            {resumen.preguntas.map((p) => (
+              <li key={p.numero} className={p.acerte ? 'ronda-bien' : 'ronda-repasar'}>
+                {p.numero}
+                {p.acerte ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+                <span className="solo-lector">
+                  {p.acerte ? 'correcta' : p.mi_respuesta ? 'incorrecta' : 'sin responder'}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {destacado && (
+          <p className="logro">
+            <Star aria-hidden="true" />
+            <span>
+              Acertaste la pregunta {destacado.numero}, que solo resolvió el {destacado.porcentaje} % de la clase.
+            </span>
+          </p>
         )}
         <p className="mensaje-final">{mensajeFinal(sala)}</p>
         <Podio sala={sala} />
       </div>
       <section aria-label="Repaso">
-        <h3>Repaso</h3>
+        <h3>Para repasar</h3>
         {error ? (
           <p className="nota">No se pudo cargar el repaso. Sal de la sala y vuelve a intentarlo.</p>
         ) : !resumen ? (
@@ -256,6 +365,11 @@ function Final({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
               </details>
             ))}
           </>
+        )}
+        {tema && (
+          <button type="button" className="boton boton-principal boton-ancho" onClick={() => onPracticar(tema)}>
+            Practicar este tema
+          </button>
         )}
       </section>
     </div>

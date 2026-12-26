@@ -116,6 +116,7 @@ export interface PreguntaJugada {
 }
 
 export interface Resumen {
+  tema: number;
   participantes: number;
   preguntas: PreguntaJugada[];
 }
@@ -145,6 +146,16 @@ export function masFallada(r: Resumen): PreguntaJugada | null {
   return peor && peor.aciertos < r.participantes ? peor : null;
 }
 
+/** Lo que esta persona acertó y a la mayoría le costó: un logro concreto, sin importar su puesto. */
+export function logro(r: Resumen): { numero: number; porcentaje: number } | null {
+  if (r.participantes < 2) return null;
+  const mejor = r.preguntas
+    .filter((p) => p.acerte)
+    .reduce<PreguntaJugada | null>((m, p) => (!m || p.aciertos < m.aciertos ? p : m), null);
+  const porcentaje = mejor ? Math.round((100 * mejor.aciertos) / r.participantes) : 100;
+  return mejor && porcentaje <= 50 ? { numero: mejor.numero, porcentaje } : null;
+}
+
 /** Porcentaje de aciertos de toda la sala; quien no respondió cuenta como no acertado. */
 export function porcentajeAciertos(r: Resumen): number {
   const posibles = r.participantes * r.preguntas.length;
@@ -161,6 +172,70 @@ export function mensajeFinal(sala: Pick<Sala, 'yo' | 'ranking'>): string {
   const falta = (ranking[2]?.puntos ?? yo.puntos) - yo.puntos;
   if (falta === 0) return 'Empataste en puntos con el podio: solo te ganó la rapidez.';
   return `Estás a ${falta} ${falta === 1 ? 'punto' : 'puntos'} del podio.`;
+}
+
+// ---------------------------------------------------------------- Asistencia
+
+/** Solo para quien dicta la sección. */
+export interface Asistencia {
+  matriculados: number;
+  /** Como en el ranking; primero quien acaba de entrar. */
+  entraron: string[];
+  /** `con_cuenta` es falso si todavía no ingresó nunca a la plataforma. */
+  faltan: { nombre: string; con_cuenta: boolean }[];
+}
+
+/** Se vuelve a pedir cuando cambia el número de participantes. */
+export function useAsistencia(sb: SupabaseClient, sala: Pick<Sala, 'id' | 'participantes'>): Asistencia | null {
+  const [asistencia, setAsistencia] = useState<Asistencia | null>(null);
+  const { id, participantes } = sala;
+  useEffect(() => {
+    let vivo = true;
+    llamar(sb, 'asistencia_sala', { p_sala: id }).then(
+      (a) => vivo && setAsistencia(a as Asistencia),
+      () => {
+        /* es informativo: el conteo de la sala sigue a la vista */
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [sb, id, participantes]);
+  return asistencia;
+}
+
+// ---------------------------------------------------------------- Entrada directa
+
+/** Dirección del código QR y del enlace para el chat. */
+export const RUTA_ENTRAR = '/entrar';
+const CLAVE_ENTRADA = 'pm-entrar-sala';
+export const VIGENCIA_ENTRADA = 10 * 60_000;
+
+/** Se guarda porque el ingreso con Google o por correo vuelve a la página de inicio, a veces en otra pestaña. */
+export function recordarEntrada(ahora = Date.now()): void {
+  try {
+    localStorage.setItem(CLAVE_ENTRADA, String(ahora));
+  } catch {
+    /* sin almacenamiento, el aviso de la sala aparece igual */
+  }
+}
+
+/** ¿Llegó hace poco por el QR o el enlace? */
+export function entradaPendiente(ahora = Date.now()): boolean {
+  try {
+    const desde = Number(localStorage.getItem(CLAVE_ENTRADA));
+    return desde > 0 && ahora - desde < VIGENCIA_ENTRADA;
+  } catch {
+    return false;
+  }
+}
+
+export function olvidarEntrada(): void {
+  try {
+    localStorage.removeItem(CLAVE_ENTRADA);
+  } catch {
+    /* nada que olvidar */
+  }
 }
 
 // ---------------------------------------------------------------- Proyección
