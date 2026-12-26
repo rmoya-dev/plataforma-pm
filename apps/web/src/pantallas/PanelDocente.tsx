@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useAtras } from '../atras.ts';
 import type { Perfil } from '../datos.ts';
 import { Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
@@ -61,6 +62,7 @@ type Pestana = (typeof GRUPOS)[number]['pestanas'][number]['id'];
 /** Secciones, entregas y ejercicios para todo docente; el curso, periodos y docentes, solo para quien coordina o administra. */
 export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [pestana, setPestana] = useState<Pestana>('secciones');
+  useAtras(pestana === 'secciones' ? null : pestana, () => setPestana('secciones'));
   const esAdmin = perfil.rol === 'administrador';
   const permitido = (acceso: Acceso) =>
     acceso === 'todos' || esAdmin || (acceso === 'responsable' && perfil.responsable);

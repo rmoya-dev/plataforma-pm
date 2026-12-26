@@ -13,7 +13,7 @@
   --ok-suave: #e3f3e8;
   --error: #a83b2e;
   --pista-suave: #fbf0dc;
-  --pista-borde: #a86a12;
+  --pista-borde: #8a560c;
   --estado-pendiente: #8a5205;
   --asintota: #a8660c;
   --sobre-acento: #ffffff;
@@ -2091,7 +2091,7 @@ form > .boton {
 .modos + .fila-campos ~ .rejilla {
   margin-top: 1rem;
 }
-.grupo-entregas h4 {
+.grupo-entregas h3 {
   margin: 0;
 }
 .grupo-entregas .lista {

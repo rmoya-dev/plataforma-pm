@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Award, BookOpen, ListChecks } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAtras } from '../atras.ts';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
 import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
@@ -15,6 +16,18 @@ export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; se
   const { sb, secciones } = props;
   const [enSala, setEnSala] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<Abierto | null>(null);
+  const [pestana, setPestana] = useState<Pestana>('temas');
+  const capa = enSala !== null ? 'sala' : abierto ? 'actividad' : pestana !== 'temas' ? 'pestana' : null;
+  // En un reto en vivo «Atrás» no hace nada: un toque sin querer no debe sacar a nadie. Se sale con la X.
+  useAtras(
+    capa,
+    capa === 'sala'
+      ? null
+      : () => {
+          if (abierto) setAbierto(null);
+          else setPestana('temas');
+        },
+  );
   const altura = useRef(0);
   useEffect(() => {
     window.scrollTo(0, enSala === null ? altura.current : 0);
@@ -43,7 +56,7 @@ export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; se
         ))}
       {/* No se quita de la página: al volver de la sala, el ejercicio que estaba resolviendo sigue como lo dejó. */}
       <div className={enSala === null ? undefined : 'en-pausa'}>
-        <Contenido {...props} abierto={abierto} setAbierto={setAbierto} />
+        <Contenido {...props} abierto={abierto} setAbierto={setAbierto} pestana={pestana} setPestana={setPestana} />
       </div>
     </>
   );
@@ -69,14 +82,17 @@ function Contenido({
   secciones,
   abierto,
   setAbierto,
+  pestana,
+  setPestana,
 }: {
   sb: SupabaseClient;
   perfil: Perfil;
   secciones: Seccion[];
   abierto: Abierto | null;
   setAbierto: (a: Abierto | null) => void;
+  pestana: Pestana;
+  setPestana: (p: Pestana) => void;
 }) {
-  const [pestana, setPestana] = useState<Pestana>('temas');
   const guardado = useMemo(
     () => (abierto ? { sb, seccionId: abierto.seccionId, estudianteId: perfil.id } : null),
     [sb, abierto, perfil.id],
