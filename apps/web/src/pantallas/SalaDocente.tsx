@@ -11,11 +11,13 @@ import {
   enlaceProyeccion,
   masFallada,
   momentoDe,
+  RUTA_ENTRAR,
   seccionConSala,
   SEGUNDOS_INICIALES,
   sumarTiempo,
   terminarSala,
   TIEMPOS,
+  useAsistencia,
   useReloj,
   useResumen,
   useSala,
@@ -166,8 +168,8 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
             estudiantes en la sala.
           </p>
           <p className="nota">
-            En su inicio, cada estudiante ve el aviso «Entrar a la sala». Empieza cuando estén listos; también pueden
-            entrar después.
+            A cada estudiante con la plataforma abierta le aparece el aviso para entrar. A los demás, envíales el enlace
+            por el chat. También pueden entrar después de empezar.
           </p>
           <button
             type="button"
@@ -192,6 +194,7 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
         )
       )}
       {mensajes}
+      <Faltan sb={sb} sala={sala} />
       <button
         type="button"
         className="boton terminar-sala"
@@ -210,7 +213,7 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
 /** La proyección va en otra ventana: en el aula se pasa al proyector; en la videollamada se comparte solo esa. */
 function EnlacesSala({ seccionId }: { seccionId: string }) {
   const [copiado, setCopiado] = useState<'no' | 'si' | 'fallo'>('no');
-  const direccion = window.location.origin;
+  const direccion = window.location.origin + RUTA_ENTRAR;
   return (
     <>
       <div className="acciones enlaces-sala">
@@ -235,6 +238,26 @@ function EnlacesSala({ seccionId }: { seccionId: string }) {
         {copiado === 'fallo' && `No se pudo copiar. La dirección es ${direccion}`}
       </p>
     </>
+  );
+}
+
+/** Solo aquí: la proyección no muestra quiénes faltan. */
+function Faltan({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
+  const asistencia = useAsistencia(sb, sala);
+  if (!asistencia?.faltan.length) return null;
+  const { faltan } = asistencia;
+  return (
+    <details className="faltan">
+      <summary>{faltan.length === 1 ? 'Falta 1 estudiante' : `Faltan ${faltan.length} estudiantes`}</summary>
+      <ul>
+        {faltan.map((f, i) => (
+          <li key={i}>
+            {f.nombre}
+            {!f.con_cuenta && <span className="nota"> · nunca ingresó a la plataforma</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

@@ -54,6 +54,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 
 - [ ] Diseño visual: verlo en el celular y confirmar la ADR-0015 (colores, letras e íconos).
 - [ ] Responsable de asignatura y seguimiento a docentes: confirmar la ADR-0016 y el texto agregado al aviso de privacidad (datos de los docentes).
+- [ ] «Cómo va el curso»: confirmar los plazos. Avisa si una tarea espera nota más de 7 días y si, desde la semana 2, la mitad o más de la sección no ha ingresado.
 - [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).
 - [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.

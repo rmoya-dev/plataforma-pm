@@ -171,6 +171,129 @@
   position: relative;
 }
 
+/* ---------- Aviso de que empieza ---------- */
+.llamado {
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem 1.25rem;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  background: var(--portada);
+  color: var(--sobre-portada);
+  animation: aparecer 0.3s ease-out;
+}
+.llamado::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.llamado h2 {
+  margin: 1rem 0 0.25rem;
+  color: inherit;
+}
+.llamado p {
+  margin: 0.25rem 0;
+}
+.llamado-tema {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.llamado-error {
+  font-weight: 600;
+}
+.llamado-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--oro);
+  color: var(--sobre-oro);
+  animation: latir 1s ease-in-out 8;
+}
+.llamado-icono svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.llamado .boton {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+.llamado-entrar,
+.llamado-entrar:hover {
+  min-height: 56px;
+  margin-top: 1.25rem;
+  border-color: var(--oro);
+  background: var(--oro);
+  color: var(--sobre-oro);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.llamado-luego,
+.llamado-luego:hover {
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+.llamado .boton:focus-visible {
+  outline: 3px solid var(--sobre-portada);
+  outline-offset: 2px;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes latir {
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 14px rgb(255 255 255 / 15%);
+  }
+}
+
+.barra-sala {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem max(0.6rem, env(safe-area-inset-bottom));
+  background: var(--portada);
+  color: var(--sobre-portada);
+  font-weight: 600;
+}
+.barra-sala > svg {
+  flex: none;
+}
+.barra-sala > span {
+  flex: 1;
+  min-width: 0;
+}
+.barra-sala .boton,
+.barra-sala .boton:hover {
+  flex: none;
+  border-color: var(--oro);
+  background: var(--oro);
+  color: var(--sobre-oro);
+}
+.pagina:has(.barra-sala) {
+  padding-bottom: 6rem;
+}
+/* La calculadora sube para que la barra no la tape. */
+.pagina:has(.barra-sala) :is(.calculadora, .calculadora-abrir) {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+/* Lo que se estaba haciendo espera detrás de la sala; una gráfica necesita conservar su ancho. */
+.en-pausa {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
 /* ---------- Estudiante: celular primero ---------- */
 .pagina:has(.sala-jugando) > .cabecera,
 .pagina:has(.sala-jugando) > footer {
@@ -272,14 +395,62 @@
   background: var(--ok-suave);
 }
 .mi-resultado {
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1rem;
+  text-align: center;
   background: var(--portada);
   color: var(--sobre-portada);
 }
+.mi-resultado-titulo {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
 .mi-resultado strong {
+  display: block;
   font-family: var(--letra-titulo);
-  font-size: 3.25rem;
-  line-height: 1.15;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.recorrido-ronda {
+  list-style: none;
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+.recorrido-ronda li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.recorrido-ronda svg {
+  width: 1em;
+  height: 1em;
+}
+.ronda-bien {
+  background: var(--ok-suave);
+}
+.ronda-repasar {
+  background: var(--pista-suave);
+}
+
+.logro {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 600;
+}
+.logro svg {
+  flex: none;
+  color: var(--pista-borde);
 }
 .mensaje-final {
   text-align: center;
@@ -323,6 +494,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.faltan {
+  margin-top: 1rem;
+}
+.faltan summary {
+  font-weight: 600;
+}
+.faltan ul {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 1.25rem;
 }
 
 .por-reforzar {
@@ -417,9 +599,47 @@
 .proyeccion-espera {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 2em;
+  gap: 1.5em;
   align-items: center;
+}
+/* Mientras entran, el tema es el título de la pantalla. */
+.proyeccion:has(.proyeccion-espera) h1 {
+  font-size: 1.5em;
+  color: var(--tinta);
+}
+.proyeccion-espera p {
+  margin: 0 0 0.5em;
+}
+.proyeccion-espera .progreso {
+  height: 0.6em;
+  margin-bottom: 0.8em;
+}
+.proyeccion-nombres {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0 0 1em;
+  padding: 0;
+}
+.proyeccion-nombres li {
+  padding: 0.2em 0.7em;
+  border-radius: 10px;
+  background: var(--acento-suave);
+  font-weight: 600;
+  animation: aparecer 0.4s ease-out;
+}
+.proyeccion-entrada {
+  text-align: center;
+  font-size: 0.8em;
+}
+.proyeccion-entrada p {
+  margin: 0.4em 0 0;
+}
+@media (min-width: 45rem) {
+  .proyeccion-espera {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
 }
 .proyeccion-direccion {
   font-weight: 700;
@@ -434,7 +654,6 @@
 
 .qr {
   width: min(100%, 60vh);
-  justify-self: center;
   border-radius: 14px;
 }
 .qr-fondo {
@@ -488,12 +707,28 @@
   max-width: 34em;
   text-align: center;
 }
+.proyeccion-cierre {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: 1.5em;
+  align-items: center;
+}
+.proyeccion-final .por-reforzar {
+  padding: 0.75em 1em;
+  text-align: start;
+  font-size: 0.8em;
+  color: var(--tinta);
+}
+.proyeccion-final .por-reforzar p {
+  margin: 0.4em 0;
+}
 .proyeccion-final .fila-puesto {
   text-align: start;
   font-size: 0.85em;
 }
 .proyeccion-final .podio-nombre {
-  font-size: 1.3em;
+  font-size: 1.15em;
+  white-space: nowrap;
 }
 
 /* El cierre se celebra: fondo de la portada, en claro y en oscuro. */
@@ -513,7 +748,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .podio-base {
+  .podio-base,
+  .llamado,
+  .llamado-icono,
+  .proyeccion-nombres li {
     animation: none;
   }
   .resuelta-barra,
