@@ -1,4 +1,5 @@
 export * from './avance.ts';
+export * from './calculadora.ts';
 export * from './contenido.ts';
 export * from './evaluar.ts';
 export * from './mezclar.ts';

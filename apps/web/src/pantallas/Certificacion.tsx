@@ -27,6 +27,7 @@ import type { PaqueteCertificacion } from '../../../../content/tipos.ts';
 import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardado } from '../certificaciones.ts';
 import type { Tema } from '../temas.ts';
 import { AyudaReto, TeoriaFase } from './AyudaReto.tsx';
+import { Calculadora } from './Calculadora.tsx';
 import { Constancias } from './Constancias.tsx';
 import { LaboratorioFase } from './LaboratorioFase.tsx';
 import { RetoCertificacion, type Intentos } from './RetoCertificacion.tsx';
@@ -411,6 +412,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
           )}
         </div>
       </div>
+      <Calculadora flotante conPasar />
     </section>
   );
 }

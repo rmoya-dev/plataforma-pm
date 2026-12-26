@@ -118,6 +118,13 @@ test.describe('retos relámpago en vivo (H3)', () => {
       const barra = p1.getByRole('complementary', { name: 'Reto en vivo' });
       await expect(barra).toBeInViewport();
       await foto(p1, 'estudiante-0-barra');
+      // La barra no tapa la calculadora de la certificación: ni el botón ni la ventana.
+      await p1.getByRole('button', { name: 'Calculadora', exact: true }).click();
+      const flotante = p1.getByRole('dialog', { name: 'Calculadora' });
+      const [abajo, borde] = [await flotante.boundingBox(), await barra.boundingBox()];
+      expect((abajo?.y ?? 0) + (abajo?.height ?? Infinity)).toBeLessThanOrEqual(borde?.y ?? 0);
+      await expect(flotante).toBeInViewport({ ratio: 1 });
+      await flotante.getByRole('button', { name: 'Cerrar la calculadora' }).click();
       await barra.getByRole('button', { name: 'Entrar' }).click();
       await expect(p1.getByText('Ya estás en la sala.')).toBeVisible();
       await expect(p1.getByText('Rosa Q.')).toBeVisible();
@@ -150,6 +157,13 @@ test.describe('retos relámpago en vivo (H3)', () => {
       const enviar = p1.getByRole('button', { name: 'Enviar respuesta' });
       await expect(enviar).toBeInViewport({ timeout: 15_000 });
       await foto(p1, 'estudiante-2-pregunta');
+      await p1.getByRole('button', { name: 'Calculadora', exact: true }).click();
+      const calculadora = p1.getByRole('dialog', { name: 'Calculadora' });
+      await expect(calculadora).toBeInViewport({ ratio: 1 });
+      await expect(calculadora.getByRole('button', { name: 'Pasar a mi respuesta' })).toHaveCount(0);
+      await foto(p1, 'estudiante-2-calculadora');
+      await p1.keyboard.press('Escape');
+      await expect(calculadora).toBeHidden();
       await p1.getByText('Ver pista').click();
       await expect(p1.getByText('Compara la base')).toBeVisible();
       await expect(enviar, 'el botón sigue a la vista con la pista abierta').toBeInViewport();
