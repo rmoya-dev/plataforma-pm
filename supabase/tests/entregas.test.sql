@@ -1,6 +1,6 @@
 -- Pruebas de entregas y calificación (H5). Usan la semilla ficticia de supabase/seed.sql.
 begin;
-select plan(42);
+select plan(46);
 
 \set admin '''a0000000-0000-4000-8000-000000000001'''
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
@@ -137,6 +137,30 @@ select throws_ok(
   format($$ select public.entregar('10000000-0000-4000-8000-000000000001', %L, array[%L]) $$, :secA, pg_temp.ruta(:ana, 1)),
   '42501', 'ya_calificada', 'con nota, ya no cambia las fotos');
 select is(public.confirmar_entregas(array(select id from public.entregas)), 0, 'ni hace falta confirmar');
+reset role;
+
+-- ---------------------------------------------------------------- Eliminar un ejercicio ya entregado
+select pg_temp.como(:doc1);
+set local role authenticated;
+select is_empty($$ delete from public.ejercicios where id = '10000000-0000-4000-8000-000000000001' returning id $$,
+  'un docente no elimina ejercicios del banco base');
+reset role;
+select pg_temp.como(:admin);
+set local role authenticated;
+select isnt_empty($$ delete from public.ejercicios where id = '10000000-0000-4000-8000-000000000001' returning id $$,
+  'la administradora sí');
+reset role;
+select pg_temp.como(:ana);
+set local role authenticated;
+select results_eq('select ejercicio_id, enunciado, nota::int from public.entregas',
+  $$ values (null::uuid, 'Enunciado original'::text, 16) $$, 'la entrega conserva el enunciado y la nota');
+reset role;
+insert into public.ejercicios (id, docente_id, tema, titulo, enunciado, preguntas)
+values ('10000000-0000-4000-8000-000000000009', :doc1, 1, 'Propio', 'E', array['a) Una']);
+select pg_temp.como(:doc1);
+set local role authenticated;
+select isnt_empty($$ delete from public.ejercicios where id = '10000000-0000-4000-8000-000000000009' returning id $$,
+  'un docente elimina los suyos');
 reset role;
 
 select * from finish();

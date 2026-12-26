@@ -66,6 +66,79 @@ export function separarBanco(
   };
 }
 
+/** `propio`: lo agregó el docente. `version`: su cambio a uno del banco base. */
+export type Origen = 'base' | 'propio' | 'version';
+
+export const NOMBRE_ORIGEN: Record<Origen, string> = {
+  base: 'Banco base',
+  propio: 'Tuyo',
+  version: 'Tu versión',
+};
+
+export function origenDe(e: Ejercicio): Origen {
+  if (e.docente_id === null) return 'base';
+  return e.reemplaza ? 'version' : 'propio';
+}
+
+/** Lo que el docente debe saber antes de borrar. `entregas`: las que puede ver de ese ejercicio. */
+export function avisoDeEliminar(e: Ejercicio, entregas: number): string {
+  const partes = [`Vas a eliminar «${e.titulo}» y su clave de respuestas. No se puede deshacer.`];
+  if (e.docente_id === null) partes.push('Es del banco base: desaparecerá para todos los docentes.');
+  if (entregas > 0)
+    partes.push(
+      `Ya tiene ${entregas === 1 ? '1 entrega, que se conserva' : `${entregas} entregas, que se conservan`} con su nota, pero calificarás sin la clave. Si solo quieres retirarlo, usa «Ocultar».`,
+    );
+  return [...partes, '¿Eliminar?'].join('\n\n');
+}
+
+/** Antes de borrar varios. `excluidos`: los elegidos que no se pueden borrar así. */
+export function avisoDeEliminarVarios(cuantos: number, conEntregas: number, excluidos: number): string {
+  const partes = [
+    `Vas a eliminar ${cuantos === 1 ? '1 ejercicio tuyo' : `${cuantos} ejercicios tuyos`} con su clave de respuestas. No se puede deshacer.`,
+  ];
+  if (conEntregas > 0)
+    partes.push(
+      `${conEntregas === 1 ? '1 ya tiene' : `${conEntregas} ya tienen`} entregas: se conservan con su nota, pero calificarás sin la clave.`,
+    );
+  if (excluidos > 0)
+    partes.push(
+      `${excluidos === 1 ? '1 no se eliminará' : `${excluidos} no se eliminarán`} porque no los agregaste tú.`,
+    );
+  return [...partes, '¿Eliminar?'].join('\n\n');
+}
+
+const PARECIDO_MINIMO = 0.85;
+
+function palabrasDe(e: ContenidoEjercicio): Set<string> {
+  return new Set(normalizar(e.enunciado).match(/[\p{L}\p{N}]+/gu) ?? []);
+}
+
+/**
+ * Para cada ejercicio nuevo, el título de otro casi igual, del banco o de los nuevos anteriores.
+ * Es solo un aviso: una variante con otros datos también se parece.
+ */
+export function buscarRepetidos(
+  nuevos: readonly ContenidoEjercicio[],
+  existentes: readonly ContenidoEjercicio[],
+): (string | null)[] {
+  const vistos = existentes.map((e) => ({ titulo: e.titulo, clave: normalizar(e.titulo), palabras: palabrasDe(e) }));
+  return nuevos.map((e) => {
+    const clave = normalizar(e.titulo);
+    const palabras = palabrasDe(e);
+    const igual = vistos.find((v) => {
+      if (clave && v.clave === clave) return true;
+      const menor = Math.min(v.palabras.size, palabras.size);
+      const mayor = Math.max(v.palabras.size, palabras.size);
+      if (menor === 0 || menor / mayor < PARECIDO_MINIMO) return false;
+      let comunes = 0;
+      for (const p of palabras) if (v.palabras.has(p)) comunes++;
+      return comunes / (v.palabras.size + palabras.size - comunes) >= PARECIDO_MINIMO;
+    });
+    vistos.push({ titulo: e.titulo, clave, palabras });
+    return igual ? igual.titulo || 'Sin título' : null;
+  });
+}
+
 /** Busca todas las palabras, sin importar tildes ni mayúsculas, en lo que lee el estudiante. */
 export function coincideBusqueda(e: ContenidoEjercicio, busqueda: string): boolean {
   const texto = normalizar([e.titulo, e.enunciado, ...e.preguntas, e.referencia].join('\n'));

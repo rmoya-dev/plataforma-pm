@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  avisoDeEliminar,
+  avisoDeEliminarVarios,
+  buscarRepetidos,
+  origenDe,
   avisosDeFormulas,
   CLAVE_VACIA,
   coincideBusqueda,
@@ -161,6 +165,19 @@ describe('separarBanco', () => {
     expect(r.visibles.map((e) => e.id)).toEqual(['mia', 'b']);
     expect(r.ocultos.map((e) => e.id)).toEqual(['oculto']);
   });
+
+  it('distingue el banco base, lo propio y la versión propia', () => {
+    expect([ej('a'), ej('b', { docente_id: 'd' }), ej('c', { docente_id: 'd', reemplaza: 'a' })].map(origenDe)).toEqual(
+      ['base', 'propio', 'version'],
+    );
+  });
+
+  it('avisa a quién afecta eliminar y qué pasa con las entregas', () => {
+    const propio = ej('mío', { docente_id: 'd' });
+    expect(avisoDeEliminar(propio, 0)).not.toMatch(/entrega|docentes/);
+    expect(avisoDeEliminar(propio, 2)).toContain('2 entregas, que se conservan');
+    expect(avisoDeEliminar(ej('común'), 0)).toContain('para todos los docentes');
+  });
 });
 
 const EJEMPLO: ContenidoEjercicio = {
@@ -209,4 +226,31 @@ describe('avisosDeFormulas', () => {
     expect(avisosDeFormulas(['x^2'])).toHaveLength(1);
     expect(avisosDeFormulas(['cuesta $5'])).toHaveLength(1);
   });
+});
+
+describe('buscarRepetidos', () => {
+  const con = (titulo: string, enunciado: string): ContenidoEjercicio => ({ ...EJEMPLO, titulo, enunciado });
+  const LARGO = 'Un estudio jurídico atiende 40 casos por mes y cada uno cuesta 120 soles en trámites';
+
+  it('avisa por el título o por un enunciado casi igual, en el banco o en lo recién pegado', () => {
+    const banco = [con('Costos del estudio', LARGO)];
+    const nuevos = [
+      con('COSTOS DEL ESTUDIO.', 'Otro caso'),
+      con('Nuevo', `${LARGO}.`),
+      con('Distinto', 'Una psicóloga registra la ansiedad de su paciente'),
+      con('Distinto', 'Tercer texto sin relación'),
+    ];
+    expect(buscarRepetidos(nuevos, banco)).toEqual(['Costos del estudio', 'Costos del estudio', null, 'Distinto']);
+  });
+
+  it('no confunde ejercicios sin título ni enunciado', () => {
+    expect(buscarRepetidos([con('', ''), con('', '')], [])).toEqual([null, null]);
+  });
+});
+
+it('al eliminar varios avisa las entregas y lo que no se borrará', () => {
+  expect(avisoDeEliminarVarios(2, 0, 0)).not.toMatch(/entregas|agregaste/);
+  const t = avisoDeEliminarVarios(3, 1, 2);
+  expect(t).toContain('1 ya tiene entregas');
+  expect(t).toContain('2 no se eliminarán');
 });
