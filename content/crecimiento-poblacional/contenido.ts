@@ -125,10 +125,10 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Cuál fue el error?',
               opciones: [
-                { clave: 'a', texto: 'El exponente debía contar trimestres: 2 años son 8 trimestres' },
-                { clave: 'b', texto: 'La base debía ser 25' },
-                { clave: 'c', texto: 'Debía sumar 50 % en total' },
-                { clave: 'd', texto: 'No hay error' },
+                { clave: 'a', texto: 'El exponente debía contar trimestres, no años' },
+                { clave: 'b', texto: 'La base debía ser 25, en lugar de 1.25' },
+                { clave: 'c', texto: 'Debía sumar 50 %: 25 % por cada año' },
+                { clave: 'd', texto: 'No hay error: 2 años, exponente 2' },
               ],
             },
           ],
@@ -174,7 +174,7 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Es correcta su conclusión?',
               opciones: [
-                { clave: 'a', texto: 'No: el 3 % se aplica sobre lo que queda, así que la pérdida es cada vez menor' },
+                { clave: 'a', texto: 'No: cada año el 3 % sale de una cantidad menor' },
                 { clave: 'b', texto: 'Sí: pierde 3 % por cada año' },
                 { clave: 'c', texto: 'Sí, pero solo si la población inicial es de 100' },
                 { clave: 'd', texto: 'No: la población crecerá' },
@@ -195,9 +195,9 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué patrón sigue este modelo?',
               opciones: [
-                { clave: 'a', texto: 'Crece sin límite' },
+                { clave: 'a', texto: 'Crece cada vez más, sin límite' },
                 { clave: 'b', texto: 'Crece y se estabiliza en un tope' },
-                { clave: 'c', texto: 'Decae hacia cero' },
+                { clave: 'c', texto: 'Decae poco a poco hacia cero' },
               ],
             },
             {
@@ -215,8 +215,8 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué dice el modelo sobre la exigencia del contrato?',
               opciones: [
                 { clave: 'a', texto: 'No llegó a $9\\,000$, aunque le faltó muy poco' },
-                { clave: 'b', texto: 'Superó los $10\\,000$ peces' },
-                { clave: 'c', texto: 'Llegó exactamente a $9\\,000$' },
+                { clave: 'b', texto: 'Cumplió: superó los $10\\,000$ peces' },
+                { clave: 'c', texto: 'Cumplió: llegó exactamente a $9\\,000$' },
               ],
             },
             {

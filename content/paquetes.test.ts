@@ -52,7 +52,7 @@ function combinaciones(l: Laboratorio): Record<string, number>[] {
 it('hay una certificación por tema', () => expect(claves).toHaveLength(14));
 
 describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave, paquete) => {
-  const { contenido, respuestas, teoria, graficas, laboratorios } = paquete;
+  const { contenido, respuestas, teoria, graficas, laboratorios, laboratoriosReto = {}, apoyos, despejes } = paquete;
   const retos = contenido.fases.flatMap((f) => f.retos);
 
   it('la carpeta, el contenido y las respuestas encajan', () => {
@@ -61,8 +61,8 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
   });
 
   it('es corta, termina en un caso final y el último nivel pide todos los XP', () => {
-    expect(retos.length).toBeGreaterThanOrEqual(6);
-    expect(retos.length).toBeLessThanOrEqual(10);
+    // El inicio del estudiante muestra «n de 9 retos» (RETOS_POR_CERTIFICACION).
+    expect(retos).toHaveLength(9);
     expect(resumirAvance(totalesPorFase(contenido), {}).xpMaximo).toBe(contenido.niveles.at(-1)?.xpMinimo);
     const jefe = retos.at(-1);
     expect(jefe?.jefe).toBe(true);
@@ -87,7 +87,7 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
 
   it('los textos no tienen fórmulas crudas', () => {
     const textos: string[] = [];
-    JSON.stringify([contenido, respuestas, teoria], (_, v: unknown) => {
+    JSON.stringify([contenido, respuestas, teoria, apoyos], (_, v: unknown) => {
       if (typeof v === 'string') textos.push(v);
       return v;
     });
@@ -104,8 +104,9 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
 
   it('los laboratorios funcionan en todo su recorrido', () => {
     expect(Object.keys(laboratorios).length).toBeGreaterThan(0);
-    for (const [fase, l] of Object.entries(laboratorios)) {
-      expect(contenido.fases.map((f) => f.clave)).toContain(fase);
+    expect(contenido.fases.map((f) => f.clave)).toEqual(expect.arrayContaining(Object.keys(laboratorios)));
+    expect(retos.map((r) => r.clave)).toEqual(expect.arrayContaining(Object.keys(laboratoriosReto)));
+    for (const [fase, l] of Object.entries({ ...laboratorios, ...laboratoriosReto })) {
       const formas = new Set<string>();
       for (const v of combinaciones(l)) {
         const dicho = [
@@ -115,6 +116,8 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
         ];
         expect(dicho.flatMap(crudo)).toEqual([]);
         expect(dicho.join(' '), JSON.stringify(v)).not.toMatch(/--|\+-|\+\+/);
+        for (const b of l.barras?.(v) ?? [])
+          for (const p of b.partes) expect(p.valor, `${b.nombre} ${JSON.stringify(v)}`).toBeGreaterThanOrEqual(0);
         const d = l.dibujo?.(v);
         if (d) formas.add([d.trazos.length, d.guias?.length, d.puntos?.length, d.x, d.y].join('|'));
       }
@@ -136,6 +139,36 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
       expect(formas.size).toBeLessThanOrEqual(1);
       const inicial = l.dibujo?.(Object.fromEntries(l.parametros.map((p) => [p.clave, p.inicial])));
       if (inicial) revisarDibujo(inicial);
+    }
+  });
+
+  it('la ayuda por reto está completa y no da la respuesta', () => {
+    if (!apoyos) return;
+    expect(Object.keys(apoyos)).toEqual(retos.map((r) => r.clave));
+    for (const reto of retos) {
+      const textos = JSON.stringify(apoyos[reto.clave]);
+      expect(apoyos[reto.clave]?.ejemplo.pasos.length).toBeGreaterThanOrEqual(3);
+      for (const paso of reto.pasos as readonly Paso[]) {
+        const c = respuestas.retos[reto.clave]?.pasos[paso.clave];
+        if (paso.tipo === 'opciones' && c?.tipo === 'opciones') {
+          const correcta = paso.opciones.find((o) => o.clave === c.correcta)?.texto ?? '';
+          expect(textos.includes(JSON.stringify(correcta).slice(1, -1)), `${reto.clave}/${paso.clave}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('las ecuaciones para despejar dan un entero distinto de la respuesta del reto', () => {
+    for (const [reto, lista] of Object.entries(despejes ?? {})) {
+      const valores = Object.values(respuestas.retos[reto]?.pasos ?? {}).flatMap((p) =>
+        p.tipo === 'numero' ? [p.valor] : [],
+      );
+      expect(valores.length).toBeGreaterThan(0);
+      for (const { a, b, c, d } of lista) {
+        const x = (d - b) / (a - c);
+        expect(Number.isInteger(x)).toBe(true);
+        expect(valores).not.toContain(x);
+      }
     }
   });
 

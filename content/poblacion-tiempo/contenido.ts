@@ -219,8 +219,8 @@ export const contenido: Certificacion = {
               enunciado: '¿Cumple el contrato?',
               opciones: [
                 { clave: 'a', texto: 'No: llega después del cuarto año' },
-                { clave: 'b', texto: 'No: 8 000 supera el tope' },
-                { clave: 'c', texto: 'Sí, por muy poco: llega antes de que termine el cuarto año' },
+                { clave: 'b', texto: 'No: 8 000 peces superan el tope' },
+                { clave: 'c', texto: 'Sí: llega antes de terminar el cuarto año' },
               ],
             },
           ],

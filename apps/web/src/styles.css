@@ -1670,6 +1670,299 @@ form > .boton {
   margin-top: 1rem;
 }
 
+/* Inicio del estudiante */
+.menu-estudiante {
+  margin-top: 1rem;
+  border: 1px solid var(--borde);
+}
+.menu-estudiante button {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.menu-estudiante button[aria-current] {
+  background: var(--superficie);
+  color: var(--acento);
+  font-weight: 700;
+  box-shadow: var(--sombra);
+}
+.siguiente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-color: var(--acento);
+}
+.siguiente h2 {
+  margin: 0;
+}
+.siguiente p {
+  margin: 0.2rem 0 0;
+}
+.casilla-confirmado {
+  background: var(--acento-suave);
+  border: 2px solid var(--acento);
+}
+.casilla-entregado {
+  border-style: dashed;
+}
+.confirmar {
+  border-color: var(--acento);
+}
+.confirmar h3 {
+  margin-top: 0;
+}
+
+/* Calificar */
+.grupo-entregas {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+.modos + .fila-campos ~ .rejilla {
+  margin-top: 1rem;
+}
+.grupo-entregas h4 {
+  margin: 0;
+}
+.grupo-entregas .lista {
+  margin-top: 0.5rem;
+}
+.fila-entrega {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie-suave);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fila-entrega:hover {
+  border-color: var(--acento);
+}
+.fila-entrega:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.fila-entrega > strong,
+.fila-entrega > .lucide {
+  flex: none;
+  color: var(--acento);
+}
+.sin-confirmar {
+  white-space: nowrap;
+  color: var(--pista-borde);
+  font-weight: 700;
+}
+.notas-rapidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.notas-rapidas button {
+  min-width: 44px;
+  padding: 0 0.4rem;
+}
+
+/* Partes del reto. En el celular se ve una; en pantallas anchas, la ayuda queda junto al reto. */
+.modos-3,
+.partes {
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+}
+.partes {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0.75rem 0 0;
+  border: 1px solid var(--borde);
+}
+.partes button {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.reto-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.reto-cabecera h3 {
+  margin: 0.15rem 0 0;
+}
+.ayuda-nav {
+  display: none;
+  margin-top: 0;
+}
+/* No se quita de la página: una gráfica necesita su ancho para dibujarse. */
+@media (max-width: 59.99rem) {
+  .viendo-reto .columna-ayuda,
+  .viendo-ayuda .columna-reto {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding-block: 0;
+    border-block: 0;
+  }
+}
+.solo-angosto,
+.reto-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.solo-angosto > .boton,
+.reto-pie > .boton {
+  flex: 1 1 auto;
+}
+.reto-pie > .boton-principal {
+  flex-grow: 3;
+}
+.comprobar {
+  margin-top: 0.75rem;
+}
+.alternativa-marcada {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  box-shadow: inset 0 0 0 1px var(--acento);
+}
+
+.apoyo-titulo {
+  font-size: 1.1rem;
+  margin-top: 0;
+}
+.ejemplo {
+  padding: 0.75rem 1rem 1rem;
+  border-radius: 12px;
+  background: var(--superficie-suave);
+}
+.ejemplo > :first-child {
+  margin-top: 0;
+}
+.ejemplo-titulo {
+  color: var(--acento);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.ejemplo-pasos {
+  padding-left: 1.4rem;
+}
+.ejemplo-pasos li + li {
+  margin-top: 0.4rem;
+}
+
+/* Laboratorios: barras, rectángulo y despeje */
+.barras {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.barras-nombre {
+  display: block;
+  font-weight: 700;
+}
+.barras-riel {
+  display: flex;
+  height: 2.2rem;
+  margin: 0.3rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--superficie-suave);
+}
+.barras-base {
+  background: var(--acento);
+}
+.barras-extra {
+  background: var(--trazo-2);
+}
+.barras-resta {
+  background: repeating-linear-gradient(45deg, var(--error) 0 3px, var(--superficie) 3px 8px);
+}
+.barras-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  font-size: 0.9rem;
+}
+.barras-dato::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border-radius: 3px;
+  background: var(--acento);
+}
+.barras-dato-extra::before {
+  background: var(--trazo-2);
+}
+.barras-dato-resta::before {
+  background: repeating-linear-gradient(45deg, var(--error) 0 2px, var(--superficie) 2px 4px);
+}
+.rectangulo {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
+}
+.rectangulo text {
+  fill: var(--tinta);
+  font-size: 6px;
+  font-weight: 700;
+}
+.rectangulo-area {
+  fill: var(--acento-suave);
+  stroke: var(--acento);
+  stroke-width: 1.5;
+}
+.rectangulo-punto {
+  fill: var(--acento);
+}
+.rectangulo-toque {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.despeje {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--superficie-suave);
+  text-align: center;
+  font-size: 1.15rem;
+}
+.despeje .nota {
+  display: block;
+  margin: 0.4rem 0 0.1rem;
+}
+.despeje ~ form + .acciones,
+.despeje ~ .aviso + .acciones {
+  margin-top: 0.75rem;
+}
+.con-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+.con-x input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
 @media (max-width: 30rem) {
   /* Queda el ícono; el nombre lo sigue leyendo el lector de pantalla. */
   .boton-salir span {
@@ -1678,6 +1971,13 @@ form > .boton {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .menu-estudiante button,
+  .partes button {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.35rem 0.1rem;
+    font-size: 0.85rem;
   }
   .cabecera {
     flex-wrap: wrap;
@@ -1713,7 +2013,7 @@ form > .boton {
 }
 
 @media (min-width: 60rem) {
-  .pagina:has(.recorrido, .menu-docente, .inicio-estudiante, .cuestionario) {
+  .pagina:has(.recorrido, .menu-docente, .menu-estudiante, .cuestionario) {
     max-width: 72rem;
   }
   .rejilla {
@@ -1808,6 +2108,13 @@ form > .boton {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
+  }
+  .partes,
+  .solo-angosto {
+    display: none;
+  }
+  .ayuda-nav {
+    display: grid;
   }
   .columnas .grafica-lienzo {
     height: 16rem;

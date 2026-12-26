@@ -121,6 +121,17 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [x] «Predice y comprueba»: el estudiante marca por dónde pasará la curva antes de verla, en 12 de los 14 temas (25/12/2026)
 - [ ] La responsable elige las siguientes innovaciones
 - [x] Barrido de todas las pestañas a partir de la primera prueba de la responsable: ruta del docente, alta manual de estudiantes, fechas a la vista, ejercicios tipo cuestionario, avance por ejercicio y modo claro u oscuro (25/12/2026)
+- [x] Segunda prueba de la responsable, tema 1 y tareas (25/12/2026):
+  - [x] Certificación por partes: «Aprende», «Laboratorio» y «Tu reto», con anterior y siguiente siempre visibles
+  - [x] Tema 1 como modelo: ayuda propia por reto con ejemplo resuelto, y laboratorios que siguen la pregunta (terreno, porcentajes, impuesto, ganancia, despeje y depreciación)
+  - [x] Contra las respuestas al azar: elegir y comprobar, espera creciente tras un error y alternativas de largo parecido
+  - [x] La factura pregunta primero si el cálculo es correcto y después pide el valor
+  - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
+  - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
+  - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
+- [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
+- [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
+- [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
 - [ ] Llevar el diseño a la sala de retos en marcha (pregunta, resultados y ranking)
 

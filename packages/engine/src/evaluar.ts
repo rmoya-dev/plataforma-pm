@@ -22,6 +22,14 @@ export type Resultado =
 
 const FALLOS_PARA_PISTA = 2;
 
+/**
+ * Segundos de espera antes de volver a elegir. Probar alternativas al azar tarda más que leer la pista.
+ * Un número escrito no se adivina, así que no espera.
+ */
+export function pausaTrasFallo(tipo: Paso['tipo'], fallos: number): number {
+  return tipo === 'numero' ? 0 : Math.min(10 * fallos, 30);
+}
+
 export function evaluarPaso(paso: Paso, clave: ClavePaso, respuesta: Respuesta, fallosPrevios = 0): Resultado {
   const correcta: Resultado = { estado: 'correcta', explicacion: clave.explicacion };
   const incorrecta = (errores: readonly string[] = []): Resultado => ({

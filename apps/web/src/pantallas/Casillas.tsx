@@ -1,9 +1,10 @@
-import { Check, Clock, ImageUp } from 'lucide-react';
+import { Check, Clock, ImageUp, Lock } from 'lucide-react';
 import type { EstadoEjercicio } from '../entregas.ts';
 
 const TEXTO: Record<EstadoEjercicio, string> = {
   pendiente: 'sin entregar',
-  entregado: 'entregado, espera nota',
+  entregado: 'enviado, sin confirmar',
+  confirmado: 'confirmado, espera nota',
   calificado: 'calificado',
 };
 
@@ -36,7 +37,15 @@ export function Casillas({
             onClick={() => onElegir(i)}
           >
             {i + 1}
-            {porEnviar ? <ImageUp /> : e === 'calificado' ? <Check /> : e === 'entregado' ? <Clock /> : null}
+            {porEnviar ? (
+              <ImageUp />
+            ) : e === 'calificado' ? (
+              <Check />
+            ) : e === 'confirmado' ? (
+              <Lock />
+            ) : e === 'entregado' ? (
+              <Clock />
+            ) : null}
           </button>
         );
       })}

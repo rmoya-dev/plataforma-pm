@@ -2,10 +2,10 @@
 begin;
 select plan(3);
 
-select is(public.version_esquema(), 12, 'la versión del esquema es 12');
+select is(public.version_esquema(), 13, 'la versión del esquema es 13');
 
 set local role anon;
-select is(public.version_esquema(), 12, 'un visitante anónimo puede leer la versión');
+select is(public.version_esquema(), 13, 'un visitante anónimo puede leer la versión');
 -- RLS sin políticas: la consulta no falla, pero no devuelve ninguna fila.
 select is_empty(
   'select * from public.meta_esquema',

@@ -141,7 +141,7 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué se le escapó?',
               opciones: [
-                { clave: 'a', texto: 'La solución $x=0$, que se pierde al dividir entre $x$' },
+                { clave: 'a', texto: 'La solución $x=0$' },
                 { clave: 'b', texto: 'La solución $x=-5$' },
                 { clave: 'c', texto: 'Debía responder $x=25$' },
                 { clave: 'd', texto: 'Nada: la respuesta está completa' },

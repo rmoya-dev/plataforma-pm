@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClavePaso, Paso } from './contenido.ts';
 import { CLAVE_EJEMPLO, EJEMPLO } from './ejemplo.fixture.ts';
-import { evaluarPaso } from './evaluar.ts';
+import { evaluarPaso, pausaTrasFallo } from './evaluar.ts';
 import { leerNumero } from './numeros.ts';
 
 function buscar(reto: string): [Paso, ClavePaso] {
@@ -77,4 +77,10 @@ describe('evaluarPaso', () => {
     expect(evaluarPaso(paso, clave, { tipo: 'numero', texto: '2' }).estado).toBe('invalida');
     expect(() => evaluarPaso(paso, buscar('a2')[1], { tipo: 'opciones', opcion: 'y' })).toThrow(TypeError);
   });
+});
+
+it('probar al azar cuesta cada vez más; un número escrito no espera', () => {
+  expect([1, 2, 3, 4].map((n) => pausaTrasFallo('opciones', n))).toEqual([10, 20, 30, 30]);
+  expect(pausaTrasFallo('clasificar', 1)).toBe(10);
+  expect(pausaTrasFallo('numero', 3)).toBe(0);
 });

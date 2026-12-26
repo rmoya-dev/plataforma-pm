@@ -191,7 +191,7 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'Tiene razón: el bienestar siempre sube' },
                 { clave: 'b', texto: 'El máximo es 6 con 0 sesiones' },
-                { clave: 'c', texto: 'El máximo es 10 con 2 sesiones; con más, el puntaje baja' },
+                { clave: 'c', texto: 'El máximo es 10 con 2 sesiones' },
                 { clave: 'd', texto: 'El máximo es 20, el tope de la escala' },
               ],
             },
@@ -235,7 +235,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué dices de la propuesta de S/ 500?',
               opciones: [
                 { clave: 'a', texto: 'Conviene: a mayor renta, mayor ingreso' },
-                { clave: 'b', texto: 'No conviene: ingresarían S/ 20 000, menos que el máximo' },
+                { clave: 'b', texto: 'No conviene: ingresarían S/ 20 000' },
                 { clave: 'c', texto: 'Conviene: ingresarían S/ 25 000' },
               ],
             },
