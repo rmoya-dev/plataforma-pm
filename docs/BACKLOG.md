@@ -155,6 +155,8 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [x] Aplicar el esquema v12 en el servidor de ensayo y comprobar versión, lista de 14 temas y permisos (25/12/2026)
 - [ ] Revisión de ese contenido por la responsable → `docs/POR_REVISAR.md` (lista única)
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
+- [x] H6 — Pestaña «Clase», que reemplaza a «Certificaciones»: temas por unidad y semana, abrir, cerrar y proyectar, y avance por estudiante que se actualiza solo (25/12/2026)
+- [ ] H6 — Probar «Clase» con una sección real; después, decidir si el docente habilita cada fase para que nadie se adelante
 - [ ] H6 — Panel docente y registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
 
 ## Por aportar por la responsable
