@@ -84,6 +84,11 @@ test.describe('administración (H1)', () => {
     });
     const lista = page.getByRole('list', { name: 'Docentes', exact: true });
     const ficha = (correo: string) => lista.locator(':scope > li').filter({ hasText: correo });
+    // Espera la portada: recargar antes interrumpe el cierre de sesión.
+    const salir = async () => {
+      await page.getByRole('button', { name: 'Salir' }).click();
+      await expect(page.getByRole('heading', { name: 'Ingresa con tu correo institucional' })).toBeVisible();
+    };
     try {
       await ingresar(page, admin.correo);
       await aceptarAvisoSiAparece(page);
@@ -105,7 +110,7 @@ test.describe('administración (H1)', () => {
       await expect(page.getByRole('alert')).toContainText('un periodo que no ha terminado');
       expect(errores.filter((e) => !e.includes('409'))).toEqual([]);
       errores.length = 0;
-      await page.getByRole('button', { name: 'Salir' }).click();
+      await salir();
 
       // El responsable: sin «Periodos», sin roles y con los totales de su periodo.
       await ingresar(page, responsable.correo);
@@ -120,7 +125,7 @@ test.describe('administración (H1)', () => {
       await expect(page.getByLabel('Rol', { exact: true })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Cerrar acceso' })).toHaveCount(0);
       await revisarPagina(page);
-      await page.getByRole('button', { name: 'Salir' }).click();
+      await salir();
 
       // Al cerrar el acceso, pasa a la lista de cerrados y conserva su historial.
       await ingresar(page, admin.correo);
