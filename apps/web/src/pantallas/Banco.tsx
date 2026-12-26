@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Library, Sparkles, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   cargarBanco,
+  contarEntregas,
+  eliminarEjercicio,
   guardarEjercicio,
   guardarVarios,
   ocultarEjercicio,
@@ -12,10 +14,13 @@ import {
 } from '../banco.ts';
 import type { Perfil } from '../datos.ts';
 import {
+  avisoDeEliminar,
   coincideBusqueda,
   copiaDeEjercicio,
   NOMBRE_DIFICULTAD,
+  NOMBRE_ORIGEN,
   nombreCarreraEjercicio,
+  origenDe,
   separarBanco,
   type CarreraEjercicio,
   type ContenidoEjercicio,
@@ -32,6 +37,7 @@ type Vista =
   | { tipo: 'formulario'; ejercicio: Ejercicio | null; inicial?: ContenidoEjercicio }
   | { tipo: 'pegar'; conIA: boolean };
 type FiltroCarrera = CarreraEjercicio | 'todas';
+type FiltroOrigen = 'todos' | 'mios' | 'base';
 
 /** Mismo ancho en que styles.css pone la lista y el detalle en una sola columna. */
 const UNA_COLUMNA = '(max-width: 59.99rem)';
@@ -43,6 +49,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [vista, setVista] = useState<Vista>({ tipo: 'lista' });
   const [tema, setTema] = useState(1);
   const [carrera, setCarrera] = useState<FiltroCarrera>('todas');
+  const [origen, setOrigen] = useState<FiltroOrigen>('todos');
   const [busqueda, setBusqueda] = useState('');
   /** Vacío: en computadora se muestra el primero; en celular, solo la lista. */
   const [elegido, setElegido] = useState<string | null>(null);
@@ -106,8 +113,26 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     setTema(datos.tema);
     setBusqueda('');
     if (datos.carrera && carrera !== datos.carrera) setCarrera('todas');
+    if (origen === (destino.base || (original?.docente_id === null && enBase) ? 'mios' : 'base')) setOrigen('todos');
     setElegido(id);
     terminar('Ejercicio guardado.');
+  }
+
+  async function eliminar(e: Ejercicio) {
+    setOcupado(true);
+    setMensaje(null);
+    try {
+      const entregas = await contarEntregas(sb, e.id);
+      if (!window.confirm(avisoDeEliminar(e, entregas))) return;
+      await eliminarEjercicio(sb, e.id);
+      setElegido(null);
+      setMensaje({ ok: true, texto: `Se eliminó «${e.titulo}».` });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setMensaje({ ok: false, texto: err instanceof Error ? err.message : 'No se pudo eliminar.' });
+    } finally {
+      setOcupado(false);
+    }
   }
 
   if (vista.tipo === 'formulario') {
@@ -133,7 +158,10 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         onGuardar={async (lista, enBase) => {
           await guardarVarios(sb, lista, enBase);
         }}
-        onTerminar={(n) => {
+        onTerminar={(n, enBase) => {
+          // Se muestran aparte, para que no se pierdan entre los del banco base.
+          setOrigen(enBase ? 'todos' : 'mios');
+          setCarrera('todas');
           setTema(0);
           setBusqueda('');
           setElegido(null);
@@ -146,7 +174,9 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
 
   const separado = separarBanco(banco?.ejercicios ?? [], banco?.ocultos ?? new Set());
   const pasa = (e: Ejercicio) =>
-    (carrera === 'todas' || e.carrera === null || e.carrera === carrera) && coincideBusqueda(e, busqueda);
+    (origen === 'todos' || (origen === 'base') === (e.docente_id === null)) &&
+    (carrera === 'todas' || e.carrera === null || e.carrera === carrera) &&
+    coincideBusqueda(e, busqueda);
   const delTema = (e: Ejercicio) => tema === 0 || e.tema === tema;
   const visibles = separado.visibles.filter((e) => delTema(e) && pasa(e));
   const ocultos = separado.ocultos.filter((e) => delTema(e) && pasa(e));
@@ -156,6 +186,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     : 0;
   const abierto = listados.find((e) => e.id === elegido);
   const mostrado = abierto ?? listados[0];
+  const puedeEliminar = mostrado !== undefined && !mostrado.reemplaza && (mostrado.docente_id !== null || esAdmin);
   const mostradoOculto = mostrado !== undefined && ocultos.includes(mostrado);
   const nombreTema = (n: number) => temas.find((t) => t.numero === n)?.titulo ?? '';
 
@@ -179,7 +210,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         <li key={e.id}>
           <button
             type="button"
-            className="banco-fila"
+            className={`banco-fila ${e.docente_id === null ? '' : 'banco-fila-propia'}`}
             data-id={e.id}
             aria-current={e.id === mostrado?.id}
             onClick={() => elegir(e.id)}
@@ -188,6 +219,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
               <Texto>{e.titulo}</Texto>
             </span>
             <span className="nota bloque">{resumen(e, tema === 0 ? nombreTema(e.tema) : null)}</span>
+            <Procedencia ejercicio={e} />
           </button>
         </li>
       ))}
@@ -245,6 +277,21 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
                 {t.numero}. {t.titulo}
               </option>
             ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="filtro-origen" className="etiqueta">
+            Origen
+          </label>
+          <select
+            id="filtro-origen"
+            className="campo"
+            value={origen}
+            onChange={(e) => setOrigen(e.target.value as FiltroOrigen)}
+          >
+            <option value="todos">Todos</option>
+            <option value="mios">Solo los míos</option>
+            <option value="base">Solo el banco base</option>
           </select>
         </div>
         <div>
@@ -311,6 +358,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
                   {resumen(mostrado, nombreTema(mostrado.tema))}
                   {mostradoOculto && ' · Oculto'}
                 </p>
+                <Procedencia ejercicio={mostrado} />
                 <div className="acciones">
                   {mostradoOculto ? (
                     <button
@@ -374,7 +422,22 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
                       )}
                     </>
                   )}
+                  {puedeEliminar && (
+                    <button
+                      type="button"
+                      className="boton boton-peligro"
+                      disabled={ocupado}
+                      onClick={() => void eliminar(mostrado)}
+                    >
+                      <Trash2 /> Eliminar
+                    </button>
+                  )}
                 </div>
+                {mostrado.docente_id === null && !esAdmin && (
+                  <p className="nota nota-junta">
+                    Es del banco base, común a todos los docentes: puedes ocultarlo, pero no eliminarlo.
+                  </p>
+                )}
                 <VistaEjercicio ejercicio={mostrado} />
               </article>
             )}
@@ -385,13 +448,16 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   );
 }
 
-function origen(e: Ejercicio): string {
-  if (e.docente_id === null) return 'Banco base';
-  return e.reemplaza ? 'Tu versión' : 'Tuyo';
+/** El color distingue de un vistazo; el ícono y el texto lo dicen sin depender de él. */
+function Procedencia({ ejercicio }: { ejercicio: Ejercicio }) {
+  const origen = origenDe(ejercicio);
+  return (
+    <span className={`procedencia procedencia-${origen}`}>
+      {origen === 'base' ? <Library /> : <UserRound />} {NOMBRE_ORIGEN[origen]}
+    </span>
+  );
 }
 
 function resumen(e: Ejercicio, tema: string | null): string {
-  return [tema, nombreCarreraEjercicio(e.carrera), NOMBRE_DIFICULTAD[e.dificultad], origen(e)]
-    .filter(Boolean)
-    .join(' · ');
+  return [tema, nombreCarreraEjercicio(e.carrera), NOMBRE_DIFICULTAD[e.dificultad]].filter(Boolean).join(' · ');
 }

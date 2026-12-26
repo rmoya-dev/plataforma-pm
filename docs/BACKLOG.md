@@ -71,6 +71,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] «Crear con ayuda de IA»: la plataforma arma el prompt (ejercicios nuevos o conversión de los que ya tiene el docente), lee la respuesta aunque traiga otro formato y permite revisar, corregir y guardar uno por uno. La IA se usa fuera de la plataforma, sin costo ni claves
 - [x] «Pegar varios» ya no pierde ejercicios cuando faltan las líneas `===`, y un error en uno no impide guardar los demás
 - [x] Banco en lista con el ejercicio completo al costado (en celular, uno a la vez), con buscador y «Duplicar» para crear variantes
+- [x] Banco: etiqueta de color y filtro «Origen» para distinguir lo propio del banco base (lo recién pegado se muestra aparte), y «Eliminar» con aviso si ya hay entregas; el banco base solo lo elimina quien lo administra
 - [ ] Editor manual por pasos, con botones para insertar fórmulas y vista previa al costado
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
 - [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)

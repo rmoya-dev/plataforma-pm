@@ -68,6 +68,24 @@ export async function restaurarEjercicio(sb: SupabaseClient, docenteId: string, 
   falla(error);
 }
 
+/** Entregas de ese ejercicio que el docente puede ver. */
+export async function contarEntregas(sb: SupabaseClient, id: string): Promise<number> {
+  const { count, error } = await sb
+    .from('entregas')
+    .select('id', { count: 'exact', head: true })
+    .eq('ejercicio_id', id);
+  if (error) throw new Error('No se pudo comprobar si tiene entregas. Vuelve a intentarlo.');
+  return count ?? 0;
+}
+
+/** Borra el ejercicio y su clave. Las entregas conservan su copia del enunciado y su nota. */
+export async function eliminarEjercicio(sb: SupabaseClient, id: string): Promise<void> {
+  const { data, error } = await sb.from('ejercicios').delete().eq('id', id).select('id');
+  falla(error);
+  // Sin permiso, la base no da error: simplemente no borra nada.
+  if (!data?.length) throw new Error('No se eliminó: ya no existe o no tienes permiso.');
+}
+
 /** Descarta la versión propia: las secciones del docente vuelven a ver el original. */
 export async function volverAlOriginal(sb: SupabaseClient, version: Ejercicio): Promise<void> {
   if (!version.reemplaza) throw new Error('Este ejercicio no tiene un original.');

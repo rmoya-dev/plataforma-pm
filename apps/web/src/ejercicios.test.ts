@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  avisoDeEliminar,
+  origenDe,
   avisosDeFormulas,
   CLAVE_VACIA,
   coincideBusqueda,
@@ -160,6 +162,19 @@ describe('separarBanco', () => {
     );
     expect(r.visibles.map((e) => e.id)).toEqual(['mia', 'b']);
     expect(r.ocultos.map((e) => e.id)).toEqual(['oculto']);
+  });
+
+  it('distingue el banco base, lo propio y la versión propia', () => {
+    expect([ej('a'), ej('b', { docente_id: 'd' }), ej('c', { docente_id: 'd', reemplaza: 'a' })].map(origenDe)).toEqual(
+      ['base', 'propio', 'version'],
+    );
+  });
+
+  it('avisa a quién afecta eliminar y qué pasa con las entregas', () => {
+    const propio = ej('mío', { docente_id: 'd' });
+    expect(avisoDeEliminar(propio, 0)).not.toMatch(/entrega|docentes/);
+    expect(avisoDeEliminar(propio, 2)).toContain('2 entregas, que se conservan');
+    expect(avisoDeEliminar(ej('común'), 0)).toContain('para todos los docentes');
   });
 });
 

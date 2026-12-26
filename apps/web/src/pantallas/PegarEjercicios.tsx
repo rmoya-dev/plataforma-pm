@@ -53,7 +53,7 @@ export function PegarEjercicios({
   conIA: boolean;
   esAdmin: boolean;
   onGuardar: (lista: ContenidoEjercicio[], enBase: boolean) => Promise<void>;
-  onTerminar: (guardados: number) => void;
+  onTerminar: (guardados: number, enBase: boolean) => void;
   onCancelar: () => void;
 }) {
   const [texto, setTexto] = useState('');
@@ -99,7 +99,7 @@ export function PegarEjercicios({
     }
     const total = guardados + listos.length;
     if (pendientes.length === 0) {
-      onTerminar(total);
+      onTerminar(total, enBase);
       return;
     }
     setGuardados(total);
@@ -112,7 +112,7 @@ export function PegarEjercicios({
   function quitar(id: number) {
     const quedan = (items ?? []).filter((e) => e.id !== id);
     if (quedan.length > 0) setItems(quedan);
-    else if (guardados > 0) onTerminar(guardados);
+    else if (guardados > 0) onTerminar(guardados, enBase);
     else setItems(null);
   }
 
@@ -126,7 +126,7 @@ export function PegarEjercicios({
   function cancelar() {
     const hayAlgo = items !== null || texto.trim() !== '';
     if (hayAlgo && !window.confirm('Hay ejercicios sin guardar. ¿Salir de todos modos?')) return;
-    if (guardados > 0) onTerminar(guardados);
+    if (guardados > 0) onTerminar(guardados, enBase);
     else onCancelar();
   }
 

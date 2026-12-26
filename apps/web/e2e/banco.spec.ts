@@ -93,7 +93,15 @@ test.describe('banco de ejercicios (H5)', () => {
       await page.getByRole('button', { name: 'Listo', exact: true }).click();
       await page.getByRole('button', { name: 'Guardar 1 ejercicio' }).click();
       await expect(page.getByText('Se guardaron 2 ejercicios.')).toBeVisible();
+      // Lo recién pegado se muestra aparte del banco base.
+      await expect(page.getByLabel('Origen')).toHaveValue('mios');
+      await expect(visibles.getByRole('listitem')).toHaveCount(2);
+      await expect(visibles.getByText('Tuyo', { exact: true })).toHaveCount(2);
       await page.getByLabel('Tema', { exact: true }).selectOption('14');
+      await page.getByLabel('Origen').selectOption('base');
+      await expect(visibles).toContainText(titulo);
+      await expect(visibles).not.toContainText('Pegado uno');
+      await page.getByLabel('Origen').selectOption('todos');
       await expect(visibles).toContainText('Pegado uno');
       await revisarPagina(page);
       await abrirEjercicio(page, 'Pegado uno');
@@ -168,6 +176,23 @@ test.describe('banco de ejercicios (H5)', () => {
       await detalle.getByRole('button', { name: 'Volver al original' }).click();
       await expect(detalle).toContainText('Banco base');
       await expect(detalle).not.toContainText(`${titulo} mío`);
+
+      // Lo del banco base no se elimina; lo propio sí, y solo si se confirma.
+      await expect(detalle.getByRole('button', { name: 'Eliminar' })).toHaveCount(0);
+      await expect(detalle).toContainText('puedes ocultarlo, pero no eliminarlo');
+      await volverALista(page);
+      await abrirEjercicio(page, 'Variante');
+      await revisarPagina(page);
+      page.once('dialog', (d) => void d.dismiss());
+      await detalle.getByRole('button', { name: 'Eliminar' }).click();
+      await expect(detalle.getByRole('button', { name: 'Eliminar' })).toBeEnabled();
+      await expect(detalle.getByRole('heading', { name: 'Variante' })).toBeVisible();
+      page.once('dialog', (d) => void d.accept());
+      await detalle.getByRole('button', { name: 'Eliminar' }).click();
+      await expect(page.getByText('Se eliminó «Variante».')).toBeVisible();
+      await expect(visibles).toBeVisible();
+      await expect(visibles).not.toContainText('Variante');
+      await expect(visibles).toContainText('Agregado a mano');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -241,6 +266,18 @@ test.describe('banco de ejercicios (H5)', () => {
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
       await expect(detalle).toContainText('corregido');
       await expect(detalle).toContainText('Banco base');
+
+      // Eliminar del banco base avisa que afecta a todos.
+      let aviso = '';
+      page.once('dialog', (d) => {
+        aviso = d.message();
+        void d.accept();
+      });
+      await detalle.getByRole('button', { name: 'Eliminar' }).click();
+      await expect(page.getByText(`Se eliminó «${titulo} corregido».`)).toBeVisible();
+      expect(aviso).toContain('para todos los docentes');
+      const quedan = await servidor(`/rest/v1/ejercicios?titulo=eq.${encodeURIComponent(`${titulo} corregido`)}`);
+      expect(quedan).toEqual([]);
       expect(errores).toEqual([]);
     } finally {
       await servidor(`/rest/v1/ejercicios?titulo=like.${encodeURIComponent(`${titulo}*`)}`, { method: 'DELETE' });

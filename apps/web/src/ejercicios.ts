@@ -66,6 +66,31 @@ export function separarBanco(
   };
 }
 
+/** `propio`: lo agregó el docente. `version`: su cambio a uno del banco base. */
+export type Origen = 'base' | 'propio' | 'version';
+
+export const NOMBRE_ORIGEN: Record<Origen, string> = {
+  base: 'Banco base',
+  propio: 'Tuyo',
+  version: 'Tu versión',
+};
+
+export function origenDe(e: Ejercicio): Origen {
+  if (e.docente_id === null) return 'base';
+  return e.reemplaza ? 'version' : 'propio';
+}
+
+/** Lo que el docente debe saber antes de borrar. `entregas`: las que puede ver de ese ejercicio. */
+export function avisoDeEliminar(e: Ejercicio, entregas: number): string {
+  const partes = [`Vas a eliminar «${e.titulo}» y su clave de respuestas. No se puede deshacer.`];
+  if (e.docente_id === null) partes.push('Es del banco base: desaparecerá para todos los docentes.');
+  if (entregas > 0)
+    partes.push(
+      `Ya tiene ${entregas === 1 ? '1 entrega, que se conserva' : `${entregas} entregas, que se conservan`} con su nota, pero calificarás sin la clave. Si solo quieres retirarlo, usa «Ocultar».`,
+    );
+  return [...partes, '¿Eliminar?'].join('\n\n');
+}
+
 /** Busca todas las palabras, sin importar tildes ni mayúsculas, en lo que lee el estudiante. */
 export function coincideBusqueda(e: ContenidoEjercicio, busqueda: string): boolean {
   const texto = normalizar([e.titulo, e.enunciado, ...e.preguntas, e.referencia].join('\n'));

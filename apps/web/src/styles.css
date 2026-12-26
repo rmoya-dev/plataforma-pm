@@ -190,6 +190,11 @@ h3 {
   font-weight: 600;
 }
 
+.boton-peligro {
+  border-color: var(--error);
+  color: var(--error);
+}
+
 .boton-ancho {
   width: 100%;
   margin-top: 0.75rem;
@@ -1761,6 +1766,7 @@ form > .boton {
   padding: 0.6rem 0.75rem;
   border: 0;
   border-bottom: 1px solid var(--borde);
+  border-left: 4px solid transparent;
   background: none;
   color: var(--tinta);
   font: inherit;
@@ -1774,8 +1780,40 @@ form > .boton {
   outline: 3px solid var(--acento);
   outline-offset: -3px;
 }
+/* De quién es cada ejercicio: los propios llevan franja y etiqueta de color. */
+.banco-fila-propia {
+  border-left-color: var(--trazo-2);
+}
+.procedencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 999px;
+  color: var(--tinta-suave);
+  background: var(--superficie);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.procedencia svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.procedencia-propio,
+.procedencia-version {
+  border-color: var(--trazo-2);
+  color: var(--trazo-2);
+}
+.procedencia-version {
+  border-style: dashed;
+}
 .banco-detalle {
   min-width: 0;
+}
+.banco-detalle .procedencia {
+  margin-bottom: 0.6rem;
 }
 .banco-detalle h3 {
   overflow-wrap: anywhere;
