@@ -27,6 +27,10 @@ export const techo: Laboratorio = {
 
 export const anualContinuo: Laboratorio = {
   titulo: 'una vez al año contra continuo',
+  predicciones: [
+    { valores: { r: 20 }, x: [0, 5, 10] },
+    { valores: { r: 5 }, x: [0, 10, 20] },
+  ],
   parametros: [
     { clave: 'r', nombre: 'Tasa anual en %', simbolo: 'r', minimo: 1, maximo: 20, paso: 1, inicial: 10 },
     { clave: 't', nombre: 'Años', simbolo: 't', minimo: 1, maximo: 20, paso: 1, inicial: 10 },

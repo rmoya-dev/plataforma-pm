@@ -41,26 +41,48 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] En pantallas anchas, laboratorio y retos lado a lado
 - [x] Menú del docente con íconos: rejilla en el celular y una fila en pantallas anchas
 - [x] Inicio del estudiante: saludo, una acción principal por tema y marca de «Completada»
+- [x] «Predice y comprueba» en 15 laboratorios de 12 temas (25/12/2026)
 - [ ] La responsable revisa el diseño en su celular
-- [ ] Inicio del docente: mostrar primero lo que espera su atención (entregas por calificar, temas por cerrar)
-- [ ] Formularios del docente: plegar «Nueva sección» cuando ya hay secciones
+- [x] Inicio del docente: ruta de cuatro pasos (crear la sección, agregar estudiantes, abrir temas, revisar entregas) que marca el que toca (25/12/2026)
+- [x] «Nueva sección» plegada cuando ya hay secciones
+- [x] Menú del docente en el orden de uso: Preparar, En clase, Revisar y Administrar
+- [x] Sección en dos vistas. «Estudiantes»: filas a lo ancho, buscador, cuántos ingresaron y alta de uno en uno. «Temas y fechas»: el estado de tareas y certificación en cada tema, y las fechas siempre a la vista
+- [x] Temas del estudiante: separa «Certificación» (en clase) de «Tareas» (por su cuenta), con una casilla por ejercicio; lo cerrado queda plegado
+- [x] Ejercicios tipo cuestionario: uno a la vez, con navegación numerada; las fotos elegidas no se pierden al cambiar de ejercicio
+- [x] «Mi avance»: un tramo por ejercicio; no muestra unidades sin trabajo ni temas abiertos
+- [x] Calificar: la foto junto al formulario de la nota en pantallas anchas. Notas, Ejercicios, Certificaciones y En vivo aprovechan el ancho
 - [ ] Inicio del estudiante: destacar «continúa donde te quedaste» cuando haya varios temas
 - [ ] Retos relámpago: diseño propio para celular y para proyector (por ahora solo se agrandó la pregunta)
-- [ ] Banco, calificación y notas: revisar pantalla por pantalla
-- [ ] Botón para elegir claro u oscuro (hoy sigue al dispositivo)
+- [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [ ] Calculadora flotante que se pueda mover
 
-## 4. Innovaciones propuestas
+### Referencias
+- *Don't Make Me Think* (Steve Krug): cada pantalla se entiende sin explicación.
+- *Refactoring UI* (Adam Wathan y Steve Schoger): jerarquía, espacio y color, escrito para quien programa.
+- *Laws of UX* (Jon Yablonski): principios breves, como agrupar lo relacionado y mostrar pocas opciones.
+- Las 10 heurísticas de Jakob Nielsen y las pautas WCAG 2.2: lista de control para revisar cada pantalla.
 
-Ninguna está aprobada ni construida. Las que se aprueben pasan al backlog, con ADR si amplían el alcance.
+Los componentes siguen siendo propios (ADR-0015); no se agregó ninguna librería.
+
+## 4. Innovaciones
+
+### Construida: Predice y comprueba
+La responsable la eligió el 25/12/2026. En el laboratorio, el botón «Predice» plantea un cambio (por ejemplo, la tasa pasa de 5 a 12). El estudiante sube o baja tres puntos por donde cree que pasará la curva y recién entonces la ve, con un comentario por punto.
+
+- Se acepta como «muy cerca» un error de hasta el 8 % de la altura visible: importa la forma, no el cálculo exacto.
+- No da XP, no se guarda y no usa el servidor.
+- Los puntos también se mueven con controles, para teclado y lector de pantalla.
+- Hay dos predicciones por laboratorio. No está en los temas 6 y 7, porque ahí ninguna curva cambia.
+
+### Propuestas
+Ninguna de estas está aprobada ni construida. Las que se aprueben pasan al backlog, con ADR si amplían el alcance.
 
 | Propuesta | Qué aporta en clase | Carga para el sistema |
 |---|---|---|
-| **Predice y comprueba.** Antes de ver la gráfica, el estudiante coloca puntos donde cree que pasará la curva; luego aparece la real | Obliga a pensar antes de mirar | Ninguna: ocurre en el celular |
 | **Modo proyectar.** La certificación en pantalla completa, con letra y gráfica grandes | El docente demuestra sin distracciones | Ninguna |
 | **Semáforo.** El estudiante toca «lo entiendo», «tengo dudas» o «me perdí»; el docente ve solo los totales | Se sabe en segundos si conviene repetir | Muy baja: un dato por estudiante |
 | **Dónde se traban.** El docente ve qué retos fallan más en su sección | Decide qué repasar en la sesión presencial | Baja: guardar los intentos y revisar el aviso de privacidad |
 | **Repaso de 3 minutos.** Al entrar, dos o tres retos de temas anteriores | Ayuda a recordar entre semanas | Baja; requiere más certificaciones |
 | **Gráfica compartida.** El docente mueve la curva y todos la ven en su celular | Clase virtual más viva | Media: usa el canal en vivo; conviene medirla antes |
 
-Orden sugerido: Predice y comprueba, Modo proyectar y Semáforo.
+Orden sugerido: Modo proyectar y Semáforo.

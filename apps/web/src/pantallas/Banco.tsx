@@ -186,7 +186,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         <>
           <h3>Ejercicios ({visibles.length})</h3>
           {visibles.length === 0 && <p>No hay ejercicios con este filtro. Agrega uno o pega varios.</p>}
-          <ul className="lista" aria-label="Ejercicios visibles">
+          <ul className="lista rejilla rejilla-ancha" aria-label="Ejercicios visibles">
             {visibles.map((e) => (
               <li key={e.id} className="lista-item">
                 <Resumen ejercicio={e} tema={tema === 0 ? nombreTema(e.tema) : null} />
@@ -234,7 +234,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
             <>
               <h3>Ocultos ({ocultos.length})</h3>
               <p className="nota">Tus estudiantes no los ven.</p>
-              <ul className="lista" aria-label="Ejercicios ocultos">
+              <ul className="lista rejilla rejilla-ancha" aria-label="Ejercicios ocultos">
                 {ocultos.map((e) => (
                   <li key={e.id} className="lista-item">
                     <Resumen ejercicio={e} tema={tema === 0 ? nombreTema(e.tema) : null} />

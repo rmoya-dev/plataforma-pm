@@ -1,13 +1,36 @@
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ajustarParametro, trazosQueCambian, valoresIniciales } from '../../../../content/tipos.ts';
 import type { Laboratorio, Medidor, Valores } from '../../../../content/tipos.ts';
 import { Formula } from '../Formula.tsx';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+import { Deslizador } from './Deslizador.tsx';
+import { PrediccionFase } from './PrediccionFase.tsx';
+
+/** Laboratorio de una fase. Donde la curva cambia, también se puede predecir antes de verla. */
+export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
+  const [predecir, setPredecir] = useState(false);
+  return (
+    <section className="laboratorio" aria-label="Laboratorio">
+      <h4>Laboratorio: {laboratorio.titulo}</h4>
+      {laboratorio.predicciones && (
+        <div className="modos" role="group" aria-label="Forma de trabajo">
+          <button type="button" aria-pressed={!predecir} onClick={() => setPredecir(false)}>
+            <SlidersHorizontal /> Explora
+          </button>
+          <button type="button" aria-pressed={predecir} onClick={() => setPredecir(true)}>
+            <Target /> Predice
+          </button>
+        </div>
+      )}
+      {predecir ? <PrediccionFase laboratorio={laboratorio} /> : <Explorar laboratorio={laboratorio} />}
+    </section>
+  );
+}
 
 /** El estudiante mueve los parámetros y ve cómo cambian la gráfica, los medidores y la lectura. */
-export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
+function Explorar({ laboratorio }: { laboratorio: Laboratorio }) {
   const { parametros } = laboratorio;
   const [valores, setValores] = useState<Valores>(() => valoresIniciales(laboratorio));
   const inicial = useMemo(() => trazosQueCambian(laboratorio), [laboratorio]);
@@ -22,8 +45,7 @@ export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
   }
 
   return (
-    <section className="laboratorio" aria-label="Laboratorio">
-      <h4>Laboratorio: {laboratorio.titulo}</h4>
+    <>
       {tiradores.length > 0 && (
         <p className="nota nota-junta">
           {tiradores.length > 1 ? 'Arrastra los puntos' : 'Arrastra el punto'} o usa los controles.
@@ -39,30 +61,14 @@ export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
         />
       )}
       {laboratorio.formula && <Formula bloque tex={laboratorio.formula(valores)} />}
-      {parametros.map((p) => {
-        const valor = valores[p.clave] ?? p.inicial;
-        const id = `lab-${p.clave}`;
-        return (
-          <div key={p.clave}>
-            <label className="etiqueta" htmlFor={id}>
-              {p.nombre} <Texto>{`$${p.simbolo}=${valor.toFixed(p.decimales ?? 0)}$`}</Texto>
-            </label>
-            <input
-              id={id}
-              className="deslizador"
-              type="range"
-              min={p.minimo}
-              max={p.maximo}
-              step={p.paso}
-              value={valor}
-              onChange={(e) => {
-                const nuevo = Number(e.target.value);
-                setValores((v) => ({ ...v, [p.clave]: nuevo }));
-              }}
-            />
-          </div>
-        );
-      })}
+      {parametros.map((p) => (
+        <Deslizador
+          key={p.clave}
+          parametro={p}
+          valor={valores[p.clave] ?? p.inicial}
+          onCambiar={(n) => setValores((v) => ({ ...v, [p.clave]: n }))}
+        />
+      ))}
       {medidores && <Medidores medidores={medidores} />}
       <p className="lectura" aria-live="polite">
         <Texto>{laboratorio.lectura(valores)}</Texto>
@@ -75,7 +81,7 @@ export function LaboratorioFase({ laboratorio }: { laboratorio: Laboratorio }) {
       >
         <RotateCcw /> {dibujo ? 'Reiniciar gráfica' : 'Reiniciar valores'}
       </button>
-    </section>
+    </>
   );
 }
 

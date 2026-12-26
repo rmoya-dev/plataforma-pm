@@ -192,7 +192,7 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
           {cola.total > cola.lista.length && (
             <p className="nota">Se muestran {cola.lista.length}. Usa los filtros para ver las demás.</p>
           )}
-          <ul className="lista" aria-label="Entregas">
+          <ul className="lista rejilla" aria-label="Entregas">
             {cola.lista.map((e) => (
               <li key={e.id}>
                 <button
@@ -305,78 +305,83 @@ function Revision({
         <p className="nota">
           {e.seccion} · {tema} · enviado el {fechaHora(e.enviado_en)}
         </p>
-        <FotosEntrega sb={sb} rutas={e.fotos} de={`entrega de ${e.estudiante}`} />
-        <details>
-          <summary>
-            <span className="lista-titulo">
-              <Texto>{e.titulo}</Texto>
-            </span>
-            <span className="nota bloque">Ver enunciado y clave de respuestas</span>
-          </summary>
-          <VistaEjercicio ejercicio={contenidoDeEntrega(e, clave)} />
-        </details>
+        <div className="revision">
+          <FotosEntrega sb={sb} rutas={e.fotos} de={`entrega de ${e.estudiante}`} />
+          <div className="revision-nota">
+            <details>
+              <summary>
+                <span className="lista-titulo">
+                  <Texto>{e.titulo}</Texto>
+                </span>
+                <span className="nota bloque">Ver enunciado y clave de respuestas</span>
+              </summary>
+              <VistaEjercicio ejercicio={contenidoDeEntrega(e, clave)} />
+            </details>
 
-        <form onSubmit={(ev) => void guardar(ev)} noValidate>
-          <label htmlFor="nota" className="etiqueta">
-            Nota (0 a 20)
-          </label>
-          <input
-            id="nota"
-            className="campo campo-nota"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={2}
-            value={nota}
-            onChange={(ev) => {
-              setNota(ev.target.value);
-              setError(null);
-            }}
-          />
-          <label htmlFor="comentario" className="etiqueta">
-            Comentario para el estudiante (opcional)
-          </label>
-          <textarea
-            id="comentario"
-            className="campo"
-            rows={3}
-            maxLength={2000}
-            value={comentario}
-            onChange={(ev) => setComentario(ev.target.value)}
-          />
-          {comentarios.length > 0 && (
-            <>
-              <label htmlFor="usar-comentario" className="etiqueta">
-                Usar un comentario anterior
+            <form onSubmit={(ev) => void guardar(ev)} noValidate>
+              <label htmlFor="nota" className="etiqueta">
+                Nota (0 a 20)
               </label>
-              <select
-                id="usar-comentario"
-                className="campo"
-                value=""
+              <input
+                id="nota"
+                className="campo campo-nota"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                value={nota}
                 onChange={(ev) => {
-                  const elegido = comentarios[Number(ev.target.value)];
-                  if (elegido) setComentario((c) => (c.trim() ? `${c.trim()}\n${elegido}` : elegido).slice(0, 2000));
+                  setNota(ev.target.value);
+                  setError(null);
                 }}
-              >
-                <option value="" disabled>
-                  Elegir…
-                </option>
-                {comentarios.map((c, i) => (
-                  <option key={c} value={i}>
-                    {c.length > 80 ? `${c.slice(0, 80)}…` : c}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="boton boton-principal boton-ancho" disabled={guardando}>
-            {guardando ? 'Guardando…' : e.nota === null ? 'Guardar nota' : 'Corregir nota'}
-          </button>
-        </form>
+              />
+              <label htmlFor="comentario" className="etiqueta">
+                Comentario para el estudiante (opcional)
+              </label>
+              <textarea
+                id="comentario"
+                className="campo"
+                rows={3}
+                maxLength={2000}
+                value={comentario}
+                onChange={(ev) => setComentario(ev.target.value)}
+              />
+              {comentarios.length > 0 && (
+                <>
+                  <label htmlFor="usar-comentario" className="etiqueta">
+                    Usar un comentario anterior
+                  </label>
+                  <select
+                    id="usar-comentario"
+                    className="campo"
+                    value=""
+                    onChange={(ev) => {
+                      const elegido = comentarios[Number(ev.target.value)];
+                      if (elegido)
+                        setComentario((c) => (c.trim() ? `${c.trim()}\n${elegido}` : elegido).slice(0, 2000));
+                    }}
+                  >
+                    <option value="" disabled>
+                      Elegir…
+                    </option>
+                    {comentarios.map((c, i) => (
+                      <option key={c} value={i}>
+                        {c.length > 80 ? `${c.slice(0, 80)}…` : c}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button type="submit" className="boton boton-principal boton-ancho" disabled={guardando}>
+                {guardando ? 'Guardando…' : e.nota === null ? 'Guardar nota' : 'Corregir nota'}
+              </button>
+            </form>
+          </div>
+        </div>
       </section>
     </>
   );

@@ -1,6 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { comentariosFrecuentes, conReintentos, leerNota, rutaDeFoto } from './entregas.ts';
+import { comentariosFrecuentes, conReintentos, estadoEjercicio, leerNota, rutaDeFoto } from './entregas.ts';
 import { medidas } from './fotos.ts';
+
+describe('estadoEjercicio', () => {
+  it('distingue lo que falta, lo que espera nota y lo calificado, también con cero', () => {
+    expect([undefined, { nota: null }, { nota: 0 }].map(estadoEjercicio)).toEqual([
+      'pendiente',
+      'entregado',
+      'calificado',
+    ]);
+  });
+});
 
 describe('leerNota', () => {
   it('acepta enteros de 0 a 20', () => {

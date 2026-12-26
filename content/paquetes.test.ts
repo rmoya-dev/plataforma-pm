@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
 import { describe, expect, it } from 'vitest';
 import type { Dibujo, Laboratorio, PaqueteCertificacion } from './tipos.ts';
+import { compararPrediccion, prepararPrediccion } from './prediccion.ts';
 import { ajustarParametro, valorEn, valoresIniciales } from './tipos.ts';
 
 const aqui = new URL('.', import.meta.url);
@@ -136,6 +137,49 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
       const inicial = l.dibujo?.(Object.fromEntries(l.parametros.map((p) => [p.clave, p.inicial])));
       if (inicial) revisarDibujo(inicial);
     }
+  });
+
+  it('las predicciones se pueden marcar, obligan a mover puntos y no muestran la respuesta', () => {
+    for (const l of Object.values(laboratorios))
+      l.predicciones?.forEach((caso, i) => {
+        const donde = `${l.titulo} ${JSON.stringify(caso.valores)}`;
+        for (const [k, v] of Object.entries(caso.valores))
+          expect(ajustarParametro(l.parametros, { [k]: v }), donde).toEqual({ [k]: v });
+        const p = prepararPrediccion(l, i);
+        if (!p) throw new Error(`sin curva que predecir: ${donde}`);
+        expect(p.cambios.length, donde).toBe(Object.keys(caso.valores).length);
+
+        // Cada altura correcta cabe en la ventana y los puntos no se enciman.
+        const [y0, y1] = p.real.y;
+        for (const { real } of compararPrediccion(p, {})) {
+          expect(real, donde).toBeGreaterThan(y0 + (y1 - y0) * 0.02);
+          expect(real, donde).toBeLessThan(y1 - (y1 - y0) * 0.02);
+        }
+        for (const [n, x] of caso.x.entries())
+          if (n > 0) expect(x - (caso.x[n - 1] ?? NaN), donde).toBeGreaterThan((p.real.x[1] - p.real.x[0]) / 7);
+
+        // Dejar los puntos donde estaban no puede dar todo por acertado; ponerlos en la curva, sí.
+        expect(
+          compararPrediccion(p, {}).every((r) => r.cerca),
+          donde,
+        ).toBe(false);
+        const exactas = Object.fromEntries(p.puntos.map((q) => [q.clave, valorEn(p.trazo.funcion, q.x)]));
+        const ajustadas = ajustarParametro(p.puntos, exactas);
+        expect(
+          compararPrediccion(p, ajustadas).every((r) => r.cerca),
+          donde,
+        ).toBe(true);
+
+        // Antes de comprobar no queda a la vista ni la curva, ni su asíntota, ni sus puntos.
+        const visibles = p.oculto.trazos.map((t) => t.funcion).filter((f) => !Number.isNaN(valorEn(f, 1)));
+        expect(visibles, donde).not.toContainEqual(p.trazo.funcion);
+        expect(p.oculto.nombreGuia).toBeUndefined();
+        for (const g of p.oculto.guias ?? []) expect(Object.values(g)).toEqual([NaN]);
+        for (const q of p.oculto.puntos ?? []) expect(q).toEqual([NaN, NaN]);
+        const cuenta = (d: Dibujo) => [d.trazos.length, d.guias?.length, d.puntos?.length, d.x, d.y];
+        expect(cuenta(p.oculto), donde).toEqual(cuenta(p.real));
+        expect([l.lectura(p.valores)].flatMap(crudo)).toEqual([]);
+      });
   });
 
   it('la base de datos conoce los mismos retos', () => {

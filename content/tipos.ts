@@ -102,8 +102,16 @@ export interface Tirador {
   eje: 'x' | 'y' | 'xy';
   /** Mueve la recta punteada, no la curva: se pinta de su color. */
   guia?: boolean;
+  /** Punto de una predicción: por comprobar, o ya comprobado y quieto. */
+  marca?: 'prediccion' | 'cerca' | 'lejos';
   /** Valores nuevos al soltarlo en ese lugar; después se ajustan al paso y a los límites. */
   mover: (x: number, y: number) => Valores;
+}
+
+/** Situación para «Predice y comprueba»: qué valores cambian y en qué `x` se marca por dónde pasará la curva. */
+export interface CasoPrediccion {
+  valores: Valores;
+  x: readonly number[];
 }
 
 /** Laboratorio de una fase: se mueven los parámetros y cambian la gráfica, los medidores y la lectura. */
@@ -117,6 +125,8 @@ export interface Laboratorio {
   medidores?: (v: Valores) => readonly Medidor[];
   /** Una o dos frases que dicen qué pasa con esos valores. */
   lectura: (v: Valores) => string;
+  /** Solo donde al mover un valor cambia la curva. */
+  predicciones?: readonly CasoPrediccion[];
 }
 
 export function valoresIniciales({ parametros }: Pick<Laboratorio, 'parametros'>): Valores {

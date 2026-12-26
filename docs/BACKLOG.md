@@ -118,8 +118,11 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [x] Base visual, certificación, laboratorio con arrastre, inicio del estudiante y menú del docente
 - [ ] La responsable confirma la ADR-0015 y revisa el diseño en su celular
-- [ ] La responsable elige qué innovaciones se construyen
-- [ ] Extender el diseño a retos relámpago, banco, calificación y notas
+- [x] «Predice y comprueba»: el estudiante marca por dónde pasará la curva antes de verla, en 12 de los 14 temas (25/12/2026)
+- [ ] La responsable elige las siguientes innovaciones
+- [x] Barrido de todas las pestañas a partir de la primera prueba de la responsable: ruta del docente, alta manual de estudiantes, fechas a la vista, ejercicios tipo cuestionario, avance por ejercicio y modo claro u oscuro (25/12/2026)
+- [ ] La responsable vuelve a probar docente y estudiante en el ensayo
+- [ ] Llevar el diseño a la sala de retos en marcha (pregunta, resultados y ranking)
 
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.

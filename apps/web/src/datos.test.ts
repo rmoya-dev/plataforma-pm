@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correoPermitido, nombreCorto } from './datos.ts';
+import { correoPermitido, nombreCorto, nombrePropio } from './datos.ts';
 
 describe('nombreCorto (D18)', () => {
   it('muestra el primer nombre y la inicial del primer apellido', () => {
@@ -7,6 +7,17 @@ describe('nombreCorto (D18)', () => {
   });
   it('sin apellido, solo el nombre', () => {
     expect(nombreCorto({ nombres: '  Ana ', apellidos: '' })).toBe('Ana');
+  });
+});
+
+describe('nombrePropio', () => {
+  it('pasa a minúsculas lo que llega todo en mayúsculas, con tildes y partículas', () => {
+    expect(nombrePropio('ÁNGELA ÑAHUI DE LA CRUZ')).toBe('Ángela Ñahui de la Cruz');
+    expect(nombrePropio('ANA-SOFÍA')).toBe('Ana-Sofía');
+  });
+  it('no toca lo que ya está bien escrito', () => {
+    expect(nombrePropio('María McKay')).toBe('María McKay');
+    expect(nombrePropio('')).toBe('');
   });
 });
 

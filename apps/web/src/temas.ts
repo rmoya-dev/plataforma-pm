@@ -93,6 +93,20 @@ export async function cargarAperturas(sb: SupabaseClient, seccionId: string): Pr
   return (data ?? []) as Apertura[];
 }
 
+/** Aperturas de varias secciones a la vez, para el resumen del docente. */
+export async function aperturasDeSecciones(
+  sb: SupabaseClient,
+  secciones: readonly string[],
+): Promise<(Apertura & { seccion_id: string })[]> {
+  if (secciones.length === 0) return [];
+  const { data, error } = await sb
+    .from('aperturas')
+    .select('seccion_id, tema, actividad, abre_en, cierra_en')
+    .in('seccion_id', [...secciones]);
+  falla(error);
+  return (data ?? []) as (Apertura & { seccion_id: string })[];
+}
+
 export async function abrirTemas(
   sb: SupabaseClient,
   seccionId: string,

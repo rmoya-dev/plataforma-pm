@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { valoresIniciales, type Dibujo } from '../../../content/tipos.ts';
+import { prepararPrediccion } from '../../../content/prediccion.ts';
+import { ajustarParametro, valorEn, valoresIniciales, type Dibujo, type Laboratorio } from '../../../content/tipos.ts';
 import { PUBLICADAS } from '../src/certificaciones.ts';
 import {
   aceptarAvisoSiAparece,
@@ -57,6 +58,51 @@ async function revisarCurvas(page: Page, zona: string, dibujo: Dibujo) {
         }, variable),
       )
       .toBeGreaterThanOrEqual(minimo);
+}
+/** Predice y comprueba: la curva real aparece solo al comprobar, y después se vuelve a explorar. */
+async function predecir(page: Page, laboratorio: Laboratorio) {
+  const zona = page.getByRole('region', { name: 'Laboratorio' });
+  await zona.getByRole('button', { name: 'Predice' }).click();
+  for (const i of (laboratorio.predicciones ?? []).keys()) {
+    const p = prepararPrediccion(laboratorio, i);
+    if (!p) throw new Error('no hay curva que predecir');
+    const puntos = zona.locator('.tirador-prediccion');
+    await expect(puntos).toHaveCount(p.puntos.length);
+    await expect(zona.locator('.grafica-lienzo svg')).toBeVisible();
+    const visibles = p.oculto.trazos.filter((t) => !Number.isNaN(valorEn(t.funcion, 1))).length;
+    expect(await contarCurvas(page, '.laboratorio')).toBe(visibles);
+    await expect(zona.getByText('Curva real')).toHaveCount(0);
+
+    // Con el dedo se mueve un punto; con los controles, los tres quedan donde pasa la curva.
+    if (i === 0) {
+      const antes = await puntos.first().getAttribute('style');
+      await arrastrar(page, puntos.first(), 0, 30);
+      if ((await puntos.first().getAttribute('style')) === antes) await arrastrar(page, puntos.first(), 0, -30);
+      expect(await puntos.first().getAttribute('style')).not.toBe(antes);
+    }
+    await zona.getByText('Mover los puntos con controles').click();
+    for (const [n, q] of p.puntos.entries()) {
+      const { [q.clave]: altura } = ajustarParametro(p.puntos, { [q.clave]: valorEn(p.trazo.funcion, q.x) });
+      await zona.getByRole('slider').nth(n).fill(String(altura));
+    }
+    await revisarPagina(page);
+    await zona.getByRole('button', { name: 'Comprobar predicción' }).click();
+    await expect(zona.getByText(`${p.puntos.length} de ${p.puntos.length} puntos muy cerca`)).toBeVisible();
+    await revisarCurvas(page, '.laboratorio', p.real);
+    await revisarPagina(page);
+    await zona.getByRole('button', { name: 'Otra predicción' }).click();
+  }
+  await zona.getByRole('button', { name: 'Explora' }).click();
+}
+/** Curvas con recorrido, de cualquiera de los colores de trazo. */
+function contarCurvas(page: Page, zona: string) {
+  return page.locator(`${zona} .grafica-lienzo path`).evaluateAll((trazos) => {
+    const estilo = getComputedStyle(document.documentElement);
+    const colores = ['--acento', '--trazo-2', '--trazo-3'].map((v) => estilo.getPropertyValue(v).trim());
+    return trazos.filter(
+      (t) => colores.includes(t.getAttribute('stroke') ?? '') && (t.getAttribute('d')?.length ?? 0) > 20,
+    ).length;
+  });
 }
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
@@ -257,6 +303,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
           const dibujo = laboratorio?.dibujo?.(valoresIniciales(laboratorio));
           if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
           await arrastrarPuntos(page);
+          if (laboratorio?.predicciones) await predecir(page, laboratorio);
           for (const [j, reto] of fase.retos.entries()) {
             const pasos = page.locator('.paso');
             for (const [n, paso] of reto.pasos.entries()) {

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState, type FormEvent } from 'react';
-import { NOMBRE_CARRERA, seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
+import { NOMBRE_CARRERA, nombrePropio, seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import {
   cargarRegistro,
   conUnDecimal,
@@ -40,7 +40,7 @@ export function Notas({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const seccion = secciones?.find((s) => s.id === elegida) ?? secciones?.[0];
 
   return (
-    <section className="tarjeta" aria-labelledby="titulo-notas">
+    <section className="tarjeta notas" aria-labelledby="titulo-notas">
       <h2 id="titulo-notas">Avance y notas</h2>
       {error ? (
         <p className="error" role="alert">
@@ -52,16 +52,23 @@ export function Notas({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         <p>Todavía no tienes secciones. Crea la primera en «Mis secciones».</p>
       ) : (
         <>
-          <label htmlFor="seccion-notas" className="etiqueta">
-            Sección
-          </label>
-          <select id="seccion-notas" className="campo" value={seccion.id} onChange={(e) => setElegida(e.target.value)}>
-            {secciones.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-              </option>
-            ))}
-          </select>
+          <div className="notas-campo">
+            <label htmlFor="seccion-notas" className="etiqueta">
+              Sección
+            </label>
+            <select
+              id="seccion-notas"
+              className="campo"
+              value={seccion.id}
+              onChange={(e) => setElegida(e.target.value)}
+            >
+              {secciones.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
           <Registro key={seccion.id} sb={sb} seccion={seccion} />
         </>
       )}
@@ -119,16 +126,18 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
 
   return (
     <>
-      <label htmlFor="unidad-notas" className="etiqueta">
-        Unidad
-      </label>
-      <select id="unidad-notas" className="campo" value={unidad} onChange={(e) => setElegida(Number(e.target.value))}>
-        {UNIDADES.map((u) => (
-          <option key={u} value={u}>
-            {u}. {NOMBRE_UNIDAD[u]}
-          </option>
-        ))}
-      </select>
+      <div className="notas-campo">
+        <label htmlFor="unidad-notas" className="etiqueta">
+          Unidad
+        </label>
+        <select id="unidad-notas" className="campo" value={unidad} onChange={(e) => setElegida(Number(e.target.value))}>
+          {UNIDADES.map((u) => (
+            <option key={u} value={u}>
+              {u}. {NOMBRE_UNIDAD[u]}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <Meta
         key={`${unidad}-${metas[unidad] ?? ''}`}
@@ -159,7 +168,7 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
       )}
 
       <h3>Estudiantes ({filas.length})</h3>
-      <ul className="lista" aria-label={`Notas de la unidad ${unidad}`}>
+      <ul className="lista rejilla rejilla-ancha" aria-label={`Notas de la unidad ${unidad}`}>
         {filas.map((f) => (
           <Estudiante key={f.matricula_id} fila={f} unidad={unidad} />
         ))}
@@ -183,7 +192,7 @@ function Estudiante({ fila, unidad }: { fila: FilaRegistro; unidad: number }) {
   return (
     <li className="lista-item fila-nota">
       <div>
-        <span className="lista-titulo">{fila.nombre}</span>
+        <span className="lista-titulo">{nombrePropio(fila.nombre)}</span>
         <span className="nota bloque">
           {fila.estudiante_id ? (fila.carrera ? NOMBRE_CARRERA[fila.carrera] : 'Sin elegir carrera') : 'Aún no ingresa'}
         </span>

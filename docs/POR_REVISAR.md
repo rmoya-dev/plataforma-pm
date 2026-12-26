@@ -23,6 +23,9 @@ Se revisa en la plataforma, en «Certificaciones»: la docente ve todo abierto y
 | [ ] | 13. Periodo de tiempo | Certificación anterior | Selección de retos |
 | [ ] | 14. Cálculo del tiempo | Escrito a partir de la guía (sem. 15) | El contrato de la represa exige aquí 8 000 peces antes del cuarto año; en el tema 9 exige 9 000 en el quinto |
 
+### Predice y comprueba
+- [ ] Los valores de las 30 predicciones (dos por laboratorio, en todos los temas menos el 6 y el 7) los propuso el desarrollo con los controles que ya existían. Se ven con el botón «Predice» de cada laboratorio.
+
 ## 2. Retos en vivo: 60 rondas y 300 preguntas
 
 Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
@@ -40,7 +43,8 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 ## 4. Decisiones pendientes
 
 - [ ] Diseño visual: verlo en el celular y confirmar la ADR-0015 (colores, letras e íconos).
-- [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir cuáles se construyen. Ninguna está aprobada.
+- [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).
+- [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
 - [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4 durante el primer minuto (D17). Se revisa al pulir.
 - [ ] Plazo para conservar las fotos de las entregas.

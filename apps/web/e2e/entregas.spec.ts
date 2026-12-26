@@ -55,6 +55,17 @@ test.describe('entregas con foto y calificación (H5)', () => {
         method: 'PATCH',
         body: JSON.stringify({ nombres_moodle: 'Lucía Prueba Moodle' }),
       });
+      // Otro ejercicio, para probar que al cambiar no se pierden las fotos elegidas. Va segundo por orden alfabético.
+      await servidor('/rest/v1/ejercicios', {
+        method: 'POST',
+        body: JSON.stringify({
+          docente_id: docente.id,
+          tema: 1,
+          titulo: `Zapatos ${docente.id.slice(0, 6)}`,
+          enunciado: 'Otro caso.',
+          preguntas: ['a) Resuelve.'],
+        }),
+      });
       const [ejercicio] = (await servidor('/rest/v1/ejercicios', {
         method: 'POST',
         body: JSON.stringify({
@@ -85,14 +96,24 @@ test.describe('entregas con foto y calificación (H5)', () => {
         .filter({ hasText: /Guardar|Continuar|Confirmar/ })
         .click();
       await vista.getByRole('button', { name: /^Ver ejercicios de/ }).click();
-      const item = vista.getByRole('listitem').filter({ hasText: titulo });
+      const mapa = vista.getByRole('navigation', { name: 'Ejercicios del tema' });
+      const item = vista.getByRole('article', { name: titulo });
+      // El banco base puede traer más ejercicios: se busca el de esta prueba.
+      for (const n of await mapa.getByRole('button').all()) {
+        if (await item.isVisible()) break;
+        await n.click();
+      }
       await expect(item).toContainText('Sin entregar');
-      await item.getByText(titulo).click();
       await expect(vista.getByText('Clave reservada')).toHaveCount(0);
 
       await item.getByLabel('Foto de tu desarrollo').setInputFiles(await hojaDePrueba(vista, 'Primera'));
       await expect(item.getByAltText('Foto 1 por enviar')).toBeVisible();
       await revisarPagina(vista);
+      await vista.getByRole('button', { name: 'Siguiente' }).click();
+      await expect(item).toBeHidden();
+      await expect(mapa.getByRole('button', { name: /con fotos sin enviar/ })).toBeVisible();
+      await vista.getByRole('button', { name: 'Anterior' }).click();
+      await expect(item.getByAltText('Foto 1 por enviar')).toBeVisible();
 
       // Sin conexión no se pierde la foto, y al volver se envía.
       await vista.route('**/storage/v1/object/entregas/**', (r) => r.abort());
@@ -111,6 +132,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
       await expect(item.getByAltText('Foto 2 por enviar')).toBeVisible();
       await item.getByRole('button', { name: 'Enviar', exact: true }).click();
       await expect(item.getByAltText('Foto 1 por enviar')).toHaveCount(0, { timeout: 20_000 });
+      await expect(mapa.getByRole('button', { name: /entregado, espera nota/ })).toBeVisible();
       const consulta = `/rest/v1/entregas?seccion_id=eq.${seccionId}&select=fotos,nota`;
       const guardadas = (await servidor(consulta)) as { fotos: string[] }[];
       expect(guardadas).toHaveLength(1);
@@ -175,6 +197,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
         }),
       });
       await vista.reload();
+      await vista.getByText('Temas cerrados (1)').click();
       await expect(vista.getByText('Tutor PM (tareas): cerrado')).toBeVisible();
       await expect(vista.getByRole('button', { name: /^Ver ejercicios de/ })).toHaveCount(0);
       const mia = vista.getByRole('list', { name: 'Mis entregas' }).getByRole('listitem').filter({ hasText: titulo });

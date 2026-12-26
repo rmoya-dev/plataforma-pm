@@ -6,7 +6,7 @@ Aquí vive el contenido de cada certificación como archivos tipados (`content/<
 |---|---|
 | `contenido.ts` | Fases, retos, pasos y niveles |
 | `respuestas.ts` | Clave: respuesta correcta, pista, guía y explicación |
-| `laboratorios.ts` | Controles que el estudiante mueve, con su gráfica, puntos que se arrastran (`tiradores`), medidores y lectura |
+| `laboratorios.ts` | Controles que el estudiante mueve, con su gráfica, puntos que se arrastran (`tiradores`), medidores y lectura; donde la curva cambia, los casos de «Predice y comprueba» (`predicciones`) |
 | `index.ts` | Une lo anterior con la teoría y las gráficas de los retos |
 
 `tipos.ts` define las gráficas disponibles (recta, parábola, exponencial, logística y logaritmo) y los laboratorios. `formato.ts` escribe números y soles. `paquetes.test.ts` revisa todas las carpetas: que contenido y respuestas encajen, que cada paso tenga pista, que no haya fórmulas crudas, que los laboratorios funcionen en todo su recorrido y que la base de datos conozca los mismos retos.

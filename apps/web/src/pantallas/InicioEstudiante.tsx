@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
 import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
@@ -34,7 +34,12 @@ export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; se
 }
 
 function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
-  const [abierto, setAbierto] = useState<{ tema: Tema; actividad: Actividad; seccionId: string } | null>(null);
+  const [abierto, setAbierto] = useState<{
+    tema: Tema;
+    actividad: Actividad;
+    ejercicio: number;
+    seccionId: string;
+  } | null>(null);
   const guardado = useMemo(
     () => (abierto ? { sb, seccionId: abierto.seccionId, estudianteId: perfil.id } : null),
     [sb, abierto, perfil.id],
@@ -51,6 +56,7 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
         tema={abierto.tema}
         seccionId={abierto.seccionId}
         estudianteId={perfil.id}
+        ejercicioInicial={abierto.ejercicio}
         onVolver={() => setAbierto(null)}
       />
     );
@@ -66,19 +72,46 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
         </p>
       </section>
       {secciones.map((s) => (
-        <Fragment key={s.id}>
-          <TemasEstudiante
-            sb={sb}
-            seccionId={s.id}
-            nombre={s.nombre}
-            estudianteId={perfil.id}
-            onAbrir={(tema, actividad) => setAbierto({ tema, actividad, seccionId: s.id })}
-          />
-          <MiAvance sb={sb} seccionId={s.id} />
-          <Constancias sb={sb} seccionId={s.id} estudianteId={perfil.id} />
-          <MisEntregas sb={sb} seccionId={s.id} estudianteId={perfil.id} />
-        </Fragment>
+        <SeccionEstudiante
+          key={s.id}
+          sb={sb}
+          seccion={s}
+          estudianteId={perfil.id}
+          onAbrir={(tema, actividad, ejercicio = 0) => setAbierto({ tema, actividad, ejercicio, seccionId: s.id })}
+        />
       ))}
     </>
+  );
+}
+
+/** En pantallas anchas, los temas van a la izquierda y el avance a la derecha. */
+function SeccionEstudiante({
+  sb,
+  seccion: s,
+  estudianteId,
+  onAbrir,
+}: {
+  sb: SupabaseClient;
+  seccion: Seccion;
+  estudianteId: string;
+  onAbrir: (tema: Tema, actividad: Actividad, ejercicio?: number) => void;
+}) {
+  const [unidades, setUnidades] = useState<ReadonlySet<number> | null>(null);
+  return (
+    <div className="inicio-estudiante">
+      <TemasEstudiante
+        sb={sb}
+        seccionId={s.id}
+        nombre={s.nombre}
+        estudianteId={estudianteId}
+        onAbrir={onAbrir}
+        onUnidades={setUnidades}
+      />
+      <div>
+        <MiAvance sb={sb} seccionId={s.id} abiertas={unidades} />
+        <Constancias sb={sb} seccionId={s.id} estudianteId={estudianteId} />
+        <MisEntregas sb={sb} seccionId={s.id} estudianteId={estudianteId} />
+      </div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { certificacionDeTema } from '../certificaciones.ts';
-import { cargarTemas, type Tema } from '../temas.ts';
+import { cargarTemas, NOMBRE_UNIDAD, porUnidad, type Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
 
 /** El docente recorre y proyecta las certificaciones sin depender de fechas ni guardar avance. */
@@ -39,18 +39,25 @@ export function CertificacionesDocente({ sb }: { sb: SupabaseClient }) {
         </p>
       )}
       {!temas && !error && <p>Cargando…</p>}
-      <ul className="lista" aria-label="Certificaciones">
-        {temas?.map((t) => (
-          <li key={t.numero}>
-            <button type="button" className="lista-item lista-boton" onClick={() => setAbierta(t)}>
-              <span className="lista-titulo">{t.titulo}</span>
-              <span className="nota">
-                Tema {t.numero} · Unidad {t.unidad}
-              </span>
-            </button>
-          </li>
+      <div role="list" aria-label="Certificaciones">
+        {porUnidad(temas ?? []).map(([unidad, lista]) => (
+          <div key={unidad} role="none">
+            <h3>
+              Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
+            </h3>
+            <div className="lista rejilla" role="none">
+              {lista.map((t) => (
+                <div key={t.numero} role="listitem">
+                  <button type="button" className="lista-item lista-boton" onClick={() => setAbierta(t)}>
+                    <span className="lista-titulo">{t.titulo}</span>
+                    <span className="nota">Tema {t.numero}</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

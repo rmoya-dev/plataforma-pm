@@ -1,6 +1,8 @@
 import { VERSION_ESQUEMA_REQUERIDA } from '@pm/engine';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { LogOut, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { elegirApariencia, useApariencia } from './apariencia.ts';
 import { cargarPerfil, darConsentimiento, elegirCarrera, misSecciones, type Perfil, type Seccion } from './datos.ts';
 import { AvisoPrivacidad } from './pantallas/AvisoPrivacidad.tsx';
 import { ElegirCarrera } from './pantallas/ElegirCarrera.tsx';
@@ -50,6 +52,7 @@ function TextoEstado({ estado }: { estado: EstadoServidor | null }) {
 export function App() {
   const [estado, setEstado] = useState<EstadoServidor | null>(null);
   const [tamano, setTamano] = useState<Tamano>(leerTamano);
+  const apariencia = useApariencia();
   const sesion = useSesion();
 
   useEffect(() => {
@@ -83,9 +86,18 @@ export function App() {
           <button type="button" className="boton" onClick={siguiente} aria-label="Cambiar tamaño de letra">
             {ETIQUETA_TAMANO[tamano]}
           </button>
+          <button
+            type="button"
+            className="boton boton-icono"
+            onClick={() => elegirApariencia(apariencia === 'oscuro' ? 'claro' : 'oscuro')}
+            aria-label={apariencia === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            {apariencia === 'oscuro' ? <Sun /> : <Moon />}
+          </button>
           {sesion && (
-            <button type="button" className="boton" onClick={salir}>
-              Salir
+            <button type="button" className="boton boton-salir" onClick={salir}>
+              <LogOut />
+              <span>Salir</span>
             </button>
           )}
         </div>

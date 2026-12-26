@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Camera, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { entregar, rutaDeFoto, type Entrega, type FotoLista } from '../entregas.ts';
 import { MAX_FOTOS, prepararFoto } from '../fotos.ts';
+import { ElegirArchivo } from './ElegirArchivo.tsx';
 
 type FotoConVista = FotoLista & { vista: string };
 
@@ -14,6 +16,7 @@ export function EntregarFoto({
   estudianteId,
   anterior,
   onEntregado,
+  onPendientes,
 }: {
   sb: SupabaseClient;
   ejercicioId: string;
@@ -22,6 +25,8 @@ export function EntregarFoto({
   estudianteId: string;
   anterior: Entrega | undefined;
   onEntregado: () => void;
+  /** Avisa si hay fotos elegidas que todavía no se envían. */
+  onPendientes: (hay: boolean) => void;
 }) {
   const [fotos, setFotos] = useState<FotoConVista[]>([]);
   const [estado, setEstado] = useState<'listo' | 'preparando' | 'enviando'>('listo');
@@ -41,6 +46,8 @@ export function EntregarFoto({
     window.addEventListener('beforeunload', avisar);
     return () => window.removeEventListener('beforeunload', avisar);
   }, [hayPendientes]);
+
+  useEffect(() => onPendientes(hayPendientes), [hayPendientes, onPendientes]);
 
   async function elegir(e: ChangeEvent<HTMLInputElement>) {
     const archivos = [...(e.target.files ?? [])];
@@ -85,28 +92,24 @@ export function EntregarFoto({
   }
 
   const ocupado = estado !== 'listo';
-  const idCampo = `fotos-${ejercicioId}`;
   return (
     <div className="entregar">
       {fotos.length < MAX_FOTOS && (
-        <>
-          <label htmlFor={idCampo} className="etiqueta">
-            {anterior ? 'Cambiar las fotos' : 'Foto de tu desarrollo'}
-          </label>
-          <p className="nota">
-            Hasta {MAX_FOTOS} fotos, con buena luz. Fotografía solo tu hoja, sin personas ni documentos.
-            {anterior && ' Las nuevas reemplazan a las que enviaste.'}
-          </p>
-          <input
-            id={idCampo}
-            className="campo"
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={ocupado}
-            onChange={(e) => void elegir(e)}
-          />
-        </>
+        <ElegirArchivo
+          etiqueta={anterior ? 'Cambiar las fotos' : 'Foto de tu desarrollo'}
+          icono={<Camera />}
+          accion={anterior ? 'Cambiar las fotos' : 'Toma o elige la foto de tu desarrollo'}
+          ayuda={
+            <>
+              Hasta {MAX_FOTOS} fotos, con buena luz. Fotografía solo tu hoja, sin personas ni documentos.
+              {anterior && ' Las nuevas reemplazan a las que enviaste.'}
+            </>
+          }
+          accept="image/*"
+          multiple
+          disabled={ocupado}
+          onElegir={(e) => void elegir(e)}
+        />
       )}
       {fotos.length > 0 && (
         <ul className="miniaturas" aria-label={`Fotos por enviar de ${titulo}`}>
@@ -139,7 +142,13 @@ export function EntregarFoto({
           disabled={ocupado}
           onClick={() => void enviar()}
         >
-          {estado === 'enviando' ? 'Enviando… no cierres esta página' : 'Enviar'}
+          {estado === 'enviando' ? (
+            'Enviando… no cierres esta página'
+          ) : (
+            <>
+              <Send /> Enviar
+            </>
+          )}
         </button>
       )}
     </div>

@@ -4,15 +4,24 @@ import { conUnDecimal, miAvance, type ResumenUnidad } from '../notas.ts';
 import { NOMBRE_UNIDAD } from '../temas.ts';
 
 /** Avance y nota ajustada del estudiante, con el mismo cálculo que ve su docente. */
-export function MiAvance({ sb, seccionId }: { sb: SupabaseClient; seccionId: string }) {
-  const [unidades, setUnidades] = useState<ResumenUnidad[]>([]);
+export function MiAvance({
+  sb,
+  seccionId,
+  abiertas,
+}: {
+  sb: SupabaseClient;
+  seccionId: string;
+  /** Unidades con algo abierto; `null` mientras se consulta. */
+  abiertas: ReadonlySet<number> | null;
+}) {
+  const [todas, setTodas] = useState<ResumenUnidad[]>([]);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let vivo = true;
     miAvance(sb, seccionId).then(
       (u) => {
-        if (vivo) setUnidades(u);
+        if (vivo) setTodas(u);
       },
       () => {
         if (vivo) setError(true);
@@ -23,6 +32,10 @@ export function MiAvance({ sb, seccionId }: { sb: SupabaseClient; seccionId: str
     };
   }, [sb, seccionId]);
 
+  // Una unidad que se abrió y se cerró sin que el estudiante trabajara en ella no le dice nada.
+  const unidades = todas.filter(
+    (u) => u.exigidos > 0 || u.entregados > 0 || u.certificaciones_completas > 0 || abiertas?.has(u.unidad),
+  );
   if (!error && unidades.length === 0) return null;
   return (
     <section className="tarjeta" aria-labelledby={`avance-${seccionId}`}>
@@ -58,6 +71,30 @@ export function MiAvance({ sb, seccionId }: { sb: SupabaseClient; seccionId: str
   );
 }
 
+/** Con más tramos no se distinguen en un celular angosto. */
+const MAXIMO_TRAMOS = 20;
+
+/** Un tramo por ejercicio: calificado, enviado o por hacer. */
+function Tramos({ u }: { u: ResumenUnidad }) {
+  if (u.exigidos === 0 || u.exigidos > MAXIMO_TRAMOS)
+    return <progress max={100} value={u.avance ?? 0} aria-label={`Avance de la unidad ${u.unidad}`} />;
+  const espera = u.entregados - u.calificados;
+  return (
+    <span
+      className="tramos"
+      role="img"
+      aria-label={`Unidad ${u.unidad}: ${u.calificados} calificados, ${espera} en espera, de ${u.exigidos}`}
+    >
+      {Array.from({ length: u.exigidos }, (_, i) => (
+        <span
+          key={i}
+          className={i < u.calificados ? 'tramo-calificado' : i < u.entregados ? 'tramo-entregado' : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
 function Unidad({ u }: { u: ResumenUnidad }) {
   const porCalificar = u.entregados - u.calificados;
   return (
@@ -68,7 +105,7 @@ function Unidad({ u }: { u: ResumenUnidad }) {
         </span>
         {u.avance !== null && (
           <>
-            <progress max={100} value={u.avance} aria-label={`Avance de la unidad ${u.unidad}`} />
+            <Tramos u={u} />
             <span className="bloque">
               Avance {u.avance} % ({u.calificados} de {u.exigidos} ejercicios)
             </span>

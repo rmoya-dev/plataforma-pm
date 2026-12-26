@@ -3,6 +3,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const discriminante: Laboratorio = {
   titulo: 'sube y baja la parábola',
+  predicciones: [
+    { valores: { c: 8 }, x: [-1, 2, 5] },
+    { valores: { b: 0 }, x: [-3, 0, 3] },
+  ],
   parametros: [
     { clave: 'b', nombre: 'Coeficiente de x', simbolo: 'b', minimo: -6, maximo: 6, paso: 1, inicial: -4 },
     { clave: 'c', nombre: 'Término independiente', simbolo: 'c', minimo: -5, maximo: 10, paso: 1, inicial: 3 },
@@ -29,6 +33,10 @@ const factor = (r: number) => (r === 0 ? 'x' : `(x${conSigno(-r)})`);
 
 export const factores: Laboratorio = {
   titulo: 'mueve las soluciones',
+  predicciones: [
+    { valores: { r: -4 }, x: [-3, 0, 3] },
+    { valores: { s: 1 }, x: [-3, 0, 3] },
+  ],
   parametros: [
     { clave: 'r', nombre: 'Primera solución', simbolo: 'x_1', minimo: -5, maximo: 5, paso: 1, inicial: -1 },
     { clave: 's', nombre: 'Segunda solución', simbolo: 'x_2', minimo: -5, maximo: 5, paso: 1, inicial: 4 },

@@ -1,5 +1,6 @@
 import type { Board } from 'jsxgraph';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useApariencia } from './apariencia.ts';
 import { valorEn, type Dibujo, type Tirador, type Trazo } from '../../../content/tipos.ts';
 
 const COLORES = ['--acento', '--trazo-2', '--trazo-3'] as const;
@@ -34,6 +35,7 @@ export function Grafica({
   const comparar = useRef(inicial);
   const tablero = useRef<Board | null>(null);
   const [error, setError] = useState(false);
+  const apariencia = useApariencia();
   const [x0, x1] = dibujo.x;
   const [y0, y1] = dibujo.y;
   const izquierda = bordeIzquierdo(x0, x1, y0, y1);
@@ -130,7 +132,8 @@ export function Grafica({
       vivo = false;
       quitar();
     };
-  }, [izquierda, x1, y0, y1]);
+    // Los colores se leen al crear la gráfica: al cambiar entre claro y oscuro se crea de nuevo.
+  }, [izquierda, x1, y0, y1, apariencia]);
 
   useEffect(() => {
     actual.current = dibujo;
@@ -212,7 +215,7 @@ function PuntoArrastrable({
 
   return (
     <div
-      className={`tirador tirador-${t.eje} ${t.guia ? 'tirador-guia' : ''}`}
+      className={`tirador tirador-${t.eje} ${t.guia ? 'tirador-guia' : ''} ${t.marca ? `tirador-${t.marca}` : ''}`}
       aria-hidden="true"
       // Si el punto sale de la ventana, espera en el borde para poder traerlo de vuelta.
       style={{

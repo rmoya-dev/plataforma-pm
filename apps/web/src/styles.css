@@ -27,31 +27,30 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #160c24;
-    --superficie: #20132f;
-    --superficie-suave: #2a1a3d;
-    --tinta: #f1e9fa;
-    --tinta-suave: #bca9d4;
-    --borde: #3f2a55;
-    --borde-control: #8f78ab;
-    --acento: #c89bfa;
-    --acento-suave: #33204a;
-    --ok: #5fd394;
-    --ok-suave: #123023;
-    --error: #ff9683;
-    --pista-suave: #3a2c15;
-    --pista-borde: #efb85e;
-    --asintota: #efb85e;
-    --trazo-2: #5cc8e0;
-    --trazo-3: #5fd394;
-    --sobre-acento: #22093d;
-    --portada: #45127a;
-    --sobre-portada: #ffffff;
-    --sombra: none;
-    color-scheme: dark;
-  }
+/* La pone public/tema.js: la elección de la persona o, si no eligió, la de su dispositivo. */
+:root[data-apariencia='oscuro'] {
+  --fondo: #160c24;
+  --superficie: #20132f;
+  --superficie-suave: #2a1a3d;
+  --tinta: #f1e9fa;
+  --tinta-suave: #bca9d4;
+  --borde: #3f2a55;
+  --borde-control: #8f78ab;
+  --acento: #c89bfa;
+  --acento-suave: #33204a;
+  --ok: #5fd394;
+  --ok-suave: #123023;
+  --error: #ff9683;
+  --pista-suave: #3a2c15;
+  --pista-borde: #efb85e;
+  --asintota: #efb85e;
+  --trazo-2: #5cc8e0;
+  --trazo-3: #5fd394;
+  --sobre-acento: #22093d;
+  --portada: #45127a;
+  --sobre-portada: #ffffff;
+  --sombra: none;
+  color-scheme: dark;
 }
 
 :root[data-tamano='grande'] {
@@ -424,7 +423,7 @@ h3 {
 }
 
 .fila-campos-ancha {
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
 
 textarea.campo {
@@ -1095,6 +1094,90 @@ progress::-moz-progress-bar {
 .leyenda .leyenda-asintota::before {
   border-top: 2px dashed var(--asintota);
 }
+/* Predice y comprueba: aro mientras se predice; al comprobar, círculo lleno si acertó y rombo si no. */
+.tirador-prediccion::before {
+  background: var(--superficie);
+  border-color: var(--acento);
+}
+.tirador-cerca,
+.tirador-lejos {
+  pointer-events: none;
+}
+.tirador-cerca::before,
+.tirador-lejos::before {
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+.tirador-cerca::before {
+  background: var(--ok);
+}
+.tirador-lejos::before {
+  background: var(--asintota);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.25rem;
+  background: var(--superficie-suave);
+  border-radius: 12px;
+}
+.modos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  cursor: pointer;
+}
+.modos button[aria-pressed='true'] {
+  background: var(--superficie);
+  color: var(--acento);
+  font-weight: 700;
+  box-shadow: var(--sombra);
+}
+.modos button:focus-visible {
+  outline: 3px solid var(--acento);
+}
+.cambios,
+.prediccion-puntos {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.cambios {
+  font-weight: 700;
+}
+.prediccion-total {
+  font-weight: 700;
+  margin: 0.75rem 0 0;
+}
+.prediccion-puntos {
+  display: grid;
+  gap: 0.35rem;
+}
+.prediccion-puntos li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.prediccion-puntos svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--asintota);
+}
+.prediccion-puntos .prediccion-cerca svg {
+  color: var(--ok);
+}
 form > .boton {
   margin-top: 0.85rem;
 }
@@ -1157,12 +1240,568 @@ form > .boton {
   margin-top: 0.4rem;
 }
 
+/* Cabecera */
+.boton-icono,
+.boton-salir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.cabecera .acciones {
+  flex-wrap: nowrap;
+}
+
+.menu-grupo {
+  display: contents;
+}
+.menu-titulo {
+  display: none;
+}
+
+/* Ruta del docente */
+.ruta {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.ruta-paso {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+.ruta-paso .nota {
+  line-height: 1.3;
+}
+.ruta-paso:disabled {
+  cursor: not-allowed;
+  color: var(--tinta-suave);
+}
+.ruta-paso:not(:disabled):hover {
+  border-color: var(--acento);
+}
+.ruta-paso:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.ruta-paso[aria-current] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+.ruta-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--superficie-suave);
+}
+.ruta-paso[aria-current] .ruta-icono {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+.ruta-hecho .ruta-icono {
+  background: var(--ok-suave);
+  color: var(--ok);
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.dato {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--superficie-suave);
+}
+.dato-pendiente {
+  background: var(--pista-suave);
+  font-weight: 700;
+}
+
+.plegable summary h3 {
+  display: inline;
+}
+.plegable summary {
+  display: list-item;
+  line-height: 44px;
+  padding: 0;
+}
+
+/* Sección del docente */
+.encabezado,
+.encabezado-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.encabezado-seccion {
+  margin-top: 1rem;
+}
+.encabezado-seccion h2,
+.encabezado h3 {
+  margin: 0;
+}
+.encabezado-seccion .modos {
+  flex: 1 1 18rem;
+  max-width: 30rem;
+  margin: 0;
+}
+.panel {
+  margin: 0.75rem 0;
+  padding: 0.25rem 1rem 1rem;
+  border-radius: 12px;
+  background: var(--superficie-suave);
+}
+.panel .campo {
+  background: var(--superficie);
+}
+.boton[aria-expanded='true'] {
+  border-color: var(--acento);
+  box-shadow: inset 0 0 0 1px var(--acento);
+}
+.boton-suave {
+  border-color: transparent;
+  background: none;
+  color: var(--tinta-suave);
+}
+.boton-suave:hover {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.filas {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.fila-estudiante {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--borde);
+}
+.fila-persona {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.temas-docente {
+  margin-top: 1rem;
+}
+.unidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem 1rem;
+  align-items: start;
+}
+.unidad {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.unidad-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.unidad-titulo .nota {
+  font-weight: 400;
+}
+.unidad-titulo input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.unidades input {
+  accent-color: var(--acento);
+}
+/* La barra de fechas no debe tapar el tema que se marca con el teclado. */
+.unidades .opcion {
+  scroll-margin-bottom: 18rem;
+}
+.situacion::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--borde-control);
+}
+.situacion-abierta {
+  color: var(--ok);
+}
+.situacion-abierta::before {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.situacion-programada::before {
+  background: var(--pista-borde);
+  border-color: var(--pista-borde);
+}
+
+/* En el celular acompaña al desplazar, solo cuando hay algo marcado. */
+.barra-fechas {
+  position: sticky;
+  bottom: 0;
+  margin: 1rem -1rem -1rem;
+  padding: 0.6rem 1rem 0.75rem;
+  border-top: 1px solid var(--borde);
+  border-radius: 0 0 14px 14px;
+  background: var(--superficie);
+  box-shadow: 0 -8px 20px -14px rgb(43 4 80 / 45%);
+}
+.barra-oculta,
+.barra-vacia > :not(.exito, .error) {
+  display: none;
+}
+.barra-cuenta {
+  margin: 0;
+  font-weight: 700;
+}
+.barra-fechas .modos {
+  grid-template-columns: repeat(3, auto);
+  margin: 0.35rem 0;
+}
+.barra-dias,
+.barra-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0.5rem;
+}
+.barra-dias > * {
+  min-width: 0;
+}
+.barra-botones {
+  grid-template-columns: 1.7fr 1fr;
+  align-items: stretch;
+  margin-top: 0.5rem;
+}
+.barra-botones .boton {
+  padding: 0 0.5rem;
+  line-height: 1.2;
+}
+.barra-dias .campo {
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+}
+
+.zona-archivo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  border: 2px dashed var(--borde-control);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+.zona-archivo > .lucide {
+  width: 2rem;
+  height: 2rem;
+  color: var(--acento);
+}
+.zona-archivo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.zona-archivo:hover {
+  border-color: var(--acento);
+}
+.zona-archivo:focus-within {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.zona-archivo:has(:disabled) {
+  opacity: 0.55;
+}
+
+/* Estudiante: temas, tareas y avance */
+.tema-titulo {
+  font-size: 1.05rem;
+}
+.actividades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.actividad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--superficie-suave);
+}
+.actividad .boton {
+  margin-top: auto;
+}
+.actividad-titulo {
+  font-weight: 700;
+}
+.temas-cerrados {
+  margin-top: 1rem;
+}
+
+.casillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.casilla-ejercicio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.35rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.casilla-ejercicio .lucide {
+  width: 0.95em;
+  height: 0.95em;
+}
+.casilla-entregado {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+}
+.casilla-calificado {
+  background: var(--ok-suave);
+  border-color: var(--ok);
+}
+.casilla-fotos {
+  background: var(--pista-suave);
+  border-color: var(--pista-borde);
+}
+.casilla-ejercicio[aria-current] {
+  box-shadow:
+    0 0 0 2px var(--superficie),
+    0 0 0 4px var(--acento);
+}
+.casilla-ejercicio:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 5px;
+}
+
+.tramos {
+  display: flex;
+  gap: 3px;
+  max-width: 20rem;
+  margin: 0.4rem 0;
+}
+.tramos > span {
+  flex: 1;
+  height: 0.6rem;
+  border-radius: 3px;
+  border: 1px solid var(--borde-control);
+}
+.tramos .tramo-entregado {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+}
+.tramos .tramo-calificado {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.cuestionario {
+  scroll-margin-top: 0.5rem;
+}
+.cuestionario-mapa .nota {
+  margin: 0.5rem 0 0;
+}
+.ejercicio h3 {
+  margin-top: 0;
+}
+.paso-a-paso {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 30rem) {
+  /* Queda el ícono; el nombre lo sigue leyendo el lector de pantalla. */
+  .boton-salir span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cabecera {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .cabecera .acciones {
+    gap: 0.35rem;
+  }
+  .cabecera h1 {
+    flex: 1 1 7.75rem;
+    gap: 0.4rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 45rem) {
+  /* La sección y la unidad comparten fila; lo demás ocupa todo el ancho. */
+  .notas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0.75rem;
+  }
+  .notas > :not(.notas-campo) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+  .fila-estudiante {
+    grid-template-columns: minmax(0, 1fr) 11rem 10.5rem auto;
+  }
+  .fila-persona {
+    grid-column: auto;
+  }
+}
+
 @media (min-width: 60rem) {
-  .pagina:has(.recorrido, .menu-docente) {
+  .pagina:has(.recorrido, .menu-docente, .inicio-estudiante, .cuestionario) {
     max-width: 72rem;
   }
   .rejilla {
     grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+  .rejilla-ancha {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .menu-docente {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .menu-grupo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+  }
+  .menu-grupo + .menu-grupo {
+    border-left: 1px solid var(--borde);
+    padding-left: 0.5rem;
+  }
+  .menu-titulo {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--tinta-suave);
+  }
+  .temas-docente {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .barra-fechas,
+  .barra-oculta {
+    display: block;
+    top: 1rem;
+    bottom: auto;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--superficie-suave);
+    box-shadow: none;
+  }
+  .barra-vacia > .modos,
+  .barra-vacia > .barra-dias,
+  .barra-vacia > .barra-botones {
+    display: grid;
+  }
+  .barra-vacia > .barra-cuenta {
+    display: block;
+  }
+  .barra-fechas .modos {
+    background: var(--fondo);
+  }
+  .barra-dias,
+  .barra-botones {
+    grid-template-columns: 1fr;
+  }
+  .inicio-estudiante {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .cuestionario {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 1rem;
+    align-items: start;
+  }
+  .cuestionario-mapa {
+    order: 1;
+    position: sticky;
+    top: 0;
+  }
+  .revision {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .revision-nota {
+    position: sticky;
+    top: 1rem;
   }
   .columnas {
     display: grid;
