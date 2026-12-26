@@ -58,14 +58,48 @@ export async function guardarVarios(
   return data as number;
 }
 
-export async function ocultarEjercicio(sb: SupabaseClient, docenteId: string, id: string): Promise<void> {
-  const { error } = await sb.from('ejercicios_ocultos').upsert({ docente_id: docenteId, ejercicio_id: id });
+export async function ocultarEjercicios(sb: SupabaseClient, docenteId: string, ids: readonly string[]): Promise<void> {
+  const { error } = await sb
+    .from('ejercicios_ocultos')
+    .upsert(ids.map((id) => ({ docente_id: docenteId, ejercicio_id: id })));
   falla(error);
 }
 
 export async function restaurarEjercicio(sb: SupabaseClient, docenteId: string, id: string): Promise<void> {
   const { error } = await sb.from('ejercicios_ocultos').delete().match({ docente_id: docenteId, ejercicio_id: id });
   falla(error);
+}
+
+/** Entregas que el docente puede ver, por ejercicio. */
+export async function contarEntregas(sb: SupabaseClient, docenteId: string): Promise<Map<string, number>> {
+  const { data, error } = await sb
+    .from('ejercicios')
+    .select('id, entregas(count)')
+    .or(`docente_id.is.null,docente_id.eq.${docenteId}`);
+  if (error) throw new Error('No se pudo comprobar si hay entregas. Vuelve a intentarlo.');
+  const filas = data as unknown as { id: string; entregas: { count: number }[] }[];
+  return new Map(filas.map((f) => [f.id, f.entregas[0]?.count ?? 0]));
+}
+
+/**
+ * Borra los ejercicios y sus claves. Las entregas conservan su copia del enunciado y su nota.
+ * Devuelve cuántos borró.
+ */
+export async function eliminarEjercicios(sb: SupabaseClient, ids: readonly string[]): Promise<number> {
+  let borrados = 0;
+  // Los identificadores viajan en la dirección, que tiene un largo máximo.
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await sb
+      .from('ejercicios')
+      .delete()
+      .in('id', ids.slice(i, i + 100))
+      .select('id');
+    falla(error);
+    borrados += data?.length ?? 0;
+  }
+  // Sin permiso, la base no da error: simplemente no borra nada.
+  if (borrados === 0) throw new Error('No se eliminó: ya no existe o no tienes permiso.');
+  return borrados;
 }
 
 /** Descarta la versión propia: las secciones del docente vuelven a ver el original. */

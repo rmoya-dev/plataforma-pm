@@ -7,11 +7,17 @@ export function leerNumero(texto: string): number | null {
   let t = texto
     .replace(/[−–]/g, '-')
     .replace(/\s/g, '')
-    .replace(/^S\/\.?/i, '')
+    .replace(/^([+-]?)S\/\.?/i, '$1')
     .replace(/%$/, '');
   if (t.includes(',') && t.includes('.')) t = t.replaceAll(',', '');
   else if (t.split(',').length === 2) t = t.replace(',', '.');
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null;
+}
+
+/** Pone o quita el signo menos de lo que ya está escrito; con «S/» delante, también. */
+export function cambiarSigno(texto: string): string {
+  const [, antes = '', signo = '', resto = ''] = /^(\s*(?:S\/\.?)?\s*)([+−–-]?)(.*)$/is.exec(texto) ?? [];
+  return `${antes}${signo === '' || signo === '+' ? '-' : ''}${resto}`;
 }
 
 /** Media unidad del último decimal pedido, con un margen para el error de coma flotante. */
