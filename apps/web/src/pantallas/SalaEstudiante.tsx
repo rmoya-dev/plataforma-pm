@@ -23,6 +23,7 @@ import {
 import { cargarAperturas, cargarTemas, estadoApertura, type Tema } from '../temas.ts';
 import { Texto } from '../Texto.tsx';
 import { AvisoSala, BarraSala } from './AvisoSala.tsx';
+import { Calculadora } from './Calculadora.tsx';
 import { NombreRanking } from './NombreRanking.tsx';
 import {
   AlternativasResueltas,
@@ -143,6 +144,7 @@ export function SalaEstudiante({
             {sala.pregunta.numero} de {sala.total}
           </span>
         )}
+        {jugando && <Calculadora />}
       </div>
       {vivo.sinConexion && (
         <p className="aviso aviso-pendiente" role="status">

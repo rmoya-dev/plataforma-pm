@@ -282,6 +282,10 @@
 .pagina:has(.barra-sala) {
   padding-bottom: 6rem;
 }
+/* La calculadora sube para que la barra no la tape. */
+.pagina:has(.barra-sala) :is(.calculadora, .calculadora-abrir) {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
 
 /* Lo que se estaba haciendo espera detrás de la sala; una gráfica necesita conservar su ancho. */
 .en-pausa {

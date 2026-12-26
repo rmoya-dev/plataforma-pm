@@ -28,6 +28,7 @@ import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardad
 import { usePresencia } from '../presencia.ts';
 import type { Tema } from '../temas.ts';
 import { AyudaReto, TeoriaFase } from './AyudaReto.tsx';
+import { Calculadora } from './Calculadora.tsx';
 import { Constancias } from './Constancias.tsx';
 import { Curiosidad } from './Curiosidad.tsx';
 import { LaboratorioFase } from './LaboratorioFase.tsx';
@@ -435,6 +436,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
       {practica && (libre || fase.retos.every((r) => estados[r.clave] === 'resuelto')) && (
         <PracticaMas key={fase.clave} fase={fase.etiqueta} generadores={practica} />
       )}
+      <Calculadora flotante conPasar />
     </section>
   );
 }

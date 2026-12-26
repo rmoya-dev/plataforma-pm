@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cambiarSigno } from '@pm/engine';
+import { registrarCampo } from '../campoActivo.ts';
 
 /**
  * Campo para escribir un número como respuesta. El teclado numérico de muchos celulares no trae
@@ -19,6 +20,7 @@ export function CampoNumero({
   onCambio: (texto: string) => void;
 }) {
   const campo = useRef<HTMLInputElement>(null);
+  useEffect(() => (campo.current ? registrarCampo(campo.current, onCambio) : undefined), [onCambio]);
   return (
     <div className="campo-con-signo">
       <button

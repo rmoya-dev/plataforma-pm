@@ -110,7 +110,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Certificación corta de Modelado exponencial (tema 8): 9 retos en 3 fases, tomados de los 39 de la original
 - [ ] La responsable revisa la selección de retos de Modelado exponencial
 - [x] Constancia por tema: imagen descargable al completar la certificación y en «Mis constancias», también con el tema cerrado; sin cambios en la base de datos
-- [ ] Glosario y calculadora flotante que se pueda mover
+- [x] Calculadora flotante que se pueda mover, en las certificaciones y en los retos en vivo (26/12/2026)
+- [ ] La responsable prueba la calculadora en su celular
+- [ ] Glosario
 - [ ] Abrir la página sin conexión (PWA): hoy, si ya está abierta, se puede seguir resolviendo sin señal
 - [x] El docente ve, por estudiante y unidad, cuántas certificaciones completó su sección (pestaña «Notas»)
 
