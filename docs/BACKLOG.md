@@ -122,6 +122,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] En vivo para celular y laptop: nombre automático, hasta 3 minutos, «+30 segundos», podio y repaso de lo fallado (esquema v15, ADR-0017)
 - [x] Ventana para proyectar, con código QR y enlace para el chat; el docente ve la pregunta más difícil
 - [x] Integrar el esquema v15 después del v14 y aplicarlo en el ensayo (26/12/2026)
+- [x] En vivo: aviso que se nota, entrada directa por QR o enlace, proyección con quiénes entraron, lista de quiénes faltan y resumen del estudiante (esquema v16, ADR-0018)
+- [ ] Aplicar el esquema v16 en el ensayo
+- [ ] Probar en celulares reales el sonido, la vibración y la lectura del QR
 - [ ] Probar una ronda con la videollamada abierta en un celular real
 - [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
 - [ ] Ensayo con celulares reales en el aula

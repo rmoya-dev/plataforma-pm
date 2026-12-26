@@ -1,7 +1,7 @@
 -- Pruebas de los retos relámpago (H3). Usan la semilla ficticia de supabase/seed.sql.
 -- Dentro de una transacción now() no avanza: el reloj se simula moviendo las horas de la pregunta.
 begin;
-select plan(60);
+select plan(67);
 
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
 \set doc2  '''d0000000-0000-4000-8000-000000000002'''
@@ -76,12 +76,28 @@ reset role;
 select pg_temp.como(:ana);
 set local role authenticated;
 select lives_ok(format('select public.entrar_sala(%L)', pg_temp.sala()), 'su estudiante sí');
+select throws_ok(format('select public.asistencia_sala(%L)', pg_temp.sala()), '42501', 'sin_permiso', 'pero no ve quiénes faltan');
 select is(pg_temp.ver() ->> 'entre', 'true', 'y queda en la sala');
 select throws_ok(format('select public.avanzar_sala(%L, 0::smallint)', pg_temp.sala()), '42501', 'sin_permiso', 'pero no controla el ritmo');
 reset role;
 select pg_temp.como(:bruno);
 set local role authenticated;
 select lives_ok(format('select public.entrar_sala(%L)', pg_temp.sala()), 'entra otro');
+reset role;
+insert into public.matriculas (seccion_id, periodo_id, correo, nombres_moodle)
+  values (:secA, 'b0000000-0000-4000-8000-000000000001', 't0000008@ejemplo.test', 'GINA ENSAYO OCHO');
+select pg_temp.como(:doc2);
+set local role authenticated;
+select throws_ok(format('select public.asistencia_sala(%L)', pg_temp.sala()), '42501', 'sin_permiso', 'otro docente no ve la asistencia');
+reset role;
+select pg_temp.como(:doc1);
+set local role authenticated;
+select is((public.asistencia_sala(pg_temp.sala()) ->> 'matriculados')::int, 3, 'su docente ve cuántos hay en la sección');
+select ok(public.asistencia_sala(pg_temp.sala()) -> 'entraron' @> '["Ana P.", "Bruno E."]', 'quiénes entraron, con nombre e inicial');
+select is(public.asistencia_sala(pg_temp.sala()) -> 'faltan', '[{"nombre": "GINA ENSAYO OCHO", "con_cuenta": false}]'::jsonb, 'y quién falta, aunque nunca haya ingresado');
+reset role;
+set local role anon;
+select throws_ok(format('select public.asistencia_sala(%L)', gen_random_uuid()), '42501', null, 'sin sesión no hay lista');
 reset role;
 
 -- Primera pregunta
@@ -148,6 +164,7 @@ do $$ begin
 end $$;
 select is(pg_temp.ver() ->> 'estado', 'terminada', 'después de la quinta, la sala termina');
 select is(jsonb_array_length(public.resumen_sala(pg_temp.sala()) -> 'preguntas'), 5, 'el repaso trae las cinco preguntas');
+select is(public.resumen_sala(pg_temp.sala()) ->> 'tema', '8', 'y el tema, para ir a practicarlo');
 select is(public.resumen_sala(pg_temp.sala()) -> 'preguntas' -> 0 ->> 'aciertos', '2', 'y cuántos acertaron cada una');
 reset role;
 select pg_temp.como(:ana);

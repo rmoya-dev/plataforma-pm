@@ -169,6 +169,8 @@ Todo pasa por funciones. El docente usa `abrir_sala`, `avanzar_sala`, `cerrar_pr
 
 Desde el esquema v15 (ADR-0017): `sumar_tiempo` agrega 30 segundos a la pregunta abierta; `entrar_sala` propone el nombre del ranking si la persona no tiene uno; y `resumen_sala(sala)`, solo con la sala terminada, entrega las preguntas jugadas con su solución, cuántos acertaron y lo que respondió quien consulta. No incluye datos de otras personas.
 
+Desde el esquema v16 (ADR-0018): `asistencia_sala(sala)`, solo para quien dicta la sección, entrega cuántos hay matriculados, quiénes entraron (como en el ranking) y quiénes faltan, con la marca de si alguna vez ingresaron a la plataforma. `resumen_sala` agrega el tema.
+
 ### Roles con vigencia y seguimiento a docentes (esquema v14, ADR-0016)
 
 | Tabla | Contenido | Quién la lee |
