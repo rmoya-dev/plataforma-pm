@@ -17,7 +17,9 @@ export function FilaEntrega({ sb, entrega: e }: { sb: SupabaseClient; entrega: E
           <span className="lista-titulo">
             <Texto>{e.titulo}</Texto>
           </span>
-          <span className="nota bloque">{e.nota === null ? 'Por calificar' : `Nota: ${e.nota} / 20`}</span>
+          <span className="nota bloque">
+            {e.nota !== null ? `Nota: ${e.nota} / 20` : e.confirmado_en ? 'Por calificar' : 'Enviado, sin confirmar'}
+          </span>
         </summary>
         <ResultadoEntrega entrega={e} />
         {abierta && (

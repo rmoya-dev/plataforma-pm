@@ -72,12 +72,16 @@ En la pestaña **Periodos** crea periodos y marca cuál está activo (`activar_p
 
 ### Entregas y calificación (esquema v6, ADR-0011)
 
-`entregas` tiene una fila por estudiante, sección y ejercicio: copia del enunciado, rutas de las fotos, fecha de envío, nota (0 a 20), comentario, quién calificó y cuándo. La leen su autor, el docente de la sección y la administradora; **nadie la escribe directamente**:
+`entregas` tiene una fila por estudiante, sección y ejercicio: copia del enunciado, rutas de las fotos, fecha de envío y de confirmación, nota (0 a 20), comentario, quién calificó y cuándo. La leen su autor, el docente de la sección y la administradora; **nadie la escribe directamente**:
 
 | Función | Quién | Qué comprueba |
 |---|---|---|
-| `entregar(ejercicio, sección, fotos)` | Estudiante | Consentimiento, ejercicio abierto en su sección, de 1 a 3 fotos propias ya subidas, y que no tenga nota |
+| `entregar(ejercicio, sección, fotos)` | Estudiante | Consentimiento, ejercicio abierto en su sección, de 1 a 3 fotos propias ya subidas, y que no tenga nota ni esté confirmada |
+| `confirmar_entregas(entregas)` | Estudiante | Que sean suyas y sin nota. Desde ahí no cambia las fotos (esquema v13) |
+| `reabrir_entrega(entrega)` | Docente de la sección o administradora | Que no tenga nota. El estudiante vuelve a poder cambiarla si el tema sigue abierto |
 | `calificar_entrega(entrega, nota, comentario, versión)` | Docente de la sección o administradora | Nota entera de 0 a 20 y que las fotos no hayan cambiado desde que las abrió |
+
+La docente puede calificar aunque el estudiante no haya confirmado: la pantalla lo marca como «Sin confirmar».
 
 Las fotos están en el almacén privado `entregas`, con la misma regla de lectura. La nota y el comentario siguen visibles para el estudiante aunque el tema se cierre.
 

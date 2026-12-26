@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { certificacionDeTema } from '../certificaciones.ts';
-import { misEntregas, type Entrega } from '../entregas.ts';
+import { estadoEjercicio, misEntregas, type Entrega } from '../entregas.ts';
 import { conUnDecimal, empezada, miAvance, ultimaEmpezada, type ResumenUnidad } from '../notas.ts';
 import { NOMBRE_UNIDAD } from '../temas.ts';
 import { BotonesUnidad } from './BotonesUnidad.tsx';
@@ -80,6 +80,8 @@ export function MisNotas({
 }
 
 function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; entregas: Entrega[] }) {
+  const temas = [...new Set(entregas.map((e) => e.tema))].sort((a, b) => a - b);
+  const sinConfirmar = entregas.filter((e) => estadoEjercicio(e) === 'entregado').length;
   return (
     <>
       {u.avance !== null && (
@@ -88,7 +90,7 @@ function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; ent
             <strong>{conUnDecimal(u.nota_ajustada)}</strong>{' '}
             <span>{u.nota_ajustada === null ? 'Aún sin nota' : 'de 20 · nota ajustada'}</span>
           </p>
-          <Tramos u={u} />
+          <Tramos u={u} sinConfirmar={sinConfirmar} />
           {u.promedio !== null && (
             <p className="cuenta-nota">
               Promedio {conUnDecimal(u.promedio)} × avance {u.avance} % = {conUnDecimal(u.nota_ajustada)}
@@ -118,11 +120,20 @@ function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; ent
       {entregas.length > 0 && (
         <>
           <h3>Mis entregas</h3>
-          <ul className="lista" aria-label="Mis entregas">
-            {entregas.map((e) => (
-              <FilaEntrega key={e.id} sb={sb} entrega={e} />
-            ))}
-          </ul>
+          {temas.map((t) => (
+            <div key={t}>
+              <h4>
+                Tema {t}: {certificacionDeTema(t)?.titulo}
+              </h4>
+              <ul className="lista" aria-label={`Entregas del tema ${t}`}>
+                {entregas
+                  .filter((e) => e.tema === t)
+                  .map((e) => (
+                    <FilaEntrega key={e.id} sb={sb} entrega={e} />
+                  ))}
+              </ul>
+            </div>
+          ))}
         </>
       )}
     </>
@@ -133,8 +144,8 @@ function Unidad({ u, sb, entregas }: { u: ResumenUnidad; sb: SupabaseClient; ent
 const MAXIMO_TRAMOS = 20;
 
 /** Un tramo por ejercicio y, debajo, lo mismo en palabras: el color no va solo. */
-function Tramos({ u }: { u: ResumenUnidad }) {
-  const espera = u.entregados - u.calificados;
+function Tramos({ u, sinConfirmar }: { u: ResumenUnidad; sinConfirmar: number }) {
+  const espera = u.entregados - u.calificados - sinConfirmar;
   const faltan = Math.max(0, u.exigidos - u.entregados);
   return (
     <>
@@ -153,6 +164,7 @@ function Tramos({ u }: { u: ResumenUnidad }) {
       <p className="nota nota-junta">
         {[
           `${u.calificados} ${u.calificados === 1 ? 'calificado' : 'calificados'}`,
+          sinConfirmar > 0 && `${sinConfirmar} sin confirmar`,
           espera > 0 && `${espera} en espera`,
           faltan > 0 && `${faltan} por hacer`,
         ]

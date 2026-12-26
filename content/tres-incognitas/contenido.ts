@@ -71,7 +71,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Se puede saber cuántos hay de cada uno?',
               opciones: [
                 { clave: 'a', texto: 'Sí: siempre basta con el total' },
-                { clave: 'b', texto: 'No: hay tres incógnitas y solo dos condiciones' },
+                { clave: 'b', texto: 'No: falta una condición más' },
                 { clave: 'c', texto: 'Sí: hay 5 de cada uno' },
                 { clave: 'd', texto: 'No: el problema se contradice' },
               ],
@@ -178,7 +178,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Es correcta su propuesta?',
               opciones: [
                 { clave: 'a', texto: 'Sí: cumple las tres' },
-                { clave: 'b', texto: 'No: cumple la primera condición, pero no la segunda' },
+                { clave: 'b', texto: 'No: no cumple la segunda' },
                 { clave: 'c', texto: 'No: no cumple la primera' },
                 { clave: 'd', texto: 'Sí: cumple la primera y eso basta' },
               ],
@@ -257,9 +257,9 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué concluye la auditoría?',
               opciones: [
-                { clave: 'a', texto: 'La cifra declarada es correcta' },
-                { clave: 'b', texto: 'La cifra declarada no coincide: hay 1 500 palcos de diferencia' },
-                { clave: 'c', texto: 'Faltan datos para concluir' },
+                { clave: 'a', texto: 'Coincide: la cifra declarada es correcta' },
+                { clave: 'b', texto: 'No coincide: hay 1 500 palcos de diferencia' },
+                { clave: 'c', texto: 'Faltan datos para saber si coincide' },
               ],
             },
           ],

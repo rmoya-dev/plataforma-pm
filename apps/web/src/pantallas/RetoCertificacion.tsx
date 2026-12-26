@@ -1,6 +1,7 @@
 import {
   evaluarPaso,
   mezclar,
+  pausaTrasFallo,
   type ClavePaso,
   type ClaveReto,
   type Paso,
@@ -9,10 +10,19 @@ import {
   type Respuesta,
   type Tabla,
 } from '@pm/engine';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Dibujo } from '../../../../content/tipos.ts';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+
+/** Lo intentado en un paso. Vive fuera del reto: salir y volver a entrar no borra la espera. */
+export interface Intento {
+  fallos: number;
+  descartadas: readonly string[];
+  /** Hasta cuándo esperar, en milisegundos; 0 si no hay espera. */
+  hasta: number;
+}
+export type Intentos = Map<string, Intento>;
 
 /** Un reto con sus pasos. Si ya está resuelto, muestra las respuestas y explicaciones para repasar. */
 export function RetoCertificacion({
@@ -20,12 +30,17 @@ export function RetoCertificacion({
   clave,
   grafica,
   resuelto,
+  intentos,
+  conPausa,
   onResuelto,
 }: {
   reto: Reto;
   clave: ClaveReto;
   grafica: Dibujo | undefined;
   resuelto: boolean;
+  intentos: Intentos;
+  /** El docente la recorre sin esperas. */
+  conPausa: boolean;
   onResuelto: () => void;
 }) {
   const [hechos, setHechos] = useState(resuelto ? reto.pasos.length : 0);
@@ -35,7 +50,7 @@ export function RetoCertificacion({
   return (
     <article className="reto" aria-labelledby={`reto-${reto.clave}`}>
       <h4 id={`reto-${reto.clave}`}>
-        {reto.titulo}
+        El caso
         {reto.jefe && <span className="insignia">Reto final</span>}
       </h4>
       <p>
@@ -53,6 +68,9 @@ export function RetoCertificacion({
             clave={clavePaso}
             titulo={varios ? `Paso ${i + 1} de ${reto.pasos.length}: ${paso.etiqueta ?? ''}` : null}
             resuelto={i < hechos}
+            clavePropia={`${reto.clave}/${paso.clave}`}
+            intentos={intentos}
+            conPausa={conPausa}
             onResuelto={() => {
               setHechos(i + 1);
               if (i + 1 === reto.pasos.length) onResuelto();
@@ -77,18 +95,29 @@ function PasoReto({
   clave,
   titulo,
   resuelto,
+  clavePropia,
+  intentos,
+  conPausa,
   onResuelto,
 }: {
   paso: Paso;
   clave: ClavePaso;
   titulo: string | null;
   resuelto: boolean;
+  clavePropia: string;
+  intentos: Intentos;
+  conPausa: boolean;
   onResuelto: () => void;
 }) {
+  const [previo] = useState(() => intentos.get(clavePropia));
   // El orden se decide una vez por visita: no cambia mientras el estudiante piensa.
   const [opciones] = useState(() => (paso.tipo === 'opciones' ? mezclar(paso.opciones) : []));
-  const [descartadas, setDescartadas] = useState<readonly string[]>([]);
-  const [fallos, setFallos] = useState(0);
+  const [descartadas, setDescartadas] = useState<readonly string[]>(previo?.descartadas ?? []);
+  const [fallos, setFallos] = useState(previo?.fallos ?? 0);
+  const [marcada, setMarcada] = useState<string | null>(null);
+  const [hasta, setHasta] = useState(previo?.hasta ?? 0);
+  const [aLaPrimera, setALaPrimera] = useState(false);
+  const espera = useEspera(hasta);
   const [texto, setTexto] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
   const [errores, setErrores] = useState<readonly string[]>([]);
@@ -96,11 +125,23 @@ function PasoReto({
   function responder(respuesta: Respuesta) {
     // Al elegir, la pista sirve desde el primer error; en los números, desde el segundo.
     const r = evaluarPaso(paso, clave, respuesta, paso.tipo === 'numero' ? fallos : fallos + 1);
-    if (r.estado === 'correcta') return onResuelto();
+    if (r.estado === 'correcta') {
+      setALaPrimera(fallos === 0);
+      return onResuelto();
+    }
     if (r.estado !== 'incorrecta') return setAviso('Escribe un número, por ejemplo 12.5.');
-    setFallos((f) => f + 1);
+    const pausa = conPausa ? pausaTrasFallo(paso.tipo, fallos + 1) : 0;
+    const intento: Intento = {
+      fallos: fallos + 1,
+      descartadas: respuesta.tipo === 'opciones' ? [...descartadas, respuesta.opcion] : descartadas,
+      hasta: pausa === 0 ? 0 : Date.now() + pausa * 1000,
+    };
+    intentos.set(clavePropia, intento);
+    setFallos(intento.fallos);
+    setDescartadas(intento.descartadas);
+    setHasta(intento.hasta);
+    setMarcada(null);
     setErrores(r.errores);
-    if (respuesta.tipo === 'opciones') setDescartadas((d) => [...d, respuesta.opcion]);
     setAviso(r.pista ? `Todavía no. Pista: ${r.pista}` : 'Todavía no. Revisa y vuelve a intentarlo.');
   }
 
@@ -116,23 +157,33 @@ function PasoReto({
         <Texto>{paso.enunciado}</Texto>
       </p>
       {paso.tipo === 'opciones' && clave.tipo === 'opciones' && (
-        <div className="opciones" role="group" aria-label="Alternativas">
-          {opciones.map((o) => {
-            const correcta = resuelto && o.clave === clave.correcta;
-            return (
-              <button
-                key={o.clave}
-                type="button"
-                className={`boton alternativa ${correcta ? 'alternativa-correcta' : descartadas.includes(o.clave) ? 'alternativa-descartada' : ''}`}
-                disabled={resuelto || descartadas.includes(o.clave)}
-                onClick={() => responder({ tipo: 'opciones', opcion: o.clave })}
-              >
-                {correcta && <span aria-label="Correcta">✓ </span>}
-                <Texto>{o.texto}</Texto>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="opciones" role="group" aria-label="Alternativas">
+            {opciones.map((o) => {
+              const correcta = resuelto && o.clave === clave.correcta;
+              return (
+                <button
+                  key={o.clave}
+                  type="button"
+                  className={`boton alternativa ${correcta ? 'alternativa-correcta' : descartadas.includes(o.clave) ? 'alternativa-descartada' : marcada === o.clave ? 'alternativa-marcada' : ''}`}
+                  aria-pressed={resuelto ? undefined : marcada === o.clave}
+                  disabled={resuelto || descartadas.includes(o.clave)}
+                  onClick={() => setMarcada(o.clave)}
+                >
+                  {correcta && <span aria-label="Correcta">✓ </span>}
+                  <Texto>{o.texto}</Texto>
+                </button>
+              );
+            })}
+          </div>
+          {!resuelto && (
+            <Comprobar
+              espera={espera}
+              listo={marcada !== null}
+              onClick={() => marcada && responder({ tipo: 'opciones', opcion: marcada })}
+            />
+          )}
+        </>
       )}
       {paso.tipo === 'numero' &&
         clave.tipo === 'numero' &&
@@ -168,6 +219,7 @@ function PasoReto({
           paso={paso}
           correctas={resuelto ? clave.correctas : null}
           errores={errores}
+          espera={espera}
           onComprobar={(elementos) => responder({ tipo: 'clasificar', elementos })}
         />
       )}
@@ -190,10 +242,35 @@ function PasoReto({
       )}
       {resuelto && (
         <p className="explicacion">
-          <strong>Correcto.</strong> <Texto>{clave.explicacion}</Texto>
+          <strong>{aLaPrimera ? 'Correcto a la primera.' : 'Correcto.'}</strong> <Texto>{clave.explicacion}</Texto>
         </p>
       )}
     </div>
+  );
+}
+
+/** Segundos que faltan para poder volver a responder. */
+function useEspera(hasta: number): number {
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    if (hasta === 0) return;
+    let reloj: ReturnType<typeof setTimeout>;
+    const marcar = () => {
+      const n = Date.now();
+      setAhora(n);
+      if (n < hasta) reloj = setTimeout(marcar, 250);
+    };
+    reloj = setTimeout(marcar);
+    return () => clearTimeout(reloj);
+  }, [hasta]);
+  return Math.max(0, Math.ceil((hasta - ahora) / 1000));
+}
+
+function Comprobar({ espera, listo, onClick }: { espera: number; listo: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="boton boton-principal comprobar" disabled={!listo || espera > 0} onClick={onClick}>
+      {espera > 0 ? `Lee la pista · ${espera} s` : 'Comprobar'}
+    </button>
   );
 }
 
@@ -234,12 +311,14 @@ function Clasificar({
   paso,
   correctas,
   errores,
+  espera,
   onComprobar,
 }: {
   paso: PasoClasificar;
   /** Presente cuando ya está resuelto. */
   correctas: Readonly<Record<string, string>> | null;
   errores: readonly string[];
+  espera: number;
   onComprobar: (elementos: Record<string, string>) => void;
 }) {
   const [elementos] = useState(() => mezclar(paso.elementos));
@@ -272,14 +351,11 @@ function Clasificar({
         </fieldset>
       ))}
       {!correctas && (
-        <button
-          type="button"
-          className="boton boton-principal"
-          disabled={elementos.some((e) => !elegidas[e.clave])}
+        <Comprobar
+          espera={espera}
+          listo={elementos.every((e) => elegidas[e.clave])}
           onClick={() => onComprobar(elegidas)}
-        >
-          Comprobar
-        </button>
+        />
       )}
     </>
   );

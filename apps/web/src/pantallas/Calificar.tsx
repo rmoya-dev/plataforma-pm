@@ -1,15 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { ArrowRight, ClipboardCheck, ClipboardList, LockOpen } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import { CLAVE_VACIA, type Clave } from '../ejercicios.ts';
 import {
+  agruparEntregas,
   calificar,
   claveDeEjercicio,
   comentariosUsados,
+  contarEntregas,
   contenidoDeEntrega,
   entregasParaCalificar,
   fechaHora,
   leerNota,
+  reabrirEntrega,
+  type Agrupacion,
   type EntregaDocente,
   type FiltroEntregas,
 } from '../entregas.ts';
@@ -18,7 +23,9 @@ import { Texto } from '../Texto.tsx';
 import { FotosEntrega } from './FotosEntrega.tsx';
 import { VistaEjercicio } from './VistaEjercicio.tsx';
 
-/** Cola de entregas del docente: la más antigua primero; al guardar pasa a la siguiente. */
+const NOTAS_RAPIDAS = [20, 18, 16, 14, 12, 10, 5, 0] as const;
+
+/** Entregas del docente por estudiante o por ejercicio. Al guardar pasa a la siguiente del mismo grupo. */
 export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [filtro, setFiltro] = useState<FiltroEntregas>({ estado: 'pendientes', seccionId: null, tema: null });
   const [opciones, setOpciones] = useState<{ secciones: SeccionConConteo[]; temas: Tema[] }>({
@@ -26,6 +33,9 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
     temas: [],
   });
   const [cola, setCola] = useState<{ lista: EntregaDocente[]; total: number } | null>(null);
+  const [otras, setOtras] = useState<number | null>(null);
+  const [por, setPor] = useState<Agrupacion>('estudiante');
+  const [conClave, setConClave] = useState(false);
   const [comentarios, setComentarios] = useState<string[]>([]);
   const [actual, setActual] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -49,10 +59,16 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
 
   useEffect(() => {
     let vivo = true;
-    Promise.all([entregasParaCalificar(sb, perfil.id, filtro), comentariosUsados(sb, perfil.id)]).then(
-      ([c, k]) => {
+    const contrario = filtro.estado === 'pendientes' ? 'calificadas' : 'pendientes';
+    Promise.all([
+      entregasParaCalificar(sb, perfil.id, filtro),
+      comentariosUsados(sb, perfil.id),
+      contarEntregas(sb, perfil.id, { ...filtro, estado: contrario }),
+    ]).then(
+      ([c, k, n]) => {
         if (!vivo) return;
         setCola(c);
+        setOtras(n);
         setComentarios(k);
         setError(null);
       },
@@ -73,8 +89,12 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
 
   const nombreTema = (n: number) => opciones.temas.find((t) => t.numero === n)?.titulo ?? `Tema ${n}`;
   const pendientes = filtro.estado === 'pendientes';
-  const indice = cola?.lista.findIndex((e) => e.id === actual) ?? -1;
-  const entrega = cola?.lista[indice];
+  const grupos = agruparEntregas(cola?.lista ?? [], por);
+  // La cola sigue el orden de los grupos: se termina un estudiante o un ejercicio antes de pasar al otro.
+  const orden = grupos.flatMap((g) => g.entregas);
+  const indice = orden.findIndex((e) => e.id === actual);
+  const entrega = orden[indice];
+  const cuantas = { pendientes: pendientes ? cola?.total : otras, calificadas: pendientes ? otras : cola?.total };
 
   if (cola && entrega) {
     const volver = () => {
@@ -87,9 +107,15 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
         sb={sb}
         entrega={entrega}
         tema={nombreTema(entrega.tema)}
-        posicion={pendientes ? `${indice + 1} de ${cola.lista.length} por calificar` : 'Corregir una nota'}
+        posicion={pendientes ? `${indice + 1} de ${orden.length} por calificar` : 'Corregir una nota'}
         comentarios={comentarios}
         aviso={mensaje}
+        conClave={conClave}
+        onClave={setConClave}
+        onReabierta={() => {
+          setMensaje(`${entrega.estudiante} ya puede cambiar sus fotos.`);
+          volver();
+        }}
         onVolver={() => {
           setMensaje(null);
           volver();
@@ -98,16 +124,17 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
           pendientes && cola.lista.length > 1
             ? () => {
                 setMensaje(null);
-                setActual(cola.lista[(indice + 1) % cola.lista.length]?.id ?? null);
+                setActual(orden[(indice + 1) % orden.length]?.id ?? null);
               }
             : null
         }
         onGuardada={(nota) => {
           setMensaje(`Guardado: ${entrega.estudiante}, ${nota} / 20.`);
-          const resto = cola.lista.filter((e) => e.id !== entrega.id);
+          const resto = orden.filter((e) => e.id !== entrega.id);
           const siguiente = pendientes ? (resto[indice] ?? resto[0]) : undefined;
           if (!siguiente) return volver();
           setCola({ lista: resto, total: cola.total - 1 });
+          setOtras((n) => (n === null ? null : n + 1));
           setActual(siguiente.id);
         }}
       />
@@ -117,21 +144,16 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
   return (
     <section className="tarjeta" aria-labelledby="titulo-calificar">
       <h2 id="titulo-calificar">Calificar entregas</h2>
+      <div className="modos" role="group" aria-label="Mostrar">
+        {(['pendientes', 'calificadas'] as const).map((e) => (
+          <button key={e} type="button" aria-pressed={filtro.estado === e} onClick={() => filtrar({ estado: e })}>
+            {e === 'pendientes' ? <ClipboardList /> : <ClipboardCheck />}{' '}
+            {e === 'pendientes' ? 'Por calificar' : 'Calificadas'}
+            {cuantas[e] != null && ` (${cuantas[e]})`}
+          </button>
+        ))}
+      </div>
       <div className="fila-campos">
-        <div>
-          <label htmlFor="cal-estado" className="etiqueta">
-            Mostrar
-          </label>
-          <select
-            id="cal-estado"
-            className="campo"
-            value={filtro.estado}
-            onChange={(e) => filtrar({ estado: e.target.value as FiltroEntregas['estado'] })}
-          >
-            <option value="pendientes">Por calificar</option>
-            <option value="calificadas">Ya calificadas</option>
-          </select>
-        </div>
         <div>
           <label htmlFor="cal-seccion" className="etiqueta">
             Sección
@@ -168,6 +190,15 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
             ))}
           </select>
         </div>
+        <div>
+          <label htmlFor="cal-por" className="etiqueta">
+            Agrupar por
+          </label>
+          <select id="cal-por" className="campo" value={por} onChange={(e) => setPor(e.target.value as Agrupacion)}>
+            <option value="estudiante">Estudiante</option>
+            <option value="ejercicio">Ejercicio</option>
+          </select>
+        </div>
       </div>
 
       {mensaje && (
@@ -186,35 +217,55 @@ export function Calificar({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }
         <p>{pendientes ? 'No hay entregas por calificar.' : 'Todavía no hay entregas calificadas.'}</p>
       ) : (
         <>
-          <h3>
-            {pendientes ? 'Por calificar' : 'Calificadas'} ({cola.total})
-          </h3>
           {cola.total > cola.lista.length && (
             <p className="nota">Se muestran {cola.lista.length}. Usa los filtros para ver las demás.</p>
           )}
-          <ul className="lista rejilla" aria-label="Entregas">
-            {cola.lista.map((e) => (
-              <li key={e.id}>
-                <button
-                  type="button"
-                  className="lista-item lista-boton"
-                  onClick={() => {
-                    setMensaje(null);
-                    setActual(e.id);
-                  }}
-                >
-                  <span className="lista-titulo">{e.estudiante}</span>
-                  <span>
-                    <Texto>{e.titulo}</Texto>
-                  </span>
+          <div className="lista rejilla rejilla-ancha">
+            {grupos.map(({ clave, entregas: suyas }) => {
+              const [primera] = suyas;
+              if (!primera) return null;
+              const nombre = por === 'estudiante' ? primera.estudiante : primera.titulo;
+              return (
+                <section key={clave} className="grupo-entregas" aria-label={nombre}>
+                  <h4>
+                    <Texto>{nombre}</Texto>
+                  </h4>
                   <span className="nota">
-                    {e.seccion} · {fechaHora(e.enviado_en)}
-                    {e.nota !== null && ` · Nota: ${e.nota} / 20`}
+                    {por === 'estudiante' ? primera.seccion : nombreTema(primera.tema)} · {suyas.length}{' '}
+                    {pendientes ? 'por calificar' : suyas.length === 1 ? 'calificada' : 'calificadas'}
                   </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <ul className="lista" aria-label={`Entregas de ${nombre}`}>
+                    {suyas.map((e) => (
+                      <li key={e.id}>
+                        <button
+                          type="button"
+                          className="fila-entrega"
+                          onClick={() => {
+                            setMensaje(null);
+                            setActual(e.id);
+                          }}
+                        >
+                          <span>
+                            <Texto>{por === 'estudiante' ? e.titulo : e.estudiante}</Texto>
+                            <span className="nota bloque">
+                              {por === 'estudiante' ? `Tema ${e.tema}` : e.seccion} · {fechaHora(e.enviado_en)}
+                              {pendientes && !e.confirmado_en && (
+                                <>
+                                  {' '}
+                                  · <span className="sin-confirmar">Sin confirmar</span>
+                                </>
+                              )}
+                            </span>
+                          </span>
+                          {e.nota === null ? <ArrowRight /> : <strong>{e.nota} / 20</strong>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
         </>
       )}
     </section>
@@ -228,6 +279,9 @@ function Revision({
   posicion,
   comentarios,
   aviso,
+  conClave,
+  onClave,
+  onReabierta,
   onVolver,
   onSaltar,
   onGuardada,
@@ -238,6 +292,10 @@ function Revision({
   posicion: string;
   comentarios: string[];
   aviso: string | null;
+  /** El enunciado y la clave siguen abiertos o cerrados al pasar a la siguiente. */
+  conClave: boolean;
+  onClave: (abierta: boolean) => void;
+  onReabierta: () => void;
   onVolver: () => void;
   onSaltar: (() => void) | null;
   onGuardada: (nota: number) => void;
@@ -263,6 +321,22 @@ function Revision({
       vivo = false;
     };
   }, [sb, e.ejercicio_id]);
+
+  async function reabrir() {
+    if (
+      !window.confirm(`${e.estudiante} podrá cambiar las fotos de este ejercicio si el tema sigue abierto. ¿Continuar?`)
+    )
+      return;
+    setGuardando(true);
+    setError(null);
+    try {
+      await reabrirEntrega(sb, e.id);
+      onReabierta();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo completar.');
+      setGuardando(false);
+    }
+  }
 
   async function guardar(ev: FormEvent) {
     ev.preventDefault();
@@ -304,11 +378,17 @@ function Revision({
         <h2 id="titulo-revision">{e.estudiante}</h2>
         <p className="nota">
           {e.seccion} · {tema} · enviado el {fechaHora(e.enviado_en)}
+          {e.nota === null && !e.confirmado_en && (
+            <>
+              {' '}
+              · <span className="sin-confirmar">Sin confirmar</span>: todavía puede cambiar sus fotos
+            </>
+          )}
         </p>
         <div className="revision">
           <FotosEntrega sb={sb} rutas={e.fotos} de={`entrega de ${e.estudiante}`} />
           <div className="revision-nota">
-            <details>
+            <details open={conClave} onToggle={(ev) => onClave(ev.currentTarget.open)}>
               <summary>
                 <span className="lista-titulo">
                   <Texto>{e.titulo}</Texto>
@@ -334,6 +414,22 @@ function Revision({
                   setError(null);
                 }}
               />
+              <div className="notas-rapidas" role="group" aria-label="Notas rápidas">
+                {NOTAS_RAPIDAS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className="boton"
+                    aria-pressed={nota === String(n)}
+                    onClick={() => {
+                      setNota(String(n));
+                      setError(null);
+                    }}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
               <label htmlFor="comentario" className="etiqueta">
                 Comentario para el estudiante (opcional)
               </label>
@@ -379,6 +475,11 @@ function Revision({
               <button type="submit" className="boton boton-principal boton-ancho" disabled={guardando}>
                 {guardando ? 'Guardando…' : e.nota === null ? 'Guardar nota' : 'Corregir nota'}
               </button>
+              {e.nota === null && e.confirmado_en && (
+                <button type="button" className="boton boton-ancho" disabled={guardando} onClick={() => void reabrir()}>
+                  <LockOpen /> Permitir que cambie la foto
+                </button>
+              )}
             </form>
           </div>
         </div>

@@ -74,7 +74,7 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'Es cierta: continuo significa infinito' },
                 { clave: 'b', texto: 'Da igual: continuo y anual rinden lo mismo' },
-                { clave: 'c', texto: 'Es engañosa: con una tasa y un plazo dados, el máximo es $C\\,e^{r\\,t}$' },
+                { clave: 'c', texto: 'Es engañosa: hay un máximo, $C\\,e^{r\\,t}$' },
                 { clave: 'd', texto: 'Que firme: la tasa no importa' },
               ],
             },
@@ -140,7 +140,7 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'Porque la tasa debía ser 51.5 %' },
                 { clave: 'b', texto: 'Porque faltó sumar el interés' },
-                { clave: 'c', texto: 'Porque el depósito de hoy no puede ser mayor que la meta' },
+                { clave: 'c', texto: 'Porque el depósito supera a la meta' },
                 { clave: 'd', texto: 'Sí tiene sentido' },
               ],
             },

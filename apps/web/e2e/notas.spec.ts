@@ -96,15 +96,16 @@ test.describe('avance y notas (H5)', () => {
       const suya = await otro.newPage();
       const erroresSuyos = vigilarErrores(suya);
       await ingresar(suya, correo);
+      await suya.getByRole('button', { name: 'Mis notas', exact: true }).click();
       const notas = suya.getByRole('region', { name: 'Mis notas' });
       await expect(notas.getByRole('button', { name: 'Unidad 2, nota ajustada 7.8' })).toHaveAttribute(
         'aria-pressed',
         'true',
       );
       await expect(notas).toContainText('7.8 de 20 · nota ajustada');
-      await expect(notas).toContainText('2 calificados · 1 en espera · 1 por hacer');
+      await expect(notas).toContainText('2 calificados · 1 sin confirmar · 1 por hacer');
       await expect(notas).toContainText('Promedio 15.5 × avance 50 % = 7.8');
-      await expect(notas.getByRole('list', { name: 'Mis entregas' }).getByRole('listitem')).toHaveCount(3);
+      await expect(notas.getByRole('list', { name: 'Entregas del tema 5' }).getByRole('listitem')).toHaveCount(3);
       await notas.getByText('Cómo se calcula mi nota ajustada').click();
       await expect(notas.getByText('Si tu docente abre más ejercicios')).toHaveCount(0);
       await notas.getByRole('button', { name: 'Unidad 3, aún sin nota' }).click();

@@ -29,7 +29,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Sobre qué monto se calcula el interés del segundo año?',
               opciones: [
                 { clave: 'a', texto: 'Sobre S/ 1 020: el capital más el interés ganado' },
-                { clave: 'b', texto: 'Sobre S/ 1 000: el capital inicial' },
+                { clave: 'b', texto: 'Sobre S/ 1 000: el capital depositado al inicio' },
                 { clave: 'c', texto: 'Sobre S/ 20: solo el interés' },
               ],
             },

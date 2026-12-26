@@ -168,7 +168,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué debe corregir?',
               opciones: [
                 { clave: 'a', texto: 'La primera: debe ser $x+y=0.30$' },
-                { clave: 'b', texto: 'La segunda: el total de alcohol puro es $0.30\\cdot12=3.6$' },
+                { clave: 'b', texto: 'La segunda: el total es $0.30\\cdot12=3.6$' },
                 { clave: 'c', texto: 'La segunda: debe ser $0.70(x+y)=0.30$' },
                 { clave: 'd', texto: 'Nada: el sistema es correcto' },
               ],
