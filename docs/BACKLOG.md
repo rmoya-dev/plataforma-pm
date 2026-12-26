@@ -118,11 +118,11 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] La responsable confirma la ADR-0014, con los cambios de la ADR-0017 (25/12/2026)
 - [x] En vivo para celular y laptop: nombre automático, hasta 3 minutos, «+30 segundos», podio y repaso de lo fallado (esquema v15, ADR-0017)
 - [x] Ventana para proyectar, con código QR y enlace para el chat; el docente ve la pregunta más difícil
-- [ ] Integrar el esquema v15 después del v14 (rama de roles) y aplicarlo en el ensayo
+- [x] Integrar el esquema v15 después del v14 y aplicarlo en el ensayo (26/12/2026)
 - [ ] Probar una ronda con la videollamada abierta en un celular real
 - [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
 - [ ] Ensayo con celulares reales en el aula
-- [ ] Rondas de los demás temas, y que cada docente pueda crear las suyas
+- [ ] Que cada docente pueda crear sus propias rondas
 
 ## En curso — Diseño visual y experiencia de uso
 - [x] Corregir las curvas, que no se dibujaban en la página publicada: la política de seguridad bloqueaba la librería de gráficas. El entorno de pruebas usa ahora la misma restricción (25/12/2026)
@@ -167,7 +167,7 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [x] H6 — Roles con vigencia: responsable de asignatura por periodo, nombrar administradores, historial de cargos y cierre de acceso sin borrar datos (esquema v14, ADR-0016)
 - [x] H6 — Seguimiento a docentes: último día de uso y totales por sección
 - [ ] La responsable confirma la ADR-0016
-- [ ] Comprobar el esquema v14 en el servidor de ensayo después de integrar
+- [x] Comprobar el esquema v14 en el servidor de ensayo después de integrar (26/12/2026)
 - [ ] Pasar una sección a otro docente desde la plataforma (necesario si alguien deja el curso a mitad de periodo)
 - [ ] H6 — Periodos: editar, borrar los vacíos, y ver semana actual, responsable y número de secciones
 - [ ] H6 — Alertas para acompañar a docentes · agregar varios docentes a la vez · copiar una sección a otro periodo

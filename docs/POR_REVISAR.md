@@ -57,7 +57,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 - [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).
 - [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
-- [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4 durante el primer minuto (D17). Se revisa al pulir.
+- [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4, repartidos en todo el tiempo elegido (D17, ADR-0017). Se revisa al pulir.
 - [ ] Plazo para conservar las fotos de las entregas.
 - [ ] Plan de Supabase para producción.
 
