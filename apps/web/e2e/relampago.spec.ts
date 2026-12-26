@@ -107,6 +107,13 @@ test.describe('retos relámpago en vivo (H3)', () => {
       const enviar = p1.getByRole('button', { name: 'Enviar respuesta' });
       await expect(enviar).toBeInViewport({ timeout: 15_000 });
       await foto(p1, 'estudiante-2-pregunta');
+      await p1.getByRole('button', { name: 'Calculadora', exact: true }).click();
+      const calculadora = p1.getByRole('dialog', { name: 'Calculadora' });
+      await expect(calculadora).toBeInViewport({ ratio: 1 });
+      await expect(calculadora.getByRole('button', { name: 'Pasar a mi respuesta' })).toHaveCount(0);
+      await foto(p1, 'estudiante-2-calculadora');
+      await p1.keyboard.press('Escape');
+      await expect(calculadora).toBeHidden();
       await p1.getByText('Ver pista').click();
       await expect(p1.getByText('Compara la base')).toBeVisible();
       await expect(enviar, 'el botón sigue a la vista con la pista abierta').toBeInViewport();

@@ -361,6 +361,73 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
     }
   });
 
+  test('la calculadora se mueve, resuelve logaritmos y pasa el resultado a la respuesta', async ({ page }) => {
+    test.setTimeout(90_000);
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    try {
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByRole('button', { name: 'Clase', exact: true }).click();
+      await page
+        .getByRole('list', { name: 'Certificaciones' })
+        .getByRole('button', { name: /^Proyectar/ })
+        .first()
+        .click();
+      await page.getByRole('button', { name: '2. Resuelve' }).click();
+      await verParte(page, 'Tu reto');
+
+      const calculadora = page.getByRole('dialog', { name: 'Calculadora' });
+      const abrir = page.getByRole('button', { name: 'Calculadora', exact: true });
+      const tocar = async (...teclas: string[]) => {
+        for (const t of teclas) await calculadora.getByRole('button', { name: t, exact: true }).click();
+      };
+      await abrir.click();
+      await expect(calculadora).toBeInViewport({ ratio: 1 });
+      await revisarPagina(page);
+
+      // ln(1.5) ÷ ln(1.05), con las teclas.
+      await tocar('Logaritmo natural', '1', 'Punto decimal', '5', 'Cerrar paréntesis', 'Entre');
+      await tocar('Logaritmo natural', '1', 'Punto decimal', '0', '5', 'Igual');
+      const resultado = calculadora.getByTestId('resultado').locator('annotation');
+      await expect(resultado).toHaveText('=8.31038622');
+      await revisarPagina(page);
+
+      // Un signo sigue con el resultado; un número empieza otra operación.
+      await tocar('Por', '2', 'Igual');
+      await expect(resultado).toHaveText('=16.62077245');
+      await tocar('5', 'Entre', '0', 'Igual');
+      await expect(calculadora.getByRole('alert')).toHaveText('No se puede dividir entre cero.');
+      await tocar('Limpiar');
+
+      // Se arrastra desde la barra, sin salirse de la pantalla; con un toque vuelve a su lugar.
+      const asa = calculadora.getByRole('button', { name: 'Mover la calculadora' });
+      const alto = async () => (await calculadora.boundingBox())?.y ?? NaN;
+      const inicio = await alto();
+      await arrastrar(page, asa, 0, -100);
+      expect(await alto()).toBeCloseTo(inicio - 100, 0);
+      await arrastrar(page, asa, 0, -2000);
+      expect(await alto()).toBe(0);
+      await expect(calculadora).toBeInViewport({ ratio: 1 });
+      await asa.focus();
+      await page.keyboard.press('ArrowDown');
+      expect(await alto()).toBe(24);
+
+      // Con el teclado de la computadora; cerrar no borra la operación.
+      await page.keyboard.type('(540-240)/2');
+      await calculadora.getByRole('button', { name: 'Cerrar la calculadora' }).click();
+      await expect(calculadora).toBeHidden();
+      await abrir.click();
+      await expect(resultado).toHaveText('=150');
+      await tocar('Pasar a mi respuesta');
+      await expect(calculadora).toBeHidden();
+      await expect(page.getByRole('textbox', { name: 'Ancho (m)' })).toHaveValue('150');
+      expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
+    }
+  });
+
   for (const c of PUBLICADAS) {
     test(`el tema ${c.tema} se resuelve completo`, async ({ page }, info) => {
       // En GitHub, el recorrido completo va en los dos extremos: el celular más angosto y el escritorio oscuro.
