@@ -122,6 +122,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] En vivo para celular y laptop: nombre automático, hasta 3 minutos, «+30 segundos», podio y repaso de lo fallado (esquema v15, ADR-0017)
 - [x] Ventana para proyectar, con código QR y enlace para el chat; el docente ve la pregunta más difícil
 - [x] Integrar el esquema v15 después del v14 y aplicarlo en el ensayo (26/12/2026)
+- [x] En vivo: aviso que se nota, entrada directa por QR o enlace, proyección con quiénes entraron, lista de quiénes faltan y resumen del estudiante (esquema v16, ADR-0018)
+- [ ] Aplicar el esquema v16 en el ensayo
+- [ ] Probar en celulares reales el sonido, la vibración y la lectura del QR
 - [ ] Probar una ronda con la videollamada abierta en un celular real
 - [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
 - [ ] Ensayo con celulares reales en el aula
@@ -179,11 +182,15 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [ ] H6 — Probar «Clase» con una sección real; después, decidir si el docente habilita cada fase para que nadie se adelante
 - [x] H6 — Roles con vigencia: responsable de asignatura por periodo, nombrar administradores, historial de cargos y cierre de acceso sin borrar datos (esquema v14, ADR-0016)
 - [x] H6 — Seguimiento a docentes: último día de uso y totales por sección
+- [x] H6 — «Cómo va el curso»: qué atender hoy, ritmo y participación por sección, y aciertos y uso por tema; para la administradora y el responsable (esquema v17, 26/12/2026)
+- [ ] Comprobar el esquema v17 en el servidor de ensayo después de integrar
+- [ ] «Cómo va el curso»: comparar periodos entre sí, cuando haya dos con datos
+- [ ] La responsable confirma los plazos de los avisos → `docs/POR_REVISAR.md`
 - [ ] La responsable confirma la ADR-0016
 - [x] Comprobar el esquema v14 en el servidor de ensayo después de integrar (26/12/2026)
 - [ ] Pasar una sección a otro docente desde la plataforma (necesario si alguien deja el curso a mitad de periodo)
 - [ ] H6 — Periodos: editar, borrar los vacíos, y ver semana actual, responsable y número de secciones
-- [ ] H6 — Alertas para acompañar a docentes · agregar varios docentes a la vez · copiar una sección a otro periodo
+- [ ] H6 — Agregar varios docentes a la vez · copiar una sección a otro periodo
 - [ ] H6 — Registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
 
 ## Por aportar por la responsable

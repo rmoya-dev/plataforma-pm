@@ -756,10 +756,6 @@ a.boton {
   text-decoration: none;
 }
 
-.aviso-sala {
-  border: 2px solid var(--acento);
-}
-
 .pregunta-viva {
   font-size: 1.25rem;
   font-weight: 600;
@@ -2468,6 +2464,11 @@ form > .boton {
     grid-template-columns: 1fr 1fr;
     flex: 1;
   }
+  /* El título y tres opciones: todas en una fila. */
+  .menu-grupo:has(> :nth-child(4)) {
+    grid-template-columns: repeat(3, 1fr);
+    flex: 1.5;
+  }
   .menu-grupo + .menu-grupo {
     border-left: 1px solid var(--borde);
     padding-left: 0.5rem;
@@ -2616,4 +2617,87 @@ form > .boton {
   padding: 0.45rem 0;
   border-top: 1px solid var(--borde);
   overflow-wrap: anywhere;
+}
+
+/* Cómo va el curso */
+.campo-periodo {
+  max-width: 20rem;
+}
+.cifras {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+.cifras li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: var(--superficie-suave);
+}
+.cifras strong {
+  font-size: 1.35rem;
+}
+.cifras .nota {
+  margin: 0;
+}
+.fila-atender {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+.fila-atender > .lucide {
+  margin-top: 0.15rem;
+  color: var(--acento);
+}
+.fila-atender p {
+  margin: 0;
+}
+.fila-atender .boton {
+  grid-column: 2;
+  justify-self: start;
+}
+.todo-al-dia {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.todo-al-dia .lucide {
+  flex: none;
+  color: var(--ok);
+}
+.fila-seccion {
+  display: grid;
+  gap: 0.4rem 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+.fila-seccion > span > .lista-titulo,
+.fila-seccion > span > .nota {
+  display: block;
+  margin: 0;
+}
+.fila-seccion .fichas {
+  margin: 0;
+}
+@media (min-width: 720px) {
+  .fila-atender {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .fila-atender .boton {
+    grid-column: 3;
+  }
+  .fila-seccion {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+  }
 }

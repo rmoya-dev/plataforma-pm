@@ -64,10 +64,12 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Laboratorios con barras, rectángulo que se estira y ecuación que se despeja paso a paso (tema 1)
 - [x] Calificar en grupos, con el conteo de lo pendiente y lo calificado
 - [x] Retos relámpago (ADR-0017): en el celular, la pregunta ocupa toda la pantalla y «Enviar respuesta» queda siempre a la vista; podio, puesto propio y repaso al terminar. Para el aula, una ventana de proyección aparte. Estilos en `apps/web/src/en-vivo.css` (25/12/2026)
+- [x] Retos relámpago (ADR-0018): aviso a pantalla completa al abrirse la sala, barra fija si se deja para después, y resumen con aciertos, puesto y logro (26/12/2026)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
 - [x] «Clase»: unidades plegables, cuadraditos por reto, conectados (punto lleno o hueco) y en qué reto van (26/12/2026). Estilos en `apps/web/src/clase.css`
 - [x] Tema 1: curiosidad, casos con meta, tarjetas flotantes para los términos y «Practica más» (26/12/2026). Estilos en `apps/web/src/certificacion.css`
+- [x] «Cómo va el curso»: primero lo que se debe atender, con un botón para escribir al docente; después, secciones y temas (26/12/2026)
 - [ ] Calculadora flotante que se pueda mover
 
 ### Escribir respuestas en el celular

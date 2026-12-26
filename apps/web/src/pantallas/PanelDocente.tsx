@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   CalendarDays,
+  ChartNoAxesColumn,
   ClipboardCheck,
   GraduationCap,
   ListChecks,
@@ -15,6 +16,7 @@ import { Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
 import { Calificar } from './Calificar.tsx';
 import { Clase } from './Clase.tsx';
+import { Curso } from './Curso.tsx';
 import { Docentes } from './Docentes.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 import { Notas } from './Notas.tsx';
@@ -48,6 +50,7 @@ const GRUPOS = [
   {
     titulo: 'Administrar',
     pestanas: [
+      { id: 'curso', acceso: 'responsable', texto: 'Cómo va el curso', Icono: ChartNoAxesColumn },
       { id: 'periodos', acceso: 'administrador', texto: 'Periodos', Icono: CalendarDays },
       { id: 'docentes', acceso: 'responsable', texto: 'Docentes', Icono: UserCog },
     ],
@@ -55,7 +58,7 @@ const GRUPOS = [
 ] as const;
 type Pestana = (typeof GRUPOS)[number]['pestanas'][number]['id'];
 
-/** Secciones, entregas y ejercicios para todo docente; periodos y docentes, solo para quien administra. */
+/** Secciones, entregas y ejercicios para todo docente; el curso, periodos y docentes, solo para quien coordina o administra. */
 export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [pestana, setPestana] = useState<Pestana>('secciones');
   const esAdmin = perfil.rol === 'administrador';
@@ -94,6 +97,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
       {pestana === 'notas' && <Notas sb={sb} perfil={perfil} />}
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
       {pestana === 'clase' && <Clase sb={sb} perfil={perfil} />}
+      {pestana === 'curso' && <Curso sb={sb} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
       {pestana === 'docentes' && <Docentes sb={sb} esAdmin={esAdmin} />}
     </>
