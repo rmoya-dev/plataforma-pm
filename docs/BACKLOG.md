@@ -125,7 +125,7 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Ventana para proyectar, con código QR y enlace para el chat; el docente ve la pregunta más difícil
 - [x] Integrar el esquema v15 después del v14 y aplicarlo en el ensayo (26/12/2026)
 - [x] En vivo: aviso que se nota, entrada directa por QR o enlace, proyección con quiénes entraron, lista de quiénes faltan y resumen del estudiante (esquema v16, ADR-0018)
-- [ ] Aplicar el esquema v16 en el ensayo
+- [x] Aplicar el esquema v16 en el ensayo (26/12/2026)
 - [ ] Probar en celulares reales el sonido, la vibración y la lectura del QR
 - [ ] Probar una ronda con la videollamada abierta en un celular real
 - [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
@@ -165,9 +165,22 @@ El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Pa
 
 Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~constancia por tema~~ (hecho) → ~~retos relámpago en vivo~~ (hecho). Con esto se completa el orden acordado; después se agregó «Mi avance» para el estudiante. Falta acordar el siguiente paso.
 
+## Revisión general (26/12/2026)
+Informe completo: `docs/REVISION_GENERAL.md`.
+- [x] Revisión de pruebas, código, pantallas y requisitos con todo el trabajo reunido
+- [x] El botón «Atrás» del celular regresa al inicio en vez de salir de la plataforma
+- [x] Listas del docente y «Mis notas» descuadradas por estilos con el mismo nombre, con una prueba que lo impide
+- [x] Calculadora tapada por la barra del reto en vivo, montos partidos en dos renglones y contraste de los avisos
+- [ ] Certificación en el celular: reducir la portada y la curiosidad después del primer reto, para llegar antes al reto
+- [ ] Eliminar los datos de un estudiante que lo pida y borrar los vencidos (depende de la política de retención)
+- [ ] Recordar la pestaña al recargar la página
+- [ ] Ambiente de producción, copias de seguridad con prueba de recuperación y aviso de errores
+- [ ] Guía breve para docentes y para estudiantes
+- [ ] La responsable decide sobre los requisitos omitidos: insignias y racha, reflexiones, y Google Sites → `docs/POR_REVISAR.md`
+
 ## Mantenimiento
 - [ ] Rendimiento: 11 reglas de permisos por optimizar, 4 superpuestas y 6 claves foráneas sin índice, según los avisos de Supabase; conviene antes del uso general
-- [ ] Actualizar `cross-spawn` y `minimatch`: 4 alertas de GitHub (1 crítica, 2 altas, 1 baja), solo en herramientas de desarrollo
+- [x] Actualizar `cross-spawn` y `minimatch`: 4 alertas de GitHub (1 crítica, 2 altas, 1 baja), solo en herramientas de desarrollo (26/12/2026)
 
 ## Siguiente
 - [ ] H3 — Duelos y equipos en vivo, con calificación en servidor
@@ -178,14 +191,14 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
 - [x] H6 — Pestaña «Clase», que reemplaza a «Certificaciones»: temas por unidad y semana, abrir, cerrar y proyectar, y avance por estudiante que se actualiza solo (25/12/2026)
 - [x] H6 — «Clase» por unidades plegables, con el avance del curso; un cuadradito por reto, quién está conectado y en qué reto se juntan más (26/12/2026, esquema v18, ADR-0019)
-- [ ] H6 — Integrar el esquema v18 y comprobarlo en el ensayo
+- [x] H6 — Integrar el esquema v18 y comprobarlo en el ensayo (26/12/2026)
 - [ ] H6 — Guía docente en ventana aparte al proyectar (qué preguntar, error frecuente, respuesta y tiempo)
 - [ ] H6 — Ritmo de la clase: el docente habilita fase por fase. Apuesta del salón: cuántos eligieron cada respuesta de la pregunta inicial
 - [ ] H6 — Probar «Clase» con una sección real; después, decidir si el docente habilita cada fase para que nadie se adelante
 - [x] H6 — Roles con vigencia: responsable de asignatura por periodo, nombrar administradores, historial de cargos y cierre de acceso sin borrar datos (esquema v14, ADR-0016)
 - [x] H6 — Seguimiento a docentes: último día de uso y totales por sección
 - [x] H6 — «Cómo va el curso»: qué atender hoy, ritmo y participación por sección, y aciertos y uso por tema; para la administradora y el responsable (esquema v17, 26/12/2026)
-- [ ] Comprobar el esquema v17 en el servidor de ensayo después de integrar
+- [x] Comprobar el esquema v17 en el servidor de ensayo después de integrar (26/12/2026)
 - [ ] «Cómo va el curso»: comparar periodos entre sí, cuando haya dos con datos
 - [ ] La responsable confirma los plazos de los avisos → `docs/POR_REVISAR.md`
 - [ ] La responsable confirma la ADR-0016

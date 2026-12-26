@@ -184,5 +184,5 @@ La responsable delegó su formulación: tomar los de la Guía de Trabajo y agreg
 
 ## 10. Pendiente
 
-- [ ] Contenido de los temas sin certificación: 1, 2, 3, 12 y 14.
+- [x] Contenido de los temas sin certificación: 1, 2, 3, 12 y 14. Construido el 25/12/2026; falta que la responsable lo revise (`docs/POR_REVISAR.md`).
 - [ ] Ingreso con Google, servidor en la nube y aviso de privacidad (pendientes de H1). Son necesarios antes de que entren estudiantes reales.

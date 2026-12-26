@@ -66,6 +66,10 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 - [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
 - [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4, repartidos en todo el tiempo elegido (D17, ADR-0017). Se revisa al pulir.
+- [ ] Requisitos omitidos (`docs/REVISION_GENERAL.md`, sección 5): ¿siguen en pie las insignias, la racha y las reflexiones? ¿Se cambia «insertar en Google Sites» por un enlace?
+- [ ] «Mis notas»: ¿se muestra el promedio junto a la nota ajustada, con el mismo tamaño?
+- [ ] Certificación en el celular: ¿se reducen la portada y la curiosidad después del primer reto?
+- [ ] Quién atiende a un estudiante que pide ver o eliminar sus datos, y en qué plazo.
 - [ ] Plazo para conservar las fotos de las entregas.
 - [ ] Plan de Supabase para producción.
 
