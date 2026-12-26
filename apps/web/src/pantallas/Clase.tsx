@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Lock, LockOpen, Presentation, Users } from 'lucide-react';
+import { Check, ChevronDown, Lock, LockOpen, Presentation, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { certificacionDeTema } from '../certificaciones.ts';
-import { abrirCertificacion, evaluacionTrasUnidad } from '../clase.ts';
+import { abrirCertificacion, avanceDelCurso, evaluacionTrasUnidad, type ResumenUnidad } from '../clase.ts';
 import { seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import {
   aperturasDeSecciones,
@@ -29,6 +29,8 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     ahora: Date;
   } | null>(null);
   const [elegida, setElegida] = useState('');
+  /** Unidades desplegadas; vacío hasta que el docente toque una: entonces se ve la que toca. */
+  const [desplegadas, setDesplegadas] = useState<readonly number[] | null>(null);
   const [vista, setVista] = useState<Vista | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,10 +81,20 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   // Antes de abrirla nadie puede tener avance.
   const yaAbrio = (t: Tema) => ['abierta', 'terminada'].includes(estado(t));
 
+  const curso = avanceDelCurso(
+    datos?.temas ?? [],
+    datos?.aperturas.filter((a) => a.seccion_id === seccion?.id) ?? [],
+    datos?.ahora ?? new Date(),
+  );
+  const vistos = curso.unidades.reduce((n, u) => n + u.vistos, 0);
+  const visibles = desplegadas ?? (curso.actual === null ? [] : [curso.actual]);
+
   async function alternar(t: Tema) {
     if (!seccion) return;
     const previa = buscar(t);
     const ahora = new Date();
+    // Abrir un tema puede cambiar la unidad en que vas: lo que estás viendo no debe plegarse.
+    setDesplegadas(visibles);
     setOcupado(true);
     setError(null);
     try {
@@ -176,7 +188,14 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         {seccion && (
           <label className="nota">
             Sección
-            <select className="campo" value={seccion.id} onChange={(e) => setElegida(e.target.value)}>
+            <select
+              className="campo"
+              value={seccion.id}
+              onChange={(e) => {
+                setElegida(e.target.value);
+                setDesplegadas(null);
+              }}
+            >
               {datos?.secciones.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nombre}
@@ -191,46 +210,89 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
       {datos && !seccion && (
         <p>Todavía no tienes secciones. Crea la primera en «Mis secciones» para abrir temas y ver el avance.</p>
       )}
+      {seccion && curso.unidades.length > 0 && (
+        <p className="curso-avance">
+          <strong>
+            {vistos} de {datos?.temas.length} temas vistos
+          </strong>{' '}
+          con {seccion.nombre}
+        </p>
+      )}
       <div role="list" aria-label="Certificaciones">
         {porUnidad(datos?.temas ?? []).map(([unidad, lista]) => {
           const evaluacion = seccion && evaluacionTrasUnidad(unidad, seccion.modalidad);
+          const resumen = curso.unidades.find((u) => u.unidad === unidad);
+          const abierta = visibles.includes(unidad);
           return (
-            <div key={unidad} role="none">
+            <div key={unidad} role="none" className={`unidad-clase ${abierta ? 'unidad-abierta' : ''}`}>
               <h3>
-                Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
+                <button
+                  type="button"
+                  className="unidad-boton"
+                  aria-expanded={abierta}
+                  aria-controls={`unidad-${unidad}`}
+                  onClick={() => setDesplegadas(abierta ? visibles.filter((u) => u !== unidad) : [...visibles, unidad])}
+                >
+                  <span className="unidad-nombre">
+                    Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
+                  </span>
+                  {seccion && resumen && <EstadoUnidad resumen={resumen} actual={unidad === curso.actual} />}
+                  <ChevronDown className="unidad-flecha" />
+                </button>
               </h3>
-              <div className="lista rejilla rejilla-clase" role="none">
-                {lista.map((t) => (
-                  <div key={t.numero} role="listitem" className="lista-item">
-                    <span className="nota">
-                      Tema {t.numero}
-                      {seccion &&
-                        ` · Semana ${seccion.modalidad === 'presencial' ? t.semana_presencial : t.semana_semipresencial}`}
-                    </span>
-                    <span className="lista-titulo">{t.titulo}</span>
-                    {seccion && situacion(t)}
-                    <div className="acciones acciones-clase">
-                      {yaAbrio(t) && (
-                        <button
-                          type="button"
-                          className={`boton ${estado(t) === 'abierta' ? 'boton-principal' : ''}`}
-                          aria-label={`Ver avance: ${t.titulo}`}
-                          onClick={() => setVista({ tema: t, modo: 'avance', desde: 'lista' })}
-                        >
-                          <Users /> Ver avance
-                        </button>
-                      )}
-                      {seccion && abrirOCerrar(t)}
-                      {proyectar(t, 'lista')}
+              <div id={`unidad-${unidad}`} role="none" hidden={!abierta}>
+                <div className="lista rejilla rejilla-clase" role="none">
+                  {lista.map((t) => (
+                    <div key={t.numero} role="listitem" className={`lista-item tema-${estado(t)}`}>
+                      <span className="nota">
+                        Tema {t.numero}
+                        {seccion &&
+                          ` · Semana ${seccion.modalidad === 'presencial' ? t.semana_presencial : t.semana_semipresencial}`}
+                      </span>
+                      <span className="lista-titulo">{t.titulo}</span>
+                      {seccion && situacion(t)}
+                      <div className="acciones acciones-clase">
+                        {yaAbrio(t) && (
+                          <button
+                            type="button"
+                            className={`boton ${estado(t) === 'abierta' ? 'boton-principal' : ''}`}
+                            aria-label={`Ver avance: ${t.titulo}`}
+                            onClick={() => setVista({ tema: t, modo: 'avance', desde: 'lista' })}
+                          >
+                            <Users /> Ver avance
+                          </button>
+                        )}
+                        {seccion && abrirOCerrar(t)}
+                        {proyectar(t, 'lista')}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                {evaluacion && <p className="nota">{evaluacion}</p>}
               </div>
-              {evaluacion && <p className="nota">{evaluacion}</p>}
             </div>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/** Un tramo por tema: lleno si ya se abrió. El texto dice lo mismo que el dibujo. */
+function EstadoUnidad({ resumen, actual }: { resumen: ResumenUnidad; actual: boolean }) {
+  const { temas, vistos, completa } = resumen;
+  return (
+    <span className="unidad-estado">
+      <span className="tramos-unidad" aria-hidden="true">
+        {Array.from({ length: temas }, (_, i) => (
+          <span key={i} className={i < vistos ? 'tramo-hecho' : undefined} />
+        ))}
+      </span>
+      <span className={completa ? 'unidad-completa' : undefined}>
+        {completa && <Check />}
+        {completa ? 'Completa' : vistos === 0 ? 'Sin empezar' : `${vistos} de ${temas} temas vistos`}
+      </span>
+      {actual && <span className="insignia">Vas aquí</span>}
+    </span>
   );
 }

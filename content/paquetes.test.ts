@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
 import { describe, expect, it } from 'vitest';
-import type { Dibujo, Laboratorio, PaqueteCertificacion } from './tipos.ts';
+import { azarCon, crearPractica } from './practica.ts';
+import { partirTerminos, type Dibujo, type Laboratorio, type PaqueteCertificacion } from './tipos.ts';
 import { compararPrediccion, prepararPrediccion } from './prediccion.ts';
 import { ajustarParametro, valorEn, valoresIniciales } from './tipos.ts';
 
@@ -49,6 +50,20 @@ function combinaciones(l: Laboratorio): Record<string, number>[] {
   );
 }
 
+/** Todos los valores de todos los controles. */
+function combinacionesExactas(l: Laboratorio): Record<string, number>[] {
+  return l.parametros.reduce<Record<string, number>[]>(
+    (todas, p) =>
+      todas.flatMap((c) =>
+        Array.from({ length: Math.round((p.maximo - p.minimo) / p.paso) + 1 }, (_, i) => ({
+          ...c,
+          [p.clave]: p.minimo + i * p.paso,
+        })),
+      ),
+    [{}],
+  );
+}
+
 it('hay una certificación por tema', () => expect(claves).toHaveLength(14));
 
 describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave, paquete) => {
@@ -87,8 +102,9 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
 
   it('los textos no tienen fórmulas crudas', () => {
     const textos: string[] = [];
-    JSON.stringify([contenido, respuestas, teoria, apoyos], (_, v: unknown) => {
-      if (typeof v === 'string') textos.push(v);
+    JSON.stringify([contenido, respuestas, teoria, apoyos], (k, v: unknown) => {
+      // Las fórmulas destacadas de la teoría se escriben sin los signos $.
+      if (typeof v === 'string') textos.push(k === 'tex' ? `$${v}$` : v);
       return v;
     });
     expect(textos.flatMap(crudo)).toEqual([]);
@@ -213,6 +229,90 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
         expect(cuenta(p.oculto), donde).toEqual(cuenta(p.real));
         expect([l.lectura(p.valores)].flatMap(crudo)).toEqual([]);
       });
+  });
+
+  it('la pregunta de curiosidad tiene respuesta y no la adelanta', () => {
+    const { curiosidad: c } = paquete;
+    if (!c) return;
+    expect(c.opciones.length).toBeGreaterThanOrEqual(2);
+    expect(c.opciones.map((o) => o.clave)).toContain(c.correcta);
+    expect([c.pregunta, c.revelacion, ...c.opciones.map((o) => o.texto)].flatMap(crudo)).toEqual([]);
+  });
+
+  it('cada término marcado está en el glosario, y cada término del glosario se usa', () => {
+    const usados = new Set<string>();
+    JSON.stringify([teoria, apoyos], (_, v: unknown) => {
+      if (typeof v === 'string') for (const p of partirTerminos(v)) if (p.clave) usados.add(p.clave);
+      return v;
+    });
+    expect([...usados].sort()).toEqual(Object.keys(paquete.glosario ?? {}).sort());
+    expect(Object.values(paquete.glosario ?? {}).flatMap(crudo)).toEqual([]);
+    // Solo la teoría y los párrafos de la ayuda saben mostrarlos.
+    expect(JSON.stringify([contenido, respuestas, Object.values(apoyos ?? {}).map((a) => a.ejemplo)])).not.toContain(
+      '[[',
+    );
+  });
+
+  it('el caso de cada laboratorio tiene una meta que falta al inicio y se puede alcanzar', () => {
+    for (const l of [...Object.values(laboratorios), ...Object.values(laboratoriosReto)]) {
+      if (!l.caso) continue;
+      const { situacion, meta, logro, cumple } = l.caso;
+      expect([situacion, meta, logro].flatMap(crudo)).toEqual([]);
+      expect(cumple(valoresIniciales(l)), l.titulo).toBe(false);
+      expect(combinacionesExactas(l).some(cumple), l.titulo).toBe(true);
+    }
+  });
+
+  it('las predicciones de un caso caben en el laboratorio y cambian algo', () => {
+    for (const l of [...Object.values(laboratorios), ...Object.values(laboratoriosReto)])
+      for (const a of l.apuestas ?? []) {
+        const donde = `${l.titulo}: ${a.pregunta}`;
+        expect(
+          a.opciones.map((o) => o.clave),
+          donde,
+        ).toContain(a.correcta);
+        expect(new Set(a.opciones.map((o) => o.texto)).size, donde).toBe(a.opciones.length);
+        expect([a.situacion, a.pregunta, a.explicacion, ...a.opciones.map((o) => o.texto)].flatMap(crudo)).toEqual([]);
+        for (const [k, v] of Object.entries(a.valores))
+          expect(ajustarParametro(l.parametros, { [k]: v }), donde).toEqual({ [k]: v });
+        expect({ ...valoresIniciales(l), ...a.valores }, donde).not.toEqual(valoresIniciales(l));
+        const d = l.dibujo?.({ ...valoresIniciales(l), ...a.valores });
+        if (d) revisarDibujo(d);
+      }
+  });
+
+  it('la práctica siempre sale bien escrita, con números razonables y sin alternativas repetidas', () => {
+    if (!paquete.practica) return;
+    expect(Object.keys(paquete.practica)).toEqual(contenido.fases.map((f) => f.clave));
+    let semilla = 7;
+    const azar = azarCon(() => (semilla = (semilla * 48271) % 2147483647) / 2147483647);
+    for (const [fase, generadores] of Object.entries(paquete.practica))
+      for (const [i, generador] of generadores.entries())
+        for (let n = 0; n < 300; n++) {
+          const { reto, clave: r } = crearPractica(generador, azar);
+          const donde = `${fase} ${i}: ${reto.relato}`;
+          const unica = {
+            clave: 'x',
+            titulo: 'x',
+            niveles: [{ xpMinimo: 0, nombre: 'x' }],
+            fases: [{ clave: 'x', etiqueta: 'x', subtitulo: 'x', retos: [reto] }],
+          };
+          expect(validarCertificacion(unica, { retos: { [reto.clave]: r } }), donde).toEqual([]);
+          const textos: string[] = [];
+          JSON.stringify([reto, r], (_, v: unknown) => {
+            if (typeof v === 'string') textos.push(v);
+            return v;
+          });
+          expect(textos.flatMap(crudo), donde).toEqual([]);
+          expect(textos.join(' '), donde).not.toMatch(/--|\+-|\+\+/);
+          const paso = reto.pasos[0];
+          const c = r.pasos.practica;
+          if (paso?.tipo === 'opciones') expect(new Set(paso.opciones.map((o) => o.texto)).size, donde).toBe(4);
+          if (c?.tipo === 'numero') {
+            expect(Number.isInteger(c.valor) && c.valor > 0, donde).toBe(true);
+            expect(c.guia?.length, donde).toBeGreaterThan(0);
+          }
+        }
   });
 
   it('la base de datos conoce los mismos retos', () => {

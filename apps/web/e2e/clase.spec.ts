@@ -4,6 +4,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarUnidades,
   desplegarTema,
   HAY_SERVIDOR,
   ingresar,
@@ -37,6 +38,14 @@ test.describe('avance en clase (H6)', () => {
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Clase', exact: true }).click();
       const lista = page.getByRole('list', { name: 'Certificaciones' });
+      // Solo se despliega la unidad que toca; las demás se abren al tocarlas.
+      await expect(page.getByText('0 de 14 temas vistos')).toBeVisible();
+      await expect(lista.getByRole('listitem')).toHaveCount(4);
+      const unidad3 = lista.getByRole('button', { name: /^Unidad 3/ });
+      await expect(lista.getByRole('button', { name: /^Unidad 1/ })).toContainText('Vas aquí');
+      await expect(unidad3).toContainText('Sin empezar');
+      await revisarPagina(page);
+      await desplegarUnidades(page);
       await expect(lista.getByRole('listitem')).toHaveCount(14);
       await expect(page.getByText('Semana 8: evaluación parcial')).toBeVisible();
       const tema = lista.getByRole('listitem').filter({ hasText: 'Modelado exponencial' });
@@ -45,6 +54,8 @@ test.describe('avance en clase (H6)', () => {
       await expect(tema.getByRole('button', { name: /^Ver avance/ })).toHaveCount(0);
       await tema.getByRole('button', { name: /^Abrir/ }).click();
       await expect(tema).toContainText('Abierto sin fecha de cierre');
+      await expect(unidad3).toContainText('1 de 4 temas vistos');
+      await expect(unidad3).toContainText('Vas aquí');
       await revisarPagina(page);
 
       await tema.getByRole('button', { name: /^Ver avance/ }).click();
@@ -67,6 +78,11 @@ test.describe('avance en clase (H6)', () => {
       await desplegarTema(vista, 8);
       await vista.getByRole('button', { name: /^Empezar certificación/ }).click();
       await expect(lucia).toContainText('Fase 1, Explora · 0 de 9 retos', { timeout: 15_000 });
+      // Conectado mientras la tiene a la vista, con un cuadradito por reto.
+      await expect(lucia).toContainText('Conectado', { timeout: 15_000 });
+      await expect(page.getByText('1 de 2 conectado ahora')).toBeVisible();
+      await expect(lucia.locator('.cuadradito')).toHaveCount(9);
+      await expect(lucia.locator('.cuadradito-hecho')).toHaveCount(0);
       await verParte(vista, 'Tu reto');
       await vista
         .getByRole('group', { name: 'Alternativas' })
@@ -75,7 +91,8 @@ test.describe('avance en clase (H6)', () => {
         .click();
       await vista.getByRole('button', { name: 'Comprobar' }).click();
       await expect(lucia).toContainText('1 de 9 retos', { timeout: 15_000 });
-      await expect(lucia).toContainText('Última actividad: hace un momento');
+      await expect(lucia.locator('.cuadradito-hecho')).toHaveCount(1);
+      await expect(page.getByRole('region', { name: '¿En qué reto van?' })).toBeVisible();
       await expect(grupos).toContainText('En curso (1)');
       await revisarPagina(page);
 
@@ -84,6 +101,14 @@ test.describe('avance en clase (H6)', () => {
       await expect(lucia).toHaveCount(0);
       await grupos.getByRole('button', { name: /^Completaron/ }).click();
       await expect(page.getByText('Nadie en este grupo.')).toBeVisible();
+
+      // Pasado un minuto sin avisos, deja de estar conectada.
+      await grupos.getByRole('button', { name: /^Todos/ }).click();
+      await servidor(`/rest/v1/avances?seccion_id=eq.${seccion.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ visto_en: new Date(Date.now() - 90_000).toISOString() }),
+      });
+      await expect(lucia).toContainText('Desconectado · Última actividad: hace', { timeout: 15_000 });
 
       // Proyectar y volver regresa al avance; cerrar quita el tema al estudiante.
       await page.getByRole('button', { name: /^Proyectar/ }).click();

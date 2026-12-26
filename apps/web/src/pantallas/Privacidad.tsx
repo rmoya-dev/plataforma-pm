@@ -42,8 +42,8 @@ export function Privacidad() {
           <strong>De todos:</strong> nombre, correo institucional y la fecha en que aceptaste este aviso.
         </li>
         <li>
-          <strong>De los estudiantes:</strong> carrera, sección, avance, respuestas, fotos de los ejercicios entregados,
-          notas y comentarios.
+          <strong>De los estudiantes:</strong> carrera, sección, avance, la última vez que tuvieron abierta cada
+          certificación, respuestas, fotos de los ejercicios entregados, notas y comentarios.
         </li>
         <li>
           <strong>De los docentes:</strong> secciones, ejercicios propios, las calificaciones que registran, los cargos

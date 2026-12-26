@@ -6,8 +6,10 @@ Aquí vive el contenido de cada certificación como archivos tipados (`content/<
 |---|---|
 | `contenido.ts` | Fases, retos, pasos y niveles |
 | `respuestas.ts` | Clave: respuesta correcta, pista, guía y explicación |
-| `laboratorios.ts` | Controles que el estudiante mueve, con su gráfica, puntos que se arrastran (`tiradores`), medidores y lectura; donde la curva cambia, los casos de «Predice y comprueba» (`predicciones`) |
+| `laboratorios.ts` | Controles que el estudiante mueve, con su gráfica, puntos que se arrastran (`tiradores`), medidores y lectura; donde la curva cambia, los casos de «Predice y comprueba» (`predicciones`). Un laboratorio puede partir de un `caso` con una meta y usar `apuestas` en lugar de `predicciones` |
 | `apoyos.ts` | Opcional. Ayuda de cada reto: idea, ejemplo resuelto con otros datos y error frecuente. Por ahora, solo el tema 1 |
+| `ampliacion.ts` | Opcional. Pregunta de curiosidad y glosario. En la teoría y la ayuda, un término se marca con `[[término]]` o `[[como se lee\|término]]` |
+| `practica.ts` | Opcional. Generadores de «Practica más»: el mismo tipo de ejercicio con números al azar. Las respuestas se comprueban en `practica.test.ts` |
 | `index.ts` | Une lo anterior con la teoría y las gráficas de los retos |
 
 Un reto puede tener laboratorio propio (`laboratoriosReto`) y ecuaciones para despejar (`despejes`, con las reglas de `despeje.ts`); si no, usa el de su fase. El ejemplo de la ayuda nunca repite los datos ni la respuesta del reto.

@@ -1367,13 +1367,6 @@ form > .boton {
   grid-column: 1 / -1;
 }
 
-.fila-clase {
-  display: grid;
-  gap: 0.15rem 1rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--borde);
-  overflow-wrap: anywhere;
-}
 .acciones-clase {
   margin-top: auto;
   padding-top: 0.4rem;
@@ -2445,10 +2438,6 @@ form > .boton {
   }
   .modos-cuatro .modos {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .fila-clase {
-    grid-template-columns: minmax(0, 1.3fr) minmax(6rem, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
-    align-items: center;
   }
 }
 

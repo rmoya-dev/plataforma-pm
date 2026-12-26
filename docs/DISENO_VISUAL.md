@@ -21,6 +21,7 @@ Guía viva de cómo se ve y se usa la plataforma, con avances y pendientes. Las 
 | Estado de un tema | Verde con visto: completo. Ámbar con círculo: pendiente. Gris con candado: nada que hacer |
 | Asíntota y otras rectas de referencia | Ámbar, siempre punteadas |
 | Segunda y tercera línea de una gráfica | Azul verdoso y verde, con su nombre en la leyenda |
+| Teoría | Fórmula en morado, idea clave en azul verdoso y error frecuente en ámbar, siempre con su nombre |
 | Títulos y texto | Sora y Plus Jakarta Sans |
 | Íconos | Lucide |
 
@@ -66,6 +67,8 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Retos relámpago (ADR-0018): aviso a pantalla completa al abrirse la sala, barra fija si se deja para después, y resumen con aciertos, puesto y logro (26/12/2026)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
+- [x] «Clase»: unidades plegables, cuadraditos por reto, conectados (punto lleno o hueco) y en qué reto van (26/12/2026). Estilos en `apps/web/src/clase.css`
+- [x] Tema 1: curiosidad, casos con meta, tarjetas flotantes para los términos y «Practica más» (26/12/2026). Estilos en `apps/web/src/certificacion.css`
 - [x] Calculadora flotante que se pueda mover (26/12/2026)
 - [x] «Cómo va el curso»: primero lo que se debe atender, con un botón para escribir al docente; después, secciones y temas (26/12/2026)
 
@@ -102,6 +105,8 @@ La responsable la eligió el 25/12/2026. En el laboratorio, el botón «Predice�
 - Los puntos también se mueven con controles, para teclado y lector de pantalla.
 - Hay dos predicciones por laboratorio. No está en los temas 6 y 7, porque ahí ninguna curva cambia.
 
+En el tema 1, «Predice» parte de un caso y se responde eligiendo; la figura aparece después (26/12/2026). Los otros temas cambian cuando la responsable apruebe el modelo.
+
 ### Propuestas
 Ninguna de estas está aprobada ni construida. Las que se aprueben pasan al backlog, con ADR si amplían el alcance.
 
@@ -109,7 +114,7 @@ Ninguna de estas está aprobada ni construida. Las que se aprueben pasan al back
 |---|---|---|
 | **Modo proyectar.** La certificación en pantalla completa, con letra y gráfica grandes | El docente demuestra sin distracciones | Ninguna |
 | **Semáforo.** El estudiante toca «lo entiendo», «tengo dudas» o «me perdí»; el docente ve solo los totales | Se sabe en segundos si conviene repetir | Muy baja: un dato por estudiante |
-| **Dónde se traban.** El docente ve qué retos fallan más en su sección | Decide qué repasar en la sesión presencial | Baja: guardar los intentos y revisar el aviso de privacidad |
+| **Dónde se traban.** Ya se ve en qué reto está cada quien; faltaría saber qué retos fallan más | Decide qué repasar en la sesión presencial | Baja: guardar los intentos y revisar el aviso de privacidad |
 | **Repaso de 3 minutos.** Al entrar, dos o tres retos de temas anteriores | Ayuda a recordar entre semanas | Baja; requiere más certificaciones |
 | **Gráfica compartida.** El docente mueve la curva y todos la ven en su celular | Clase virtual más viva | Media: usa el canal en vivo; conviene medirla antes |
 
