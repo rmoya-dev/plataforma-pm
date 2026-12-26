@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   avisosDeFormulas,
   CLAVE_VACIA,
+  coincideBusqueda,
+  copiaDeEjercicio,
   leerEjerciciosPegados,
   separarBanco,
   type ContenidoEjercicio,
@@ -30,26 +32,26 @@ StarterPrompt: no se guarda`;
 
 describe('leerEjerciciosPegados', () => {
   it('lee el formato del Tutor PM y ubica el tema por la semana presencial', () => {
-    const r = leerEjerciciosPegados(BUENO, TEMAS);
-    expect(r.problemas).toEqual([]);
-    expect(r.ejercicios).toEqual([
+    expect(leerEjerciciosPegados(BUENO, TEMAS)).toEqual([
       {
-        tema: 8,
-        carrera: 'psicologia',
-        dificultad: 'basico',
-        titulo: 'Caso de prueba',
-        referencia: '',
-        enunciado: 'Primera línea\nsegunda línea con $x^2$',
-        preguntas: ['a) Primera', 'b) Segunda'],
-        clave: { datos: 'uno', variables: '', resolucion: 'x = 1', interpretacion: '' },
+        motivos: [],
+        contenido: {
+          tema: 8,
+          carrera: 'psicologia',
+          dificultad: 'basico',
+          titulo: 'Caso de prueba',
+          referencia: '',
+          enunciado: 'Primera línea\nsegunda línea con $x^2$',
+          preguntas: ['a) Primera', 'b) Segunda'],
+          clave: { datos: 'uno', variables: '', resolucion: 'x = 1', interpretacion: '' },
+        },
       },
     ]);
   });
 
   it('separa varios bloques, también con saltos de línea de Windows', () => {
     const r = leerEjerciciosPegados(`${BUENO}\n===\n${BUENO}\n=====\n`.replaceAll('\n', '\r\n'), TEMAS);
-    expect(r.ejercicios).toHaveLength(2);
-    expect(r.problemas).toEqual([]);
+    expect(r.map((e) => e.motivos)).toEqual([[], []]);
   });
 
   it('acepta el número de tema, «Ambas» y la dificultad antigua «madness»', () => {
@@ -57,28 +59,77 @@ describe('leerEjerciciosPegados', () => {
       'Tema: 1\nCarrera: Ambas\nDificultad: madness\nTítulo: T\nEnunciado: E\nPreguntas: a) P',
       TEMAS,
     );
-    expect(r.ejercicios[0]).toMatchObject({ tema: 1, carrera: null, dificultad: 'reto', preguntas: ['a) P'] });
+    expect(r[0]?.contenido).toMatchObject({ tema: 1, carrera: null, dificultad: 'reto', preguntas: ['a) P'] });
   });
 
-  it('explica qué falta en cada bloque', () => {
+  it('explica qué falta en cada bloque y conserva lo leído', () => {
     const r = leerEjerciciosPegados(`${BUENO}\n===\nSemana: 8\nCarrera: Medicina\nTítulo: Malo`, TEMAS);
-    expect(r.ejercicios).toHaveLength(1);
-    expect(r.problemas).toEqual([
-      {
-        bloque: 2,
-        titulo: 'Malo',
-        motivos: [
-          'La semana «8» no tiene un tema.',
-          'Carrera no válida: «Medicina».',
-          'Falta el enunciado.',
-          'Falta al menos una pregunta.',
-        ],
-      },
+    expect(r[0]?.motivos).toEqual([]);
+    expect(r[1]?.contenido.titulo).toBe('Malo');
+    expect(r[1]?.motivos).toEqual([
+      'La semana «8» no tiene un tema.',
+      'Carrera no válida: «Medicina».',
+      'Falta el enunciado.',
+      'Falta al menos una pregunta.',
     ]);
   });
 
-  it('un texto vacío no da ejercicios ni problemas', () => {
-    expect(leerEjerciciosPegados(' \n===\n', TEMAS)).toEqual({ ejercicios: [], problemas: [] });
+  it('un texto vacío no da ejercicios', () => {
+    expect(leerEjerciciosPegados(' \n===\n', TEMAS)).toEqual([]);
+  });
+
+  describe('respuestas de una IA', () => {
+    const base = leerEjerciciosPegados(BUENO, TEMAS)[0];
+    const conNegritas = BUENO.replace(/^(\p{L}+):/gmu, '**$1:**');
+
+    it('entiende etiquetas en negrita o como título', () => {
+      expect(leerEjerciciosPegados(conNegritas, TEMAS)).toEqual([base]);
+      expect(leerEjerciciosPegados(BUENO.replace(/^(\p{L}+):/gmu, '### $1:'), TEMAS)).toEqual([base]);
+    });
+
+    it('no pierde ejercicios si faltan las líneas «===»', () => {
+      const otro = BUENO.replace('Caso de prueba', 'Otro');
+      for (const separador of ['\n---\n', '\n\n', '\n\n### Ejercicio 2\n\n']) {
+        const r = leerEjerciciosPegados(BUENO + separador + otro, TEMAS);
+        expect(r.map((e) => e.contenido.titulo)).toEqual(['Caso de prueba', 'Otro']);
+        expect(r[0]).toEqual(base);
+      }
+    });
+
+    it('ignora el saludo, la despedida y el bloque de código', () => {
+      const r = leerEjerciciosPegados(`Aquí tienes:\n===\n\`\`\`text\n${BUENO}\n\`\`\`\n===\n¿Quieres más?`, TEMAS);
+      expect(r).toEqual([base]);
+    });
+
+    it('pasa las fórmulas a signos $', () => {
+      const r = leerEjerciciosPegados(
+        BUENO.replace('$x^2$', String.raw`\(x^2\)`).replace('x = 1', '\\[\nx = 1\n\\]\n$$y = 2$$'),
+        TEMAS,
+      );
+      expect(r[0]?.contenido.enunciado).toContain('con $x^2$');
+      expect(r[0]?.contenido.clave.resolucion).toBe('$x = 1$\n$y = 2$');
+    });
+
+    it('conserva las matrices y las fórmulas seguidas', () => {
+      const tex = String.raw`$\begin{cases} x = 1 \\[4pt] y = 2 \end{cases}$ y $a$$b$`;
+      expect(
+        leerEjerciciosPegados(
+          BUENO.replace('$x^2$', () => tex),
+          TEMAS,
+        )[0]?.contenido.enunciado,
+      ).toContain(tex);
+    });
+
+    it('reconoce el tema con su nombre', () => {
+      for (const tema of ['8. Ocho', 'Tema 8', 'ocho'])
+        expect(leerEjerciciosPegados(BUENO.replace('Semana: 9', `Tema: ${tema}`), TEMAS)[0]?.contenido.tema).toBe(8);
+    });
+
+    it('no separa por una etiqueta de la clave repetida: junta su texto', () => {
+      const r = leerEjerciciosPegados(BUENO.replace('Datos: uno', 'Datos: uno\nDatos: dos'), TEMAS);
+      expect(r).toHaveLength(1);
+      expect(r[0]?.contenido.clave.datos).toBe('uno\ndos');
+    });
   });
 });
 
@@ -110,6 +161,44 @@ describe('separarBanco', () => {
     expect(r.visibles.map((e) => e.id)).toEqual(['mia', 'b']);
     expect(r.ocultos.map((e) => e.id)).toEqual(['oculto']);
   });
+});
+
+const EJEMPLO: ContenidoEjercicio = {
+  tema: 1,
+  carrera: null,
+  dificultad: 'basico',
+  titulo: 'Caso',
+  referencia: '',
+  enunciado: 'Primera línea',
+  preguntas: ['a) Pregunta'],
+  clave: CLAVE_VACIA,
+};
+
+describe('coincideBusqueda', () => {
+  const e = { ...EJEMPLO, titulo: 'Pensión de alimentos' };
+  it('busca todas las palabras sin tildes ni mayúsculas', () => {
+    expect(coincideBusqueda(e, ' PENSION  primera ')).toBe(true);
+    expect(coincideBusqueda(e, 'pensión herencia')).toBe(false);
+    expect(coincideBusqueda(e, '')).toBe(true);
+  });
+  it('no busca en la clave', () => {
+    expect(coincideBusqueda({ ...e, clave: { ...CLAVE_VACIA, datos: 'secreto' } }, 'secreto')).toBe(false);
+  });
+});
+
+it('la copia es un ejercicio nuevo y su título cabe', () => {
+  const original: Ejercicio = {
+    ...EJEMPLO,
+    titulo: 'x'.repeat(200),
+    id: 'a',
+    docente_id: null,
+    reemplaza: 'b',
+  };
+  const copia = copiaDeEjercicio(original);
+  expect(copia).not.toHaveProperty('id');
+  expect(copia).not.toHaveProperty('reemplaza');
+  expect(copia.titulo.length).toBeLessThanOrEqual(200);
+  expect(copia.enunciado).toBe(original.enunciado);
 });
 
 describe('avisosDeFormulas', () => {
