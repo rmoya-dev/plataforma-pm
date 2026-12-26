@@ -221,3 +221,19 @@
     transition: none;
   }
 }
+
+/* Fechas de la tarea, dentro de la tarjeta del tema */
+.dejar-tarea {
+  display: grid;
+  gap: 0.5rem;
+  flex-basis: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--superficie-suave);
+}
+.dejar-tarea .campo {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
