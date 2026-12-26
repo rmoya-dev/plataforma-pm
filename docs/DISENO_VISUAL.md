@@ -67,6 +67,13 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
 - [ ] Calculadora flotante que se pueda mover
 
+### Escribir respuestas en el celular
+El teclado lo pone el celular, no la plataforma: la página solo puede pedir «teclado numérico», y según la marca ese teclado trae o no el signo menos. Por eso lo que haga falta para responder va en botones propios.
+
+- `CampoNumero.tsx` es el único campo de respuesta numérica. Trae el botón «+/−», visible siempre para no delatar que la respuesta es negativa.
+- Se aceptan coma o punto decimal, `S/`, `%` y el signo antes o después de `S/`.
+- **Logaritmos:** hoy el estudiante escribe el resultado en decimales, no la expresión. Si un reto pide escribir `ln` o `log`, las teclas se agregan junto a este campo; para expresiones completas se evalúa MathLive, pospuesto en la ADR-0015. Falta además definir cómo se comparan expresiones equivalentes.
+
 ### Referencias
 - *Don't Make Me Think* (Steve Krug): cada pantalla se entiende sin explicación.
 - *Refactoring UI* (Adam Wathan y Steve Schoger): jerarquía, espacio y color, escrito para quien programa.
