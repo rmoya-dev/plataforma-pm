@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
 import {
   aceptarAvisoSiAparece,
   borrarDocente,
@@ -67,47 +68,66 @@ test.describe('avance y notas (H5)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Notas', exact: true }).click();
-      await expect(page.getByLabel('Unidad', { exact: true })).toHaveValue('2');
-      await expect(page.getByText('Falta calificar 1 entrega de esta unidad.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Unidad 2, abierta' })).toHaveAttribute('aria-pressed', 'true');
 
-      const rosa = page.getByRole('listitem').filter({ hasText: 'Rosa Prueba Notas' });
+      const rosa = page.getByRole('row').filter({ hasText: 'Rosa Prueba Notas' });
+      const pendiente = page.getByRole('row').filter({ hasText: sinCuenta });
       const meta = page.getByLabel('Ejercicios para llegar al 100 %');
       const guardar = page.getByRole('button', { name: 'Guardar', exact: true });
+      await page.getByText('Ajustes de la unidad').click();
       await meta.fill('0');
       await guardar.click();
       await expect(page.getByRole('alert')).toContainText('entero de 1 a 100');
       await meta.fill('4');
       await guardar.click();
-      await expect(rosa).toContainText('Avance 50 % (2 de 4) · Promedio 15.5');
-      await expect(rosa).toContainText('7.8Nota ajustada');
+      await expect(rosa).toContainText('50 % · 2 de 4');
+      await expect(rosa.getByRole('cell').nth(1)).toHaveText('15.5');
+      await expect(rosa.getByRole('cell').last()).toHaveText('7.8');
       await expect(rosa).toContainText('1 por calificar');
-      await expect(page.getByRole('listitem').filter({ hasText: sinCuenta })).toContainText('Aún no ingresa');
+      await expect(pendiente).toContainText('Aún no ingresa');
+      await page.getByRole('button', { name: 'Por calificar (1)' }).click();
+      await expect(rosa).toBeVisible();
+      await expect(pendiente).toHaveCount(0);
+      await page.getByRole('button', { name: 'Aún no ingresa (1)' }).click();
+      await expect(rosa).toHaveCount(0);
+      await page.getByRole('button', { name: 'Todos (2)' }).click();
       await revisarPagina(page);
 
       const suya = await otro.newPage();
       const erroresSuyos = vigilarErrores(suya);
       await ingresar(suya, correo);
-      const avance = suya.getByRole('list', { name: 'Mi avance por unidad' }).getByRole('listitem');
-      await expect(avance).toHaveCount(1);
-      await expect(avance).toContainText('Avance 50 % (2 de 4 ejercicios)');
-      await expect(avance).toContainText('Promedio 15.5');
-      await expect(avance).toContainText('7.8Nota ajustada');
-      await expect(avance).toContainText('1 entrega espera calificación');
-      await suya.getByText('Cómo se calcula mi nota ajustada').click();
-      await expect(suya.getByText('Si tu docente abre más ejercicios')).toHaveCount(0);
+      const notas = suya.getByRole('region', { name: 'Mis notas' });
+      await expect(notas.getByRole('button', { name: 'Unidad 2, nota ajustada 7.8' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(notas).toContainText('7.8 de 20 · nota ajustada');
+      await expect(notas).toContainText('2 calificados · 1 en espera · 1 por hacer');
+      await expect(notas).toContainText('Promedio 15.5 × avance 50 % = 7.8');
+      await expect(notas.getByRole('list', { name: 'Mis entregas' }).getByRole('listitem')).toHaveCount(3);
+      await notas.getByText('Cómo se calcula mi nota ajustada').click();
+      await expect(notas.getByText('Si tu docente abre más ejercicios')).toHaveCount(0);
+      await notas.getByRole('button', { name: 'Unidad 3, aún sin nota' }).click();
+      await expect(notas).toContainText('Tu docente todavía no abre esta unidad.');
+      await notas.getByRole('button', { name: /^Unidad 2/ }).click();
       await revisarPagina(suya);
       expect(erroresSuyos).toEqual([]);
 
       const espera = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Descargar notas (CSV)' }).click();
+      await page.getByRole('button', { name: 'Descargar Excel' }).click();
       const descarga = await espera;
-      expect(descarga.suggestedFilename()).toMatch(/^notas-propia-.*\.csv$/);
-      const csv = await readFile(await descarga.path(), 'utf8');
-      expect(csv).toContain(`Rosa Prueba Notas,${correo},Derecho,,Sí,`);
-      expect(csv).toContain(',4,2,1,50,15.5,7.8,0,');
+      expect(descarga.suggestedFilename()).toMatch(/^notas-propia-.*\.xlsx$/);
+      const partes = unzipSync(new Uint8Array(await readFile(await descarga.path())));
+      const xml = Object.values(partes)
+        .map((p) => strFromU8(p))
+        .join('');
+      expect(xml).toContain('Rosa Prueba Notas');
+      expect(xml).toContain(correo);
+      expect(xml).toContain('<v>7.8</v>');
 
       await page.reload();
       await page.getByRole('button', { name: 'Notas', exact: true }).click();
+      await page.getByText('Ajustes de la unidad').click();
       await expect(meta).toHaveValue('4');
       expect(errores).toEqual([]);
     } finally {

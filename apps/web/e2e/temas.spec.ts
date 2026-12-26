@@ -66,7 +66,7 @@ test.describe('temas y fechas (H5)', () => {
       await panel.getByRole('button', { name: 'Cerrar ahora' }).click();
       await expect(panel.getByText('Temas cerrados.')).toBeVisible();
       await vista.reload();
-      // «Mi avance» también nombra las ecuaciones lineales: se busca solo en la lista de temas.
+      // «Mis notas» también nombra las ecuaciones lineales: se busca solo en la lista de temas.
       const temas = vista.getByRole('region', { name: /^Temas de/ });
       await expect(vista.getByText(/abierto hasta el/)).toHaveCount(3);
       // Lo cerrado queda plegado, fuera de lo que toca hacer.

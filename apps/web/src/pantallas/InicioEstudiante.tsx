@@ -5,8 +5,7 @@ import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
 import { Constancias } from './Constancias.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
-import { MiAvance } from './MiAvance.tsx';
-import { MisEntregas } from './MisEntregas.tsx';
+import { MisNotas } from './MisNotas.tsx';
 import { SalaEstudiante } from './SalaEstudiante.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
 
@@ -84,7 +83,7 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
   );
 }
 
-/** En pantallas anchas, los temas van a la izquierda y el avance a la derecha. */
+/** En pantallas anchas, los temas van a la izquierda y las notas a la derecha. */
 function SeccionEstudiante({
   sb,
   seccion: s,
@@ -96,21 +95,12 @@ function SeccionEstudiante({
   estudianteId: string;
   onAbrir: (tema: Tema, actividad: Actividad, ejercicio?: number) => void;
 }) {
-  const [unidades, setUnidades] = useState<ReadonlySet<number> | null>(null);
   return (
     <div className="inicio-estudiante">
-      <TemasEstudiante
-        sb={sb}
-        seccionId={s.id}
-        nombre={s.nombre}
-        estudianteId={estudianteId}
-        onAbrir={onAbrir}
-        onUnidades={setUnidades}
-      />
+      <TemasEstudiante sb={sb} seccionId={s.id} nombre={s.nombre} estudianteId={estudianteId} onAbrir={onAbrir} />
       <div>
-        <MiAvance sb={sb} seccionId={s.id} abiertas={unidades} />
+        <MisNotas sb={sb} seccionId={s.id} estudianteId={estudianteId} />
         <Constancias sb={sb} seccionId={s.id} estudianteId={estudianteId} />
-        <MisEntregas sb={sb} seccionId={s.id} estudianteId={estudianteId} />
       </div>
     </div>
   );

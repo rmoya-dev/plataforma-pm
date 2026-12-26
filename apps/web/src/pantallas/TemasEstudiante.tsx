@@ -26,15 +26,12 @@ export function TemasEstudiante({
   nombre,
   estudianteId,
   onAbrir,
-  onUnidades,
 }: {
   sb: SupabaseClient;
   seccionId: string;
   nombre: string;
   estudianteId: string;
   onAbrir: (tema: Tema, actividad: Actividad, ejercicio?: number) => void;
-  /** Unidades con algo abierto ahora. */
-  onUnidades: (unidades: ReadonlySet<number>) => void;
 }) {
   const [carga, setCarga] = useState<{
     temas: Tema[];
@@ -57,10 +54,7 @@ export function TemasEstudiante({
     ]).then(
       ([temas, aperturas, completadas, ejercicios, entregas]) => {
         if (!vivo) return;
-        const ahora = new Date();
-        setCarga({ temas, aperturas, completadas, ejercicios, entregas, ahora });
-        const abiertos = new Set(aperturas.filter((a) => estadoApertura(a, ahora) === 'abierta').map((a) => a.tema));
-        onUnidades(new Set(temas.filter((t) => abiertos.has(t.numero)).map((t) => t.unidad)));
+        setCarga({ temas, aperturas, completadas, ejercicios, entregas, ahora: new Date() });
       },
       () => {
         if (vivo) setError(true);
@@ -69,7 +63,7 @@ export function TemasEstudiante({
     return () => {
       vivo = false;
     };
-  }, [sb, seccionId, estudianteId, onUnidades]);
+  }, [sb, seccionId, estudianteId]);
 
   if (error)
     return (
