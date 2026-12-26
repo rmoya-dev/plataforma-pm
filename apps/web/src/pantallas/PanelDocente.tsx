@@ -2,60 +2,64 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Award, CalendarDays, ClipboardCheck, GraduationCap, ListChecks, PencilLine, UserCog, Zap } from 'lucide-react';
 import { useState } from 'react';
 import type { Perfil } from '../datos.ts';
-import { Docentes, Periodos } from './Administracion.tsx';
+import { Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
 import { Calificar } from './Calificar.tsx';
 import { CertificacionesDocente } from './CertificacionesDocente.tsx';
+import { Docentes } from './Docentes.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 import { Notas } from './Notas.tsx';
 import { SalaDocente } from './SalaDocente.tsx';
+
+type Acceso = 'todos' | 'responsable' | 'administrador';
 
 /** En el orden en que se usan: preparar, dar la clase y revisar. */
 const GRUPOS = [
   {
     titulo: 'Preparar',
-    soloAdmin: false,
     pestanas: [
-      { id: 'secciones', texto: 'Mis secciones', Icono: GraduationCap },
-      { id: 'ejercicios', texto: 'Ejercicios', Icono: PencilLine },
+      { id: 'secciones', acceso: 'todos', texto: 'Mis secciones', Icono: GraduationCap },
+      { id: 'ejercicios', acceso: 'todos', texto: 'Ejercicios', Icono: PencilLine },
     ],
   },
   {
     titulo: 'En clase',
-    soloAdmin: false,
     pestanas: [
-      { id: 'certificaciones', texto: 'Certificaciones', Icono: Award },
-      { id: 'vivo', texto: 'En vivo', Icono: Zap },
+      { id: 'certificaciones', acceso: 'todos', texto: 'Certificaciones', Icono: Award },
+      { id: 'vivo', acceso: 'todos', texto: 'En vivo', Icono: Zap },
     ],
   },
   {
     titulo: 'Revisar',
-    soloAdmin: false,
     pestanas: [
-      { id: 'calificar', texto: 'Calificar', Icono: ClipboardCheck },
-      { id: 'notas', texto: 'Notas', Icono: ListChecks },
+      { id: 'calificar', acceso: 'todos', texto: 'Calificar', Icono: ClipboardCheck },
+      { id: 'notas', acceso: 'todos', texto: 'Notas', Icono: ListChecks },
     ],
   },
   {
     titulo: 'Administrar',
-    soloAdmin: true,
     pestanas: [
-      { id: 'periodos', texto: 'Periodos', Icono: CalendarDays },
-      { id: 'docentes', texto: 'Docentes', Icono: UserCog },
+      { id: 'periodos', acceso: 'administrador', texto: 'Periodos', Icono: CalendarDays },
+      { id: 'docentes', acceso: 'responsable', texto: 'Docentes', Icono: UserCog },
     ],
   },
 ] as const;
 type Pestana = (typeof GRUPOS)[number]['pestanas'][number]['id'];
 
-/** Secciones, entregas y ejercicios para todo docente; periodos y docentes, solo para la administradora. */
+/** Secciones, entregas y ejercicios para todo docente; periodos y docentes, solo para quien administra. */
 export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [pestana, setPestana] = useState<Pestana>('secciones');
   const esAdmin = perfil.rol === 'administrador';
+  const permitido = (acceso: Acceso) =>
+    acceso === 'todos' || esAdmin || (acceso === 'responsable' && perfil.responsable);
+  const grupos = GRUPOS.map((g) => ({ ...g, pestanas: g.pestanas.filter((p) => permitido(p.acceso)) })).filter(
+    (g) => g.pestanas.length > 0,
+  );
 
   return (
     <>
       <nav className="menu-docente" aria-label={esAdmin ? 'Administración' : 'Panel docente'}>
-        {GRUPOS.filter((g) => esAdmin || !g.soloAdmin).map((g) => (
+        {grupos.map((g) => (
           <div key={g.titulo} className="menu-grupo" role="group" aria-label={g.titulo}>
             <span className="menu-titulo" aria-hidden="true">
               {g.titulo}
@@ -82,7 +86,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
       {pestana === 'certificaciones' && <CertificacionesDocente sb={sb} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
-      {pestana === 'docentes' && <Docentes sb={sb} />}
+      {pestana === 'docentes' && <Docentes sb={sb} esAdmin={esAdmin} />}
     </>
   );
 }

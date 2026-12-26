@@ -151,7 +151,14 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [x] Aplicar el esquema v12 en el servidor de ensayo y comprobar versión, lista de 14 temas y permisos (25/12/2026)
 - [ ] Revisión de ese contenido por la responsable → `docs/POR_REVISAR.md` (lista única)
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
-- [ ] H6 — Panel docente y registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
+- [x] H6 — Roles con vigencia: responsable de asignatura por periodo, nombrar administradores, historial de cargos y cierre de acceso sin borrar datos (esquema v14, ADR-0016)
+- [x] H6 — Seguimiento a docentes: último día de uso y totales por sección
+- [ ] La responsable confirma la ADR-0016
+- [ ] Comprobar el esquema v14 en el servidor de ensayo después de integrar
+- [ ] Pasar una sección a otro docente desde la plataforma (necesario si alguien deja el curso a mitad de periodo)
+- [ ] H6 — Periodos: editar, borrar los vacíos, y ver semana actual, responsable y número de secciones
+- [ ] H6 — Alertas para acompañar a docentes · agregar varios docentes a la vez · copiar una sección a otro periodo
+- [ ] H6 — Registro auxiliar · H7 — Piloto · H8 — Dossier · H6b — Moodle (deseable)
 
 ## Por aportar por la responsable
 Código del juego de los bancos · nombre y subdominio · política de retención de datos.

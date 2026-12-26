@@ -46,7 +46,9 @@ export function Privacidad() {
           notas y comentarios.
         </li>
         <li>
-          <strong>De los docentes:</strong> secciones, ejercicios propios y las calificaciones que registran.
+          <strong>De los docentes:</strong> secciones, ejercicios propios, las calificaciones que registran, los cargos
+          que tuvieron en la plataforma con sus fechas y el último día en que la usaron (solo el día, no la hora ni el
+          tiempo de uso).
         </li>
       </ul>
       <p>
@@ -60,6 +62,11 @@ export function Privacidad() {
         Los datos de un estudiante los ven su docente y la administradora de la plataforma. Sus compañeros solo ven su
         nombre y la inicial de su apellido en las actividades en grupo. No vendemos los datos ni los usamos para
         publicidad.
+      </p>
+      <p>
+        Los datos de un docente los ve la administradora. El responsable de asignatura del periodo ve su nombre, correo,
+        último día de uso y totales por sección, como cuántos temas abrió o cuántas entregas faltan calificar; no ve
+        notas ni nombres de estudiantes de otros docentes. Sirve para acompañar el curso, no para evaluar al docente.
       </p>
 
       <h3>Dónde están</h3>
