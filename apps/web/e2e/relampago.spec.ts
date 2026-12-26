@@ -80,11 +80,7 @@ test.describe('retos relámpago en vivo (H3)', () => {
       const llamado = p1.getByRole('dialog', { name: '¡Empieza un reto en vivo!' });
       await expect(llamado).toHaveCount(0);
       // Está a mitad de una certificación, lejos del inicio de la página.
-      await p1
-        .getByRole('button')
-        .filter({ hasText: /certificación/ })
-        .first()
-        .click();
+      await p1.getByRole('region', { name: 'Lo siguiente' }).getByRole('button').click();
       await verParte(p1, 'Laboratorio');
       const grafica = p1.locator('.laboratorio .grafica-lienzo');
       const ancho = (await grafica.boundingBox())?.width ?? 0;
