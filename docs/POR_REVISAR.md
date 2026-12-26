@@ -4,7 +4,7 @@ Lista única de lo que la responsable debe revisar o decidir. Lo que se aprueba 
 
 ## 1. Contenido de las 14 certificaciones
 
-Se revisa en la plataforma, en «Certificaciones»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
+Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
 
 | Revisado | Tema | Origen | Qué mirar con más cuidado |
 |---|---|---|---|

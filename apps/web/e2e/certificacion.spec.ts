@@ -262,10 +262,10 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
     try {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
-      await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
+      await page.getByRole('button', { name: 'Clase', exact: true }).click();
       await page
         .getByRole('list', { name: 'Certificaciones' })
-        .getByRole('button', { name: /Modelado exponencial/ })
+        .getByRole('button', { name: /^Proyectar: Modelado exponencial/ })
         .click();
       await expect(page.getByText('tus respuestas no se guardan')).toBeVisible();
       await page.getByRole('button', { name: '3. Aplica' }).click();
@@ -290,11 +290,10 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       try {
         await ingresar(page, docente.correo);
         await aceptarAvisoSiAparece(page);
-        await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
+        await page.getByRole('button', { name: 'Clase', exact: true }).click();
         await page
           .getByRole('list', { name: 'Certificaciones' })
-          .getByRole('button')
-          .nth(c.tema - 1)
+          .getByRole('button', { name: `Proyectar: ${c.titulo}`, exact: true })
           .click();
         await expect(page.getByRole('heading', { name: c.titulo, exact: true, level: 2 })).toBeVisible();
         for (const [i, fase] of contenido.fases.entries()) {
