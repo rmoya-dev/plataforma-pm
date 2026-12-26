@@ -31,6 +31,10 @@ export const llegada: Laboratorio = {
 
 export const declive: Laboratorio = {
   titulo: 'una población que baja',
+  predicciones: [
+    { valores: { r: 10 }, x: [0, 20, 40] },
+    { valores: { r: 1 }, x: [0, 20, 40] },
+  ],
   parametros: [
     { clave: 'r', nombre: 'Pérdida anual en %', simbolo: 'r', minimo: 1, maximo: 15, paso: 1, inicial: 3 },
     { clave: 'n', nombre: 'Cantidad buscada', simbolo: 'N', minimo: 500, maximo: 2700, paso: 100, inicial: 2000 },

@@ -2,6 +2,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const baseLogaritmo: Laboratorio = {
   titulo: 'cambia la base y mueve la curva',
+  predicciones: [
+    { valores: { b: 10 }, x: [1, 4, 10] },
+    { valores: { h: 3 }, x: [4, 7, 11] },
+  ],
   parametros: [
     { clave: 'b', nombre: 'Base', simbolo: 'b', minimo: 2, maximo: 10, paso: 1, inicial: 2 },
     { clave: 'h', nombre: 'Asíntota vertical', simbolo: 'h', minimo: -2, maximo: 4, paso: 1, inicial: 0 },

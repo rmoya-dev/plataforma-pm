@@ -286,44 +286,62 @@ function AbrirSala({
   return (
     <>
       <h3>{otra ? 'Abrir otra sala' : 'Abrir una sala'}</h3>
-      <label htmlFor="tema-vivo" className="etiqueta">
-        Tema
-      </label>
-      <select
-        id="tema-vivo"
-        className="campo"
-        value={tema}
-        onChange={(e) => {
-          setTema(Number(e.target.value));
-          setNumero(1);
-        }}
-      >
-        {temas.map((t) => (
-          <option key={t} value={t}>
-            {t}. {certificacionDeTema(t)?.titulo}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="ronda-vivo" className="etiqueta">
-        Ronda
-      </label>
-      <select id="ronda-vivo" className="campo" value={ronda.ronda} onChange={(e) => setNumero(Number(e.target.value))}>
-        {delTema.map((r) => (
-          <option key={r.ronda} value={r.ronda}>
-            {r.ronda}. {r.titulo}
-          </option>
-        ))}
-      </select>
-      <label htmlFor="tiempo-vivo" className="etiqueta">
-        Tiempo por pregunta
-      </label>
-      <select id="tiempo-vivo" className="campo" value={segundos} onChange={(e) => setSegundos(Number(e.target.value))}>
-        {TIEMPOS.map((t) => (
-          <option key={t.segundos} value={t.segundos}>
-            {t.texto}
-          </option>
-        ))}
-      </select>
+      <div className="fila-campos fila-campos-ancha">
+        <div>
+          <label htmlFor="tema-vivo" className="etiqueta">
+            Tema
+          </label>
+          <select
+            id="tema-vivo"
+            className="campo"
+            value={tema}
+            onChange={(e) => {
+              setTema(Number(e.target.value));
+              setNumero(1);
+            }}
+          >
+            {temas.map((t) => (
+              <option key={t} value={t}>
+                {t}. {certificacionDeTema(t)?.titulo}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="ronda-vivo" className="etiqueta">
+            Ronda
+          </label>
+          <select
+            id="ronda-vivo"
+            className="campo"
+            value={ronda.ronda}
+            onChange={(e) => setNumero(Number(e.target.value))}
+          >
+            {delTema.map((r) => (
+              <option key={r.ronda} value={r.ronda}>
+                {r.ronda}. {r.titulo}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="tiempo-vivo" className="etiqueta">
+            Tiempo por pregunta
+          </label>
+          <select
+            id="tiempo-vivo"
+            className="campo"
+            value={segundos}
+            onChange={(e) => setSegundos(Number(e.target.value))}
+          >
+            {TIEMPOS.map((t) => (
+              <option key={t.segundos} value={t.segundos}>
+                {t.texto}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       <p className="nota">
         Cada acierto vale 6 puntos y hasta 4 más por rapidez durante el primer minuto. No lleva nota.
       </p>

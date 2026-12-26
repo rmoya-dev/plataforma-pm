@@ -3,6 +3,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const simpleCompuesto: Laboratorio = {
   titulo: 'simple contra compuesto',
+  predicciones: [
+    { valores: { r: 12 }, x: [0, 10, 20] },
+    { valores: { r: 3 }, x: [0, 10, 20] },
+  ],
   parametros: [
     { clave: 'r', nombre: 'Tasa anual en %', simbolo: 'r', minimo: 1, maximo: 12, paso: 1, inicial: 8 },
     { clave: 't', nombre: 'Años', simbolo: 't', minimo: 1, maximo: 30, paso: 1, inicial: 10 },

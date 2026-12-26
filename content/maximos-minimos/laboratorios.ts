@@ -3,6 +3,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const forma: Laboratorio = {
   titulo: 'mueve el vértice',
+  predicciones: [
+    { valores: { a: -1 }, x: [-2, 1, 4] },
+    { valores: { h: -3, k: -3 }, x: [-6, -3, 0] },
+  ],
   parametros: [
     { clave: 'a', nombre: 'Abertura', simbolo: 'a', minimo: -3, maximo: 3, paso: 1, inicial: 1 },
     { clave: 'h', nombre: 'Izquierda o derecha', simbolo: 'h', minimo: -4, maximo: 4, paso: 1, inicial: 1 },

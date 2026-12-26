@@ -73,7 +73,7 @@ export function Periodos({ sb }: { sb: SupabaseClient }) {
         ) : periodos.length === 0 ? (
           <p>Todavía no hay periodos.</p>
         ) : (
-          <ul className="lista" aria-label="Periodos">
+          <ul className="lista rejilla" aria-label="Periodos">
             {periodos.map((p) => (
               <li key={p.id} className="lista-item">
                 <span className="lista-titulo">
@@ -244,7 +244,7 @@ export function Docentes({ sb }: { sb: SupabaseClient }) {
         ) : docentes.length === 0 ? (
           <p>Todavía no hay docentes.</p>
         ) : (
-          <ul className="lista" aria-label="Docentes">
+          <ul className="lista rejilla" aria-label="Docentes">
             {docentes.map((d) => (
               <li key={d.correo} className="lista-item">
                 <span className="lista-titulo">{d.nombre || d.correo}</span>

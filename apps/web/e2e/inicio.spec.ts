@@ -21,3 +21,16 @@ test('el tamaño de letra se puede ajustar', async ({ page }) => {
   await expect(boton).toHaveText('Aa+');
   await expect(page.locator('html')).toHaveAttribute('data-tamano', 'grande');
 });
+
+test('se puede elegir claro u oscuro, y la elección se recuerda', async ({ page }, info) => {
+  await page.goto('/');
+  const oscuro = info.project.name.endsWith('oscuro');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-apariencia', oscuro ? 'oscuro' : 'claro');
+  await page.getByRole('button', { name: oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro' }).click();
+  await expect(html).toHaveAttribute('data-apariencia', oscuro ? 'claro' : 'oscuro');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-apariencia', oscuro ? 'claro' : 'oscuro');
+  await expect(page.getByRole('button', { name: 'Cambiar tamaño de letra' })).toBeVisible();
+  await revisarPagina(page);
+});

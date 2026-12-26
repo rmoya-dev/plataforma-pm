@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { nombrePropio } from './datos.ts';
 import { CLAVE_VACIA, type Clave, type ContenidoEjercicio, type Ejercicio } from './ejercicios.ts';
 
 const ALMACEN = 'entregas';
@@ -110,9 +111,29 @@ export async function ejerciciosDeTema(sb: SupabaseClient, tema: number): Promis
     .select('id, docente_id, reemplaza, tema, carrera, dificultad, titulo, referencia, enunciado, preguntas')
     .eq('tema', tema)
     .order('dificultad')
-    .order('titulo');
+    .order('titulo')
+    .order('id');
   falla(error);
   return (data ?? []) as Omit<Ejercicio, 'clave'>[];
+}
+
+/** Qué ejercicios tiene abiertos el estudiante, sin el enunciado, en el mismo orden en que los resuelve. */
+export async function ejerciciosAbiertos(sb: SupabaseClient): Promise<{ id: string; tema: number }[]> {
+  const { data, error } = await sb
+    .from('ejercicios')
+    .select('id, tema, dificultad, titulo')
+    .order('dificultad')
+    .order('titulo')
+    .order('id');
+  falla(error);
+  return (data ?? []) as { id: string; tema: number }[];
+}
+
+export type EstadoEjercicio = 'pendiente' | 'entregado' | 'calificado';
+
+export function estadoEjercicio(entrega: Pick<Entrega, 'nota'> | undefined): EstadoEjercicio {
+  if (!entrega) return 'pendiente';
+  return entrega.nota === null ? 'entregado' : 'calificado';
 }
 
 export async function misEntregas(sb: SupabaseClient, estudianteId: string, seccionId: string): Promise<Entrega[]> {
@@ -232,9 +253,25 @@ export async function entregasParaCalificar(
   const lista = filas.map(({ secciones, perfiles, ...e }) => ({
     ...e,
     seccion: secciones.nombre,
-    estudiante: nombreDe(perfiles) || deMoodle.get(e.estudiante_id) || 'Estudiante sin nombre',
+    estudiante: nombrePropio(nombreDe(perfiles) || deMoodle.get(e.estudiante_id) || '') || 'Estudiante sin nombre',
   }));
   return { lista, total: count ?? lista.length };
+}
+
+/** Cuántas entregas esperan nota en cada sección del docente. */
+export async function pendientesPorSeccion(
+  sb: SupabaseClient,
+  docenteId: string,
+): Promise<ReadonlyMap<string, number>> {
+  const { data, error } = await sb
+    .from('entregas')
+    .select('seccion_id, secciones!inner(docente_id)')
+    .eq('secciones.docente_id', docenteId)
+    .is('nota', null);
+  falla(error);
+  const conteo = new Map<string, number>();
+  for (const { seccion_id: s } of (data ?? []) as { seccion_id: string }[]) conteo.set(s, (conteo.get(s) ?? 0) + 1);
+  return conteo;
 }
 
 export async function claveDeEjercicio(sb: SupabaseClient, ejercicioId: string | null): Promise<Clave> {

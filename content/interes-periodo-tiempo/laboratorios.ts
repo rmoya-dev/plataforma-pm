@@ -22,6 +22,10 @@ export const meta: Laboratorio = {
 
 export const duplicar: Laboratorio = {
   titulo: '¿el capital cambia el tiempo?',
+  predicciones: [
+    { valores: { c: 5 }, x: [0, 12, 24] },
+    { valores: { r: 10 }, x: [0, 12, 24] },
+  ],
   parametros: [
     { clave: 'c', nombre: 'Capital en miles de soles', simbolo: 'C', minimo: 1, maximo: 10, paso: 1, inicial: 2 },
     { clave: 'r', nombre: 'Tasa anual en %', simbolo: 'r', minimo: 2, maximo: 12, paso: 1, inicial: 6 },

@@ -3,6 +3,10 @@ import { curvaExponencial, type Laboratorio } from '../tipos.ts';
 
 export const tasa: Laboratorio = {
   titulo: 'cambia la tasa',
+  predicciones: [
+    { valores: { r: 12 }, x: [0, 5, 10] },
+    { valores: { r: -10 }, x: [0, 5, 10] },
+  ],
   parametros: [{ clave: 'r', nombre: 'Tasa anual en %', simbolo: 'r', minimo: -20, maximo: 20, paso: 1, inicial: 5 }],
   dibujo: ({ r = 5 }) =>
     curvaExponencial({

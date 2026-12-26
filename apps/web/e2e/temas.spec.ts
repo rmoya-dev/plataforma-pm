@@ -30,6 +30,8 @@ test.describe('temas y fechas (H5)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: new RegExp(docente.seccion) }).click();
+      const vistas = page.getByRole('group', { name: 'Vista de la sección' });
+      await expect(vistas).toContainText('Estudiantes (1)');
       const panel = page.getByRole('region', { name: 'Temas y fechas' });
       await expect(panel.getByRole('checkbox', { name: /Crecimiento poblacional: cálculo/ })).toBeVisible();
       await expect(panel).toContainText('Semana 15');
@@ -66,8 +68,21 @@ test.describe('temas y fechas (H5)', () => {
       await vista.reload();
       // «Mi avance» también nombra las ecuaciones lineales: se busca solo en la lista de temas.
       const temas = vista.getByRole('region', { name: /^Temas de/ });
-      await expect(temas.getByRole('listitem').filter({ hasText: 'Ecuaciones lineales' })).toContainText('cerrado');
       await expect(vista.getByText(/abierto hasta el/)).toHaveCount(3);
+      // Lo cerrado queda plegado, fuera de lo que toca hacer.
+      await expect(temas.getByText('Tutor PM (tareas): cerrado')).toBeHidden();
+      await temas.getByText('Temas cerrados (1)').click();
+      await expect(temas.getByRole('listitem').filter({ hasText: 'Ecuaciones lineales' })).toContainText(
+        'Tutor PM (tareas): cerrado',
+      );
+      await expect(temas.getByText('Tutor PM (tareas): cerrado')).toBeVisible();
+
+      // Las dos actividades a la vez.
+      await panel.getByRole('checkbox', { name: /Máximos y mínimos/ }).check();
+      await panel.getByRole('button', { name: 'Ambas' }).click();
+      await panel.getByRole('button', { name: 'Abrir seleccionados (1)' }).click();
+      await expect(panel.getByText('Fechas guardadas.')).toBeVisible();
+      await expect(panel.getByText(/Abierto hasta el/)).toHaveCount(4);
 
       expect(errores).toEqual([]);
     } finally {

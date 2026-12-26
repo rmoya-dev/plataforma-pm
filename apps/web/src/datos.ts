@@ -134,7 +134,9 @@ export async function estudiantesDeSeccion(sb: SupabaseClient, seccionId: string
       matriculaId: f.id,
       correo: f.correo,
       nombre:
-        (f.perfiles ? `${f.perfiles.nombres} ${f.perfiles.apellidos}`.trim() : '') || f.nombres_moodle || f.correo,
+        nombrePropio(
+          (f.perfiles ? `${f.perfiles.nombres} ${f.perfiles.apellidos}`.trim() : '') || f.nombres_moodle || '',
+        ) || f.correo,
       grupo: f.grupo_moodle,
       estudianteId: f.estudiante_id,
       carrera: f.perfiles?.carrera ?? null,
@@ -155,6 +157,29 @@ export async function importarMatriculas(
     correo: r.correo_fila,
     resultado: r.resultado,
   }));
+}
+
+const TEXTO_AGREGAR: Record<ResultadoImportacion, { ok: boolean; texto: string }> = {
+  agregado: { ok: true, texto: 'Estudiante agregado. Ya puede ingresar con su correo institucional.' },
+  ya_estaba: { ok: true, texto: 'Ese estudiante ya estaba en la sección.' },
+  en_otra_seccion: {
+    ok: false,
+    texto: 'Ese correo ya está en otra sección de este periodo. Primero hay que quitarlo de ahí.',
+  },
+  dominio_no_permitido: { ok: false, texto: 'Debe ser un correo institucional.' },
+};
+
+/** Matricula a una sola persona, con las mismas reglas que la lista de Moodle. */
+export async function agregarEstudiante(
+  sb: SupabaseClient,
+  seccionId: string,
+  e: { correo: string; nombres: string },
+): Promise<{ ok: boolean; texto: string }> {
+  const [fila] = await importarMatriculas(sb, seccionId, [
+    { correo: e.correo.trim().toLowerCase(), nombres: e.nombres.trim(), grupo: null },
+  ]);
+  if (!fila) throw new Error('No se pudo agregar al estudiante.');
+  return TEXTO_AGREGAR[fila.resultado];
 }
 
 export async function quitarMatricula(sb: SupabaseClient, matriculaId: string): Promise<void> {
@@ -227,9 +252,21 @@ export function pareceCorreoDeEstudiante(correo: string): boolean {
   return /^\d{8}@/.test(correo.trim());
 }
 
+const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+
+/** «ANA DE LA CRUZ» → «Ana de la Cruz». Moodle y Google suelen traer mayúsculas; lo ya escrito bien no cambia. */
+export function nombrePropio(nombre: string): string {
+  if (nombre !== nombre.toLocaleUpperCase('es') || nombre === nombre.toLocaleLowerCase('es')) return nombre;
+  return nombre
+    .toLocaleLowerCase('es')
+    .split(' ')
+    .map((p, i) => (i > 0 && PARTICULAS.has(p) ? p : p.replace(/(^|[-'])\p{L}/gu, (l) => l.toLocaleUpperCase('es'))))
+    .join(' ');
+}
+
 /** «María Q.»: primer nombre e inicial del primer apellido (D18). */
 export function nombreCorto(p: Pick<Perfil, 'nombres' | 'apellidos'>): string {
-  const nombre = p.nombres.trim().split(/\s+/)[0] ?? '';
+  const nombre = nombrePropio(p.nombres.trim().split(/\s+/)[0] ?? '');
   const inicial = p.apellidos.trim().charAt(0).toUpperCase();
   return inicial ? `${nombre} ${inicial}.` : nombre;
 }

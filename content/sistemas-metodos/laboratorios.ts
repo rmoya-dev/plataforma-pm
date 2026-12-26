@@ -2,6 +2,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const dosRectas: Laboratorio = {
   titulo: 'mueve una recta',
+  predicciones: [
+    { valores: { m: 1 }, x: [-3, 0, 3] },
+    { valores: { b: 0 }, x: [-3, 0, 3] },
+  ],
   parametros: [
     { clave: 'm', nombre: 'Inclinación', simbolo: 'm', minimo: -2, maximo: 2, paso: 1, inicial: -1 },
     { clave: 'b', nombre: 'Corte con el eje vertical', simbolo: 'b', minimo: -3, maximo: 5, paso: 1, inicial: 4 },

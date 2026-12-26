@@ -23,6 +23,10 @@ const moverBase = ({ a = 2, k = 0 }: Valores): Tirador => ({
 
 export const base: Laboratorio = {
   titulo: 'mueve la base',
+  predicciones: [
+    { valores: { a: 0.5 }, x: [-2, 0, 2] },
+    { valores: { a: 2.5 }, x: [-2, 0, 2] },
+  ],
   parametros: [BASE],
   dibujo: ({ a = 2 }) => curvaExponencial({ c: 1, b: a, k: 0, x: [-4, 4], y: [-1, 9] }),
   tiradores: (v) => [moverBase(v)],
@@ -32,6 +36,10 @@ export const base: Laboratorio = {
 
 export const desplazamiento: Laboratorio = {
   titulo: 'sube y baja la curva',
+  predicciones: [
+    { valores: { k: 4 }, x: [-2, 0, 2] },
+    { valores: { a: 0.5, k: -3 }, x: [-2, 0, 2] },
+  ],
   parametros: [
     BASE,
     { clave: 'k', nombre: 'Desplazamiento', simbolo: 'k', minimo: -4, maximo: 6, paso: 1, inicial: 0 },

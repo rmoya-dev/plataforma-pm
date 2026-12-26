@@ -3,6 +3,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const honorarios: Laboratorio = {
   titulo: 'monto fijo y pago por hora',
+  predicciones: [
+    { valores: { m: 80 }, x: [0, 10, 20] },
+    { valores: { b: 1000 }, x: [0, 10, 20] },
+  ],
   parametros: [
     { clave: 'b', nombre: 'Monto fijo', simbolo: 'b', minimo: 0, maximo: 1000, paso: 100, inicial: 300 },
     { clave: 'm', nombre: 'Pago por hora', simbolo: 'm', minimo: 0, maximo: 100, paso: 10, inicial: 40 },
@@ -52,6 +56,10 @@ export const balanza: Laboratorio = {
 
 export const depreciacion: Laboratorio = {
   titulo: 'un bien que pierde valor',
+  predicciones: [
+    { valores: { u: 6 }, x: [0, 3, 6] },
+    { valores: { u: 12 }, x: [0, 6, 12] },
+  ],
   parametros: [
     { clave: 'u', nombre: 'Vida útil en años', simbolo: 'U', minimo: 4, maximo: 12, paso: 1, inicial: 8 },
     { clave: 't', nombre: 'Años de uso', simbolo: 't', minimo: 0, maximo: 12, paso: 1, inicial: 3 },

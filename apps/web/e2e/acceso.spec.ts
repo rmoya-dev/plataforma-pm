@@ -101,6 +101,10 @@ test.describe('acceso (H1)', () => {
       await expect(lista).not.toContainText('Sección C (prueba)');
       await revisarPagina(page);
 
+      // La ruta dice qué sigue: ya hay sección, faltan los estudiantes.
+      const ruta = page.getByRole('list', { name: 'Pasos para trabajar con tu sección' });
+      await expect(ruta.locator('[aria-current=step]')).toContainText('Agrega a tus estudiantes');
+      await ruta.getByRole('button', { name: /Crea tu sección/ }).click();
       await page.getByRole('textbox', { name: 'Nombre de la sección' }).fill(nombre);
       await page.getByRole('button', { name: 'Crear sección' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'creada' })).toBeVisible();

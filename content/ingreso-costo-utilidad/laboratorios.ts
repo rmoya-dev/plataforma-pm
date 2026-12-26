@@ -3,6 +3,10 @@ import type { Laboratorio } from '../tipos.ts';
 
 export const equilibrio: Laboratorio = {
   titulo: 'busca dónde se cruzan ingreso y costo',
+  predicciones: [
+    { valores: { p: 100 }, x: [0, 20, 40] },
+    { valores: { f: 200 }, x: [0, 20, 40] },
+  ],
   parametros: [
     { clave: 'p', nombre: 'Precio por participante', simbolo: 'p', minimo: 30, maximo: 100, paso: 10, inicial: 60 },
     { clave: 'v', nombre: 'Costo por participante', simbolo: 'v', minimo: 0, maximo: 60, paso: 10, inicial: 20 },

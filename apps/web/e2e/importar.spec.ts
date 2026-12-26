@@ -57,16 +57,36 @@ test.describe('importar lista de Moodle (H1)', () => {
       await expect(lista).not.toContainText('t0000005@ejemplo.test');
       await revisarPagina(page);
 
+      // Quien se matricula tarde se agrega a mano, sin volver a importar.
+      const tarde = correoNuevo('e2e-imp3');
+      await page.getByRole('button', { name: 'Agregar estudiante' }).click();
+      const alta = page.getByRole('form', { name: 'Agregar estudiante' });
+      const enviar = alta.getByRole('button', { name: 'Agregar a la sección' });
+      await alta.getByLabel('Correo institucional').fill('tarde@gmail.com');
+      await enviar.click();
+      await expect(alta.getByRole('alert')).toContainText('correo institucional');
+      await alta.getByLabel('Correo institucional').fill('t0000005@ejemplo.test');
+      await enviar.click();
+      await expect(alta.getByRole('alert')).toContainText('ya está en otra sección');
+      await alta.getByLabel('Correo institucional').fill(tarde.toUpperCase());
+      await alta.getByLabel(/Nombres y apellidos/).fill('TARDE DE LA PRUEBA');
+      await enviar.click();
+      await expect(alta.getByRole('status')).toContainText('Estudiante agregado');
+      await expect(lista.getByRole('listitem')).toHaveCount(3);
+      await expect(lista).toContainText('Tarde de la Prueba');
+      await expect(lista).toContainText(tarde);
+      await revisarPagina(page);
+
       page.once('dialog', (d) => void d.accept());
       await lista
         .getByRole('listitem')
         .filter({ hasText: 'Dos Importado' })
-        .getByRole('button', { name: 'Quitar' })
+        .getByRole('button', { name: /^Quitar/ })
         .click();
-      await expect(lista.getByRole('listitem')).toHaveCount(1);
+      await expect(lista.getByRole('listitem')).toHaveCount(2);
 
       await page.getByRole('button', { name: '← Mis secciones' }).click();
-      await expect(page.getByRole('list', { name: 'Mis secciones' })).toContainText('1 estudiante');
+      await expect(page.getByRole('list', { name: 'Mis secciones' })).toContainText('2 estudiantes');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
