@@ -12,6 +12,7 @@ import {
   matricular,
   revisarPagina,
   servidor,
+  verParte,
   vigilarErrores,
 } from './ayudas.ts';
 
@@ -22,11 +23,6 @@ const responder = async (page: Page, texto: RegExp) => {
   await alternativa(page, texto).click();
   await page.getByRole('button', { name: 'Comprobar' }).click();
 };
-/** En el celular se ve una parte a la vez; en pantallas anchas, el reto está siempre a la vista. */
-async function verParte(page: Page, nombre: 'Aprende' | 'Laboratorio' | 'Tu reto') {
-  const boton = page.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
-  if (nombre !== 'Tu reto' || (await boton.count()) > 0) await boton.click();
-}
 const siguiente = async (page: Page) => {
   await page.getByRole('button', { name: /^(Siguiente reto|Ir a la fase)/ }).click();
   await verParte(page, 'Tu reto');
@@ -318,8 +314,12 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
     try {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
-      await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
-      await page.getByRole('list', { name: 'Certificaciones' }).getByRole('button').first().click();
+      await page.getByRole('button', { name: 'Clase', exact: true }).click();
+      await page
+        .getByRole('list', { name: 'Certificaciones' })
+        .getByRole('button', { name: /^Proyectar/ })
+        .first()
+        .click();
 
       await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
       await verParte(page, 'Laboratorio');

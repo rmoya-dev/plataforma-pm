@@ -147,3 +147,9 @@ export function vigilarErrores(page: Page): string[] {
   });
   return errores;
 }
+
+/** En el celular se ve una parte a la vez; en pantallas anchas, el reto está siempre a la vista. */
+export async function verParte(page: Page, nombre: 'Aprende' | 'Laboratorio' | 'Tu reto') {
+  const boton = page.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
+  if (nombre !== 'Tu reto' || (await boton.count()) > 0) await boton.click();
+}
