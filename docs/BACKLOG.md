@@ -140,6 +140,9 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
   - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
   - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
   - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
+- [x] Signo negativo en el celular: botón «+/−» en todos los campos de respuesta numérica (temas 2, 3 y 5 tienen respuestas negativas); el despeje acepta dividir entre un número negativo (26/12/2026)
+- [ ] La responsable prueba el botón «+/−» en su celular Android
+- [ ] Teclas matemáticas propias (ln, log, potencia, fracción), cuando un reto pida escribir una expresión; hoy todas las respuestas escritas son números → `docs/DISENO_VISUAL.md`
 - [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)

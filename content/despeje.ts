@@ -37,6 +37,6 @@ export const enTex = ({ a, b, c, d }: EcuacionLineal): string => `${lado(a, b)}=
 export function describir(o: Operacion): string {
   const n = num(o.numero, escribir(o.numero));
   if (o.hacer === 'dividir') return `Dividir entre $${n}$`;
-  const termino = o.conX ? `${o.numero === 1 ? '' : n}x` : n;
+  const termino = o.conX ? `${o.numero === 1 ? '' : o.numero === -1 ? '-' : n}x` : n;
   return `${o.hacer === 'sumar' ? 'Sumar' : 'Restar'} $${termino}$`;
 }

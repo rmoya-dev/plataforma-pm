@@ -407,7 +407,14 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
                   await actual.getByRole('button', { name: 'Comprobar' }).click();
                 }
               } else if (paso.tipo === 'numero' && clave?.tipo === 'numero') {
-                await actual.getByRole('textbox').fill(clave.valor.toFixed(paso.decimales));
+                // Como en un celular cuyo teclado no trae el signo menos: las cifras y después el botón.
+                const campo = actual.getByRole('textbox');
+                await campo.fill(Math.abs(clave.valor).toFixed(paso.decimales));
+                if (clave.valor < 0) {
+                  await actual.getByRole('button', { name: 'Cambiar el signo' }).click();
+                  await expect(campo).toHaveValue(clave.valor.toFixed(paso.decimales));
+                  await expect(campo).toBeFocused();
+                }
                 await actual.getByRole('button', { name: 'Comprobar' }).click();
               } else if (paso.tipo === 'clasificar' && clave?.tipo === 'clasificar') {
                 for (const e of paso.elementos)
