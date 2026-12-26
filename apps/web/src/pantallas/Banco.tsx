@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import {
   cargarBanco,
   guardarEjercicio,
@@ -11,6 +12,8 @@ import {
 } from '../banco.ts';
 import type { Perfil } from '../datos.ts';
 import {
+  coincideBusqueda,
+  copiaDeEjercicio,
   NOMBRE_DIFICULTAD,
   nombreCarreraEjercicio,
   separarBanco,
@@ -24,8 +27,14 @@ import { FormularioEjercicio } from './FormularioEjercicio.tsx';
 import { PegarEjercicios } from './PegarEjercicios.tsx';
 import { VistaEjercicio } from './VistaEjercicio.tsx';
 
-type Vista = { tipo: 'lista' } | { tipo: 'formulario'; ejercicio: Ejercicio | null } | { tipo: 'pegar' };
+type Vista =
+  | { tipo: 'lista' }
+  | { tipo: 'formulario'; ejercicio: Ejercicio | null; inicial?: ContenidoEjercicio }
+  | { tipo: 'pegar'; conIA: boolean };
 type FiltroCarrera = CarreraEjercicio | 'todas';
+
+/** Mismo ancho en que styles.css pone la lista y el detalle en una sola columna. */
+const UNA_COLUMNA = '(max-width: 59.99rem)';
 
 /** Banco de ejercicios del docente. Sus cambios valen solo para sus secciones. */
 export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
@@ -34,6 +43,11 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [vista, setVista] = useState<Vista>({ tipo: 'lista' });
   const [tema, setTema] = useState(1);
   const [carrera, setCarrera] = useState<FiltroCarrera>('todas');
+  const [busqueda, setBusqueda] = useState('');
+  /** Vacío: en computadora se muestra el primero; en celular, solo la lista. */
+  const [elegido, setElegido] = useState<string | null>(null);
+  const detalle = useRef<HTMLHeadingElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [version, setVersion] = useState(0);
@@ -86,8 +100,12 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     if (!original) destino = { base: enBase };
     else if (original.docente_id !== null || enBase) destino = { id: original.id };
     else destino = { reemplaza: original.id };
-    await guardarEjercicio(sb, datos, destino);
+    const id = await guardarEjercicio(sb, datos, destino);
+    // Los filtros no deben esconder lo que se acaba de guardar.
     setTema(datos.tema);
+    setBusqueda('');
+    if (datos.carrera && carrera !== datos.carrera) setCarrera('todas');
+    setElegido(id);
     terminar('Ejercicio guardado.');
   }
 
@@ -95,6 +113,7 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     return (
       <FormularioEjercicio
         ejercicio={vista.ejercicio}
+        inicial={vista.inicial}
         temas={temas}
         temaInicial={tema || 1}
         esAdmin={esAdmin}
@@ -107,10 +126,16 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
     return (
       <PegarEjercicios
         temas={temas}
+        temaInicial={tema || 1}
+        conIA={vista.conIA}
         esAdmin={esAdmin}
         onGuardar={async (lista, enBase) => {
-          const n = await guardarVarios(sb, lista, enBase);
+          await guardarVarios(sb, lista, enBase);
+        }}
+        onTerminar={(n) => {
           setTema(0);
+          setBusqueda('');
+          setElegido(null);
           terminar(n === 1 ? 'Se guardó 1 ejercicio.' : `Se guardaron ${n} ejercicios.`);
         }}
         onCancelar={() => abrir({ tipo: 'lista' })}
@@ -120,10 +145,53 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
 
   const separado = separarBanco(banco?.ejercicios ?? [], banco?.ocultos ?? new Set());
   const pasa = (e: Ejercicio) =>
-    (tema === 0 || e.tema === tema) && (carrera === 'todas' || e.carrera === null || e.carrera === carrera);
-  const visibles = separado.visibles.filter(pasa);
-  const ocultos = separado.ocultos.filter(pasa);
+    (carrera === 'todas' || e.carrera === null || e.carrera === carrera) && coincideBusqueda(e, busqueda);
+  const delTema = (e: Ejercicio) => tema === 0 || e.tema === tema;
+  const visibles = separado.visibles.filter((e) => delTema(e) && pasa(e));
+  const ocultos = separado.ocultos.filter((e) => delTema(e) && pasa(e));
+  const listados = [...visibles, ...ocultos];
+  const enOtrosTemas = busqueda.trim()
+    ? [...separado.visibles, ...separado.ocultos].filter((e) => !delTema(e) && pasa(e)).length
+    : 0;
+  const abierto = listados.find((e) => e.id === elegido);
+  const mostrado = abierto ?? listados[0];
+  const mostradoOculto = mostrado !== undefined && ocultos.includes(mostrado);
   const nombreTema = (n: number) => temas.find((t) => t.numero === n)?.titulo ?? '';
+
+  function elegir(id: string) {
+    setElegido(id);
+    setMensaje(null);
+    // En celular el detalle ocupa el lugar de la lista.
+    if (window.matchMedia(UNA_COLUMNA).matches) requestAnimationFrame(() => detalle.current?.focus());
+  }
+
+  function volverALista() {
+    const id = elegido;
+    setElegido(null);
+    setMensaje(null);
+    requestAnimationFrame(() => lista.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus());
+  }
+
+  const filas = (ejercicios: Ejercicio[], etiqueta: string) => (
+    <ul className="banco-filas" aria-label={etiqueta}>
+      {ejercicios.map((e) => (
+        <li key={e.id}>
+          <button
+            type="button"
+            className="banco-fila"
+            data-id={e.id}
+            aria-current={e.id === mostrado?.id}
+            onClick={() => elegir(e.id)}
+          >
+            <span className="lista-titulo">
+              <Texto>{e.titulo}</Texto>
+            </span>
+            <span className="nota bloque">{resumen(e, tema === 0 ? nombreTema(e.tema) : null)}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-banco">
@@ -138,12 +206,33 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         >
           Agregar ejercicio
         </button>
-        <button type="button" className="boton" disabled={!banco} onClick={() => abrir({ tipo: 'pegar' })}>
+        <button type="button" className="boton" disabled={!banco} onClick={() => abrir({ tipo: 'pegar', conIA: true })}>
+          <Sparkles /> Crear con ayuda de IA
+        </button>
+        <button
+          type="button"
+          className="boton"
+          disabled={!banco}
+          onClick={() => abrir({ tipo: 'pegar', conIA: false })}
+        >
           Pegar varios
         </button>
       </div>
 
       <div className="fila-campos fila-campos-ancha">
+        <div>
+          <label htmlFor="filtro-buscar" className="etiqueta">
+            Buscar
+          </label>
+          <input
+            id="filtro-buscar"
+            type="search"
+            className="campo"
+            value={busqueda}
+            placeholder="Título o parte del enunciado"
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
         <div>
           <label htmlFor="filtro-tema" className="etiqueta">
             Tema
@@ -184,78 +273,111 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         !mensaje && <p>Cargando…</p>
       ) : (
         <>
-          <h3>Ejercicios ({visibles.length})</h3>
-          {visibles.length === 0 && <p>No hay ejercicios con este filtro. Agrega uno o pega varios.</p>}
-          <ul className="lista rejilla rejilla-ancha" aria-label="Ejercicios visibles">
-            {visibles.map((e) => (
-              <li key={e.id} className="lista-item">
-                <Resumen ejercicio={e} tema={tema === 0 ? nombreTema(e.tema) : null} />
+          <div className={`banco ${abierto ? 'banco-abierto' : ''}`}>
+            <div className="banco-lista" ref={lista}>
+              <h3>Ejercicios ({visibles.length})</h3>
+              {visibles.length === 0 && (
+                <p>
+                  {busqueda.trim()
+                    ? 'No encontramos ejercicios con esa búsqueda.'
+                    : 'No hay ejercicios con este filtro. Agrega uno o pega varios.'}
+                </p>
+              )}
+              {filas(visibles, 'Ejercicios visibles')}
+              {ocultos.length > 0 && (
+                <>
+                  <h3>Ocultos ({ocultos.length})</h3>
+                  <p className="nota nota-junta">Tus estudiantes no los ven.</p>
+                  {filas(ocultos, 'Ejercicios ocultos')}
+                </>
+              )}
+              {enOtrosTemas > 0 && (
+                <button type="button" className="boton" onClick={() => setTema(0)}>
+                  Ver {enOtrosTemas} más en otros temas
+                </button>
+              )}
+            </div>
+
+            {mostrado && (
+              <article className="banco-detalle" aria-labelledby="titulo-detalle">
+                <button type="button" className="boton banco-volver" onClick={volverALista}>
+                  <ArrowLeft /> Volver a la lista
+                </button>
+                <h3 id="titulo-detalle" ref={detalle} tabIndex={-1}>
+                  <Texto>{mostrado.titulo}</Texto>
+                </h3>
+                <p className="nota nota-junta">
+                  {resumen(mostrado, nombreTema(mostrado.tema))}
+                  {mostradoOculto && ' · Oculto'}
+                </p>
                 <div className="acciones">
-                  <button
-                    type="button"
-                    className="boton"
-                    disabled={ocupado}
-                    aria-label={`Editar ${e.titulo}`}
-                    onClick={() => abrir({ tipo: 'formulario', ejercicio: e })}
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    className="boton"
-                    disabled={ocupado}
-                    aria-label={`Ocultar ${e.titulo}`}
-                    onClick={() =>
-                      void accion(() => ocultarEjercicio(sb, perfil.id, e.id), 'Ejercicio oculto en tus secciones.')
-                    }
-                  >
-                    Ocultar
-                  </button>
-                  {e.reemplaza && (
+                  {mostradoOculto ? (
                     <button
                       type="button"
                       className="boton"
                       disabled={ocupado}
-                      aria-label={`Volver al original de ${e.titulo}`}
-                      onClick={() => {
-                        if (window.confirm('Se borrará tu versión y volverá el ejercicio original. ¿Continuar?'))
-                          void accion(() => volverAlOriginal(sb, e), 'Volvió el ejercicio original.');
-                      }}
+                      onClick={() =>
+                        void accion(() => restaurarEjercicio(sb, perfil.id, mostrado.id), 'Ejercicio restaurado.')
+                      }
                     >
-                      Volver al original
+                      Restaurar
                     </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {ocultos.length > 0 && (
-            <>
-              <h3>Ocultos ({ocultos.length})</h3>
-              <p className="nota">Tus estudiantes no los ven.</p>
-              <ul className="lista rejilla rejilla-ancha" aria-label="Ejercicios ocultos">
-                {ocultos.map((e) => (
-                  <li key={e.id} className="lista-item">
-                    <Resumen ejercicio={e} tema={tema === 0 ? nombreTema(e.tema) : null} />
-                    <div className="acciones">
+                  ) : (
+                    <>
                       <button
                         type="button"
                         className="boton"
                         disabled={ocupado}
-                        aria-label={`Restaurar ${e.titulo}`}
+                        onClick={() => abrir({ tipo: 'formulario', ejercicio: mostrado })}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="boton"
+                        disabled={ocupado}
                         onClick={() =>
-                          void accion(() => restaurarEjercicio(sb, perfil.id, e.id), 'Ejercicio restaurado.')
+                          abrir({ tipo: 'formulario', ejercicio: null, inicial: copiaDeEjercicio(mostrado) })
                         }
                       >
-                        Restaurar
+                        Duplicar
                       </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+                      <button
+                        type="button"
+                        className="boton"
+                        disabled={ocupado}
+                        onClick={() => {
+                          setElegido(mostrado.id);
+                          void accion(
+                            () => ocultarEjercicio(sb, perfil.id, mostrado.id),
+                            'Ejercicio oculto en tus secciones.',
+                          );
+                        }}
+                      >
+                        Ocultar
+                      </button>
+                      {mostrado.reemplaza && (
+                        <button
+                          type="button"
+                          className="boton"
+                          disabled={ocupado}
+                          onClick={() => {
+                            if (window.confirm('Se borrará tu versión y volverá el ejercicio original. ¿Continuar?')) {
+                              setElegido(mostrado.reemplaza);
+                              void accion(() => volverAlOriginal(sb, mostrado), 'Volvió el ejercicio original.');
+                            }
+                          }}
+                        >
+                          Volver al original
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+                <VistaEjercicio ejercicio={mostrado} />
+              </article>
+            )}
+          </div>
         </>
       )}
     </section>
@@ -267,19 +389,8 @@ function origen(e: Ejercicio): string {
   return e.reemplaza ? 'Tu versión' : 'Tuyo';
 }
 
-function Resumen({ ejercicio: e, tema }: { ejercicio: Ejercicio; tema: string | null }) {
-  return (
-    <details>
-      <summary>
-        <span className="lista-titulo">
-          <Texto>{e.titulo}</Texto>
-        </span>
-        <span className="nota bloque">
-          {tema && `${tema} · `}
-          {nombreCarreraEjercicio(e.carrera)} · {NOMBRE_DIFICULTAD[e.dificultad]} · {origen(e)}
-        </span>
-      </summary>
-      <VistaEjercicio ejercicio={e} />
-    </details>
-  );
+function resumen(e: Ejercicio, tema: string | null): string {
+  return [tema, nombreCarreraEjercicio(e.carrera), NOMBRE_DIFICULTAD[e.dificultad], origen(e)]
+    .filter(Boolean)
+    .join(' · ');
 }

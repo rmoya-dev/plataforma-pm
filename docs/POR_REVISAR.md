@@ -48,6 +48,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 ## 3. Ejercicios del Tutor PM
 
 - [ ] Los 18 ejercicios del tema 5 formulados para la plataforma; después se cargan con «Pegar varios». No están en el repositorio, porque el banco no se publica.
+- [ ] El prompt de «Crear con ayuda de IA» (`apps/web/src/prompt.ts`): probarlo con la IA que usen los docentes y ajustar sus reglas, por ejemplo de 2 a 4 preguntas por ejercicio.
 
 ## 4. Decisiones pendientes
 
