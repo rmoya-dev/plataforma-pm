@@ -23,6 +23,15 @@ Se revisa en la plataforma, en «Certificaciones»: la docente ve todo abierto y
 | [ ] | 13. Periodo de tiempo | Certificación anterior | Selección de retos |
 | [ ] | 14. Cálculo del tiempo | Escrito a partir de la guía (sem. 15) | El contrato de la represa exige aquí 8 000 peces antes del cuarto año; en el tema 9 exige 9 000 en el quinto |
 
+### Tema 1: ayuda por reto (modelo para los demás)
+- [ ] Nueve ayudas escritas por el desarrollo, con ejemplo resuelto y error frecuente (`content/ecuaciones-lineales/apoyos.ts`). Revisar nivel, tono y ejemplos antes de extenderlo.
+- [ ] «La factura con impuesto»: primero pregunta si el cálculo es correcto; las cuatro alternativas son nuevas.
+- [ ] «¿Ganancia sobre el costo o sobre la venta?»: primero se plantea la ecuación y luego se escribe el precio, en vez de elegirlo.
+
+### Alternativas reescritas (25/12/2026)
+- [ ] En los otros 13 temas se acortó o alargó el texto de algunas alternativas, porque la correcta se notaba por ser la más larga. No cambió ninguna respuesta.
+- [ ] Tema 8, «practicante»: pasó de «Sí» o «No» a cuatro alternativas con su razón.
+
 ### Predice y comprueba
 - [ ] Los valores de las 30 predicciones (dos por laboratorio, en todos los temas menos el 6 y el 7) los propuso el desarrollo con los controles que ya existían. Se ven con el botón «Predice» de cada laboratorio.
 

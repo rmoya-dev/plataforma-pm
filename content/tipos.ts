@@ -72,6 +72,19 @@ export interface Teoria {
   idea: string;
 }
 
+/** Ayuda para un reto concreto: lo que hace falta saber y un ejemplo parecido, con otros datos. */
+export interface Apoyo {
+  titulo: string;
+  parrafos: readonly string[];
+  ejemplo: {
+    situacion: string;
+    /** Se muestran de uno en uno, para pensar el siguiente antes de verlo. */
+    pasos: readonly string[];
+  };
+  /** Error frecuente. No puede dar la respuesta del reto. */
+  cuidado: string;
+}
+
 /** Número que el estudiante mueve con un deslizador. */
 export interface Parametro {
   clave: string;
@@ -114,12 +127,30 @@ export interface CasoPrediccion {
   x: readonly number[];
 }
 
+/** Barra dividida en partes que se suman; todas las de un laboratorio comparten escala. */
+export interface Barra {
+  nombre: string;
+  partes: readonly { nombre: string; valor: number; tono: 'base' | 'extra' | 'resta' }[];
+}
+
+/** Ecuación `a·x + b = c·x + d`. */
+export interface EcuacionLineal {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+}
+
 /** Laboratorio de una fase: se mueven los parámetros y cambian la gráfica, los medidores y la lectura. */
 export interface Laboratorio {
   titulo: string;
   parametros: readonly Parametro[];
   dibujo?: (v: Valores) => Dibujo;
   tiradores?: (v: Valores) => readonly Tirador[];
+  /** Cantidades de dinero como barras que crecen y se achican. */
+  barras?: (v: Valores) => readonly Barra[];
+  /** Rectángulo a escala, con sus medidas en metros. */
+  rectangulo?: (v: Valores) => { largo: number; ancho: number };
   /** Fórmula en grande, en LaTeX; puede resaltar valores con `\\htmlClass`. */
   formula?: (v: Valores) => string;
   medidores?: (v: Valores) => readonly Medidor[];
@@ -169,4 +200,10 @@ export interface PaqueteCertificacion {
   laboratorios: Readonly<Record<string, Laboratorio>>;
   /** Clave de reto → gráfica. */
   graficas: Readonly<Record<string, Dibujo>>;
+  /** Clave de reto → ayuda propia. Sin ella se muestra la teoría de la fase. */
+  apoyos?: Readonly<Record<string, Apoyo>>;
+  /** Clave de reto → laboratorio propio, en lugar del de la fase. */
+  laboratoriosReto?: Readonly<Record<string, Laboratorio>>;
+  /** Clave de reto → ecuaciones para despejar paso a paso en su laboratorio. */
+  despejes?: Readonly<Record<string, readonly EcuacionLineal[]>>;
 }

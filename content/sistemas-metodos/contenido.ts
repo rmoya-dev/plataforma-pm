@@ -47,7 +47,7 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'Sí: cumple la primera ecuación' },
                 { clave: 'b', texto: 'No: no cumple ninguna' },
-                { clave: 'c', texto: 'No: cumple la primera ecuación, pero no la segunda' },
+                { clave: 'c', texto: 'No: no cumple la segunda' },
                 { clave: 'd', texto: 'Sí: cumple las dos' },
               ],
             },
@@ -193,8 +193,8 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'Debía quedar $x=12$' },
                 { clave: 'b', texto: 'Debía eliminar $x$, no $y$' },
-                { clave: 'c', texto: 'Restó los resultados: debía ser $3x=12$ y $x=4$' },
-                { clave: 'd', texto: 'No hay error' },
+                { clave: 'c', texto: 'Restó los resultados: debía ser $3x=12$' },
+                { clave: 'd', texto: 'No hay error: $x=10\\div3$' },
               ],
             },
           ],

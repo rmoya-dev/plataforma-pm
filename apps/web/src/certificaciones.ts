@@ -113,6 +113,9 @@ export const PUBLICADAS: readonly Publicada[] = [
   },
 ];
 
+/** Todas tienen los mismos: lo comprueba content/paquetes.test.ts. */
+export const RETOS_POR_CERTIFICACION = 9;
+
 export function certificacionDeTema(tema: number): Publicada | undefined {
   return PUBLICADAS.find((c) => c.tema === tema);
 }
@@ -171,17 +174,22 @@ export async function sincronizar(g: Guardado, certificacion: Certificacion, ava
   return unirAvances(certificacion, avance, avanceDeRetos(certificacion, retos));
 }
 
-/** Certificaciones empezadas en una sección: clave → si está completa. */
-export async function cargarCompletadas(
+export interface Progreso {
+  completa: boolean;
+  retos: number;
+}
+
+/** Certificaciones empezadas en una sección, por su clave. */
+export async function cargarProgreso(
   sb: SupabaseClient,
   seccionId: string,
   estudianteId: string,
-): Promise<ReadonlyMap<string, boolean>> {
+): Promise<ReadonlyMap<string, Progreso>> {
   const { data, error } = await sb
     .from('avances')
-    .select('certificacion, completado_en')
+    .select('certificacion, completado_en, retos')
     .match({ seccion_id: seccionId, estudiante_id: estudianteId });
   if (error) throw new Error(error.message);
-  const filas = (data ?? []) as { certificacion: string; completado_en: string | null }[];
-  return new Map(filas.map((f) => [f.certificacion, f.completado_en !== null]));
+  const filas = (data ?? []) as { certificacion: string; completado_en: string | null; retos: string[] }[];
+  return new Map(filas.map((f) => [f.certificacion, { completa: f.completado_en !== null, retos: f.retos.length }]));
 }
