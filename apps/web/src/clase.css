@@ -65,17 +65,17 @@
 .unidad-abierta .unidad-flecha {
   transform: rotate(180deg);
 }
-.tramos {
+.tramos-unidad {
   display: inline-flex;
   gap: 3px;
 }
-.tramos > span {
+.tramos-unidad > span {
   width: 1.4rem;
   height: 0.5rem;
   border: 1px solid var(--borde-control);
   border-radius: 3px;
 }
-.tramos > .tramo-hecho {
+.tramos-unidad > .tramo-hecho {
   background: var(--acento);
   border-color: var(--acento);
 }

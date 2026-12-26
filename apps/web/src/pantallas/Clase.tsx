@@ -283,7 +283,7 @@ function EstadoUnidad({ resumen, actual }: { resumen: ResumenUnidad; actual: boo
   const { temas, vistos, completa } = resumen;
   return (
     <span className="unidad-estado">
-      <span className="tramos" aria-hidden="true">
+      <span className="tramos-unidad" aria-hidden="true">
         {Array.from({ length: temas }, (_, i) => (
           <span key={i} className={i < vistos ? 'tramo-hecho' : undefined} />
         ))}

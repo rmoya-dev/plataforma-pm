@@ -65,8 +65,8 @@ export function TeoriaFase({ teoria, abierta }: { teoria: Teoria; abierta: boole
         </p>
       ))}
       {teoria.formulas && (
-        <div className="bloque bloque-formula">
-          <p className="bloque-titulo">
+        <div className="cuadro cuadro-formula">
+          <p className="cuadro-titulo">
             <Sigma /> {teoria.formulas.length === 1 ? 'Fórmula' : 'Fórmulas'}
           </p>
           {teoria.formulas.map((f) => (

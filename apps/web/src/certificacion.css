@@ -26,7 +26,7 @@
 }
 .curiosidad-respuesta > p,
 .caso > p,
-.bloque > p {
+.cuadro > p {
   margin: 0 0 0.35rem;
 }
 .curiosidad-respuesta > :last-child,
@@ -71,38 +71,38 @@
 }
 
 /* Teoría: morado para la fórmula, azul verdoso para la idea clave y ámbar para el error frecuente */
-.bloque {
+.cuadro {
   margin: 0.9rem 0;
   padding: 0.75rem;
   border-radius: 10px;
 }
-.bloque-titulo {
+.cuadro-titulo {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   font-weight: 700;
 }
-.bloque-formula {
+.cuadro-formula {
   border-left: 4px solid var(--acento);
   background: var(--acento-suave);
 }
-.bloque-formula .bloque-titulo {
+.cuadro-formula .cuadro-titulo {
   color: var(--acento);
 }
-.bloque-formula div + div {
+.cuadro-formula div + div {
   margin-top: 0.6rem;
   padding-top: 0.6rem;
   border-top: 1px solid var(--borde);
 }
-.bloque-formula div.formula {
+.cuadro-formula div.formula {
   overflow-x: auto;
   overflow-y: hidden;
   font-size: 1.15rem;
 }
-.bloque-formula .katex-display {
+.cuadro-formula .katex-display {
   margin: 0.35rem 0;
 }
-.bloque-formula div > p {
+.cuadro-formula div > p {
   margin: 0;
   text-align: center;
 }
