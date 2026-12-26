@@ -5,6 +5,7 @@ import { certificacionDeTema } from '../certificaciones.ts';
 import { abrirCertificacion, avanceDelCurso, evaluacionTrasUnidad, type ResumenUnidad } from '../clase.ts';
 import { seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import {
+  abrirTemas,
   aperturasDeSecciones,
   cargarTemas,
   cerrarTemas,
@@ -12,15 +13,17 @@ import {
   NOMBRE_UNIDAD,
   porUnidad,
   textoEstado,
+  type Actividad,
   type Apertura,
   type Tema,
 } from '../temas.ts';
 import { AvanceClase } from './AvanceClase.tsx';
 import { Certificacion } from './Certificacion.tsx';
+import { DejarTarea } from './DejarTarea.tsx';
 
 type Vista = { tema: Tema; modo: 'avance' | 'proyectar'; desde: 'lista' | 'avance' };
 
-/** El docente abre la certificación del día, la proyecta y ve cómo avanza cada estudiante. */
+/** El docente abre la certificación del día, la proyecta, ve cómo avanza cada estudiante y deja la tarea. */
 export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [datos, setDatos] = useState<{
     temas: Tema[];
@@ -47,7 +50,7 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
       return {
         temas: temas.filter((t) => certificacionDeTema(t.numero)),
         secciones,
-        aperturas: aperturas.filter((a) => a.actividad === 'certificacion'),
+        aperturas,
         ahora: new Date(),
       };
     }
@@ -75,7 +78,8 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
       />
     );
 
-  const buscar = (t: Tema) => datos?.aperturas.find((a) => a.seccion_id === seccion?.id && a.tema === t.numero);
+  const buscar = (t: Tema, actividad: Actividad = 'certificacion') =>
+    datos?.aperturas.find((a) => a.seccion_id === seccion?.id && a.tema === t.numero && a.actividad === actividad);
 
   const estado = (t: Tema) => estadoApertura(buscar(t), datos?.ahora ?? new Date());
   // Antes de abrirla nadie puede tener avance.
@@ -83,30 +87,36 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
 
   const curso = avanceDelCurso(
     datos?.temas ?? [],
-    datos?.aperturas.filter((a) => a.seccion_id === seccion?.id) ?? [],
+    datos?.aperturas.filter((a) => a.seccion_id === seccion?.id && a.actividad === 'certificacion') ?? [],
     datos?.ahora ?? new Date(),
   );
   const vistos = curso.unidades.reduce((n, u) => n + u.vistos, 0);
   const visibles = desplegadas ?? (curso.actual === null ? [] : [curso.actual]);
 
-  async function alternar(t: Tema) {
-    if (!seccion) return;
-    const previa = buscar(t);
-    const ahora = new Date();
+  async function cambiar(accion: (seccionId: string, ahora: Date) => Promise<void>): Promise<boolean> {
+    if (!seccion) return false;
     // Abrir un tema puede cambiar la unidad en que vas: lo que estás viendo no debe plegarse.
     setDesplegadas(visibles);
     setOcupado(true);
     setError(null);
     try {
-      if (previa && estadoApertura(previa, ahora) === 'abierta') await cerrarTemas(sb, seccion.id, [previa], ahora);
-      else await abrirCertificacion(sb, seccion.id, t.numero, previa, ahora);
+      await accion(seccion.id, new Date());
       setVersion((v) => v + 1);
+      return true;
     } catch {
       setError('No se pudo guardar el cambio. Revisa tu conexión y vuelve a intentarlo.');
+      return false;
     } finally {
       setOcupado(false);
     }
   }
+
+  const alternar = (t: Tema) =>
+    cambiar(async (id, ahora) => {
+      const previa = buscar(t);
+      if (previa && estadoApertura(previa, ahora) === 'abierta') await cerrarTemas(sb, id, [previa], ahora);
+      else await abrirCertificacion(sb, id, t.numero, previa, ahora);
+    });
 
   const proyectar = (t: Tema, desde: Vista['desde']) => (
     <button
@@ -125,17 +135,34 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         type="button"
         className="boton"
         disabled={ocupado}
-        aria-label={`${abierta ? 'Cerrar' : 'Abrir'}: ${t.titulo}`}
+        aria-label={`${abierta ? 'Cerrar' : 'Abrir'} certificación: ${t.titulo}`}
         onClick={() => void alternar(t)}
       >
-        {abierta ? <Lock /> : <LockOpen />} {abierta ? 'Cerrar' : 'Abrir'}
+        {abierta ? <Lock /> : <LockOpen />} {abierta ? 'Cerrar' : 'Abrir'} certificación
       </button>
     );
   };
-  const situacion = (t: Tema) => {
-    const texto = textoEstado(buscar(t), datos?.ahora ?? new Date());
-    return <span className={`nota situacion situacion-${estado(t)}`}>{texto}</span>;
-  };
+  const tarea = (t: Tema) =>
+    seccion && (
+      <DejarTarea
+        key={`${seccion.id}-${t.numero}`}
+        titulo={t.titulo}
+        previa={buscar(t, 'tutor')}
+        ocupado={ocupado}
+        onGuardar={(rango) => cambiar((id) => abrirTemas(sb, id, [t.numero], 'tutor', rango))}
+        onCerrar={(previa) => cambiar((id, ahora) => cerrarTemas(sb, id, [previa], ahora))}
+      />
+    );
+  const situacion = (t: Tema) =>
+    (['certificacion', 'tutor'] as const).map((actividad) => {
+      const a = buscar(t, actividad);
+      const ahora = datos?.ahora ?? new Date();
+      return (
+        <span key={actividad} className={`nota bloque situacion situacion-${estadoApertura(a, ahora)}`}>
+          {actividad === 'tutor' ? 'Tareas' : 'Certificación'}: <span>{textoEstado(a, ahora)}</span>
+        </span>
+      );
+    });
   const aviso = error && (
     <p className="error" role="alert">
       {error}
@@ -162,6 +189,7 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
             <div className="acciones">
               {proyectar(vista.tema, 'avance')}
               {abrirOCerrar(vista.tema)}
+              {tarea(vista.tema)}
             </div>
           </div>
           {aviso}
@@ -181,8 +209,8 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
         <div>
           <h2 id="titulo-clase">Clase</h2>
           <p className="nota nota-junta">
-            Abre la certificación del día, proyéctala y mira cómo avanza cada estudiante. Se abre sin fecha de cierre;
-            para programarla, usa «Mis secciones», «Temas y fechas».
+            Abre la certificación del día, proyéctala, mira cómo avanza cada estudiante y deja la tarea. La
+            certificación se abre sin fecha de cierre; para programarla, usa «Mis secciones», «Temas y fechas».
           </p>
         </div>
         {seccion && (
@@ -264,6 +292,7 @@ export function Clase({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
                         )}
                         {seccion && abrirOCerrar(t)}
                         {proyectar(t, 'lista')}
+                        {tarea(t)}
                       </div>
                     </div>
                   ))}

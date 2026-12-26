@@ -191,6 +191,7 @@ Informe completo: `docs/REVISION_GENERAL.md`.
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
 - [x] H6 — Pestaña «Clase», que reemplaza a «Certificaciones»: temas por unidad y semana, abrir, cerrar y proyectar, y avance por estudiante que se actualiza solo (25/12/2026)
 - [x] H6 — «Clase» por unidades plegables, con el avance del curso; un cuadradito por reto, quién está conectado y en qué reto se juntan más (26/12/2026, esquema v18, ADR-0019)
+- [x] H6 — «Clase» distingue certificación y tareas: «Abrir certificación» y «Dejar tarea», con sus fechas, sin salir de la pantalla (26/12/2026)
 - [x] H6 — Integrar el esquema v18 y comprobarlo en el ensayo (26/12/2026)
 - [ ] H6 — Guía docente en ventana aparte al proyectar (qué preguntar, error frecuente, respuesta y tiempo)
 - [ ] H6 — Ritmo de la clase: el docente habilita fase por fase. Apuesta del salón: cuántos eligieron cada respuesta de la pregunta inicial

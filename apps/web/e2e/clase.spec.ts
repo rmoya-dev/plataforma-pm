@@ -52,8 +52,9 @@ test.describe('avance en clase (H6)', () => {
       await expect(tema).toContainText('Tema 8 · Semana 9');
       await expect(tema).toContainText('Cerrado');
       await expect(tema.getByRole('button', { name: /^Ver avance/ })).toHaveCount(0);
-      await tema.getByRole('button', { name: /^Abrir/ }).click();
-      await expect(tema).toContainText('Abierto sin fecha de cierre');
+      await tema.getByRole('button', { name: /^Abrir certificación/ }).click();
+      await expect(tema).toContainText('Certificación: Abierto sin fecha de cierre');
+      await expect(tema).toContainText('Tareas: Cerrado');
       await expect(unidad3).toContainText('1 de 4 temas vistos');
       await expect(unidad3).toContainText('Vas aquí');
       await revisarPagina(page);
@@ -115,8 +116,8 @@ test.describe('avance en clase (H6)', () => {
       await expect(page.getByText('tus respuestas no se guardan')).toBeVisible();
       await page.getByRole('button', { name: 'Volver', exact: true }).click();
       await expect(grupos).toContainText('En curso (1)');
-      await page.getByRole('button', { name: /^Cerrar: / }).click();
-      await expect(page.getByText(/^Cerró el/)).toBeVisible();
+      await page.getByRole('button', { name: /^Cerrar certificación/ }).click();
+      await expect(page.getByText(/^Cerró el/)).toHaveCount(1);
       await vista.reload();
       await expect(vista.getByRole('button', { name: /^(Empezar|Continuar) certificación/ })).toHaveCount(0);
       await page.getByRole('button', { name: /Todas las certificaciones/ }).click();
@@ -125,6 +126,52 @@ test.describe('avance en clase (H6)', () => {
       expect(errores).toEqual([]);
     } finally {
       await alumno.close();
+      await borrarDocente(docente);
+    }
+  });
+
+  test('la docente deja la tarea desde «Clase», le cambia la fecha y la cierra', async ({ page }) => {
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    try {
+      const [seccion] = (await servidor(`/rest/v1/secciones?docente_id=eq.${docente.id}`)) as { id: string }[];
+      const aperturas = async () =>
+        (await servidor(`/rest/v1/aperturas?seccion_id=eq.${seccion?.id}&select=tema,actividad,cierra_en`)) as {
+          tema: number;
+          actividad: string;
+          cierra_en: string | null;
+        }[];
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByRole('button', { name: 'Clase', exact: true }).click();
+      const tema = page.getByRole('list', { name: 'Certificaciones' }).getByRole('listitem').first();
+      const fechas = tema.getByRole('form', { name: /^Fechas de la tarea/ });
+
+      await tema.getByRole('button', { name: /^Dejar tarea/ }).click();
+      await expect(fechas).toContainText('visibles en «Ejercicios»');
+      await expect(fechas.getByLabel('Se cierra el (opcional)')).not.toHaveValue('');
+      await revisarPagina(page);
+      await fechas.getByRole('button', { name: 'Guardar fechas' }).click();
+      await expect(fechas).toHaveCount(0);
+      await expect(tema).toContainText('Tareas: Abierto hasta el');
+      // Dejar la tarea no abre la certificación ni cuenta como tema visto.
+      await expect(tema).toContainText('Certificación: Cerrado');
+      await expect(page.getByText('0 de 14 temas vistos')).toBeVisible();
+      expect(await aperturas()).toMatchObject([{ tema: 1, actividad: 'tutor' }]);
+
+      await tema.getByRole('button', { name: /^Cambiar tarea/ }).click();
+      await fechas.getByLabel('Se cierra el (opcional)').fill('');
+      await fechas.getByRole('button', { name: 'Guardar fechas' }).click();
+      await expect(tema).toContainText('Tareas: Abierto sin fecha de cierre');
+      expect(await aperturas()).toMatchObject([{ cierra_en: null }]);
+
+      await tema.getByRole('button', { name: /^Cambiar tarea/ }).click();
+      await fechas.getByRole('button', { name: 'Cerrar tarea' }).click();
+      await expect(tema).toContainText('Tareas: Cerró el');
+      await expect(tema.getByRole('button', { name: /^Dejar tarea/ })).toBeVisible();
+      await revisarPagina(page);
+      expect(errores).toEqual([]);
+    } finally {
       await borrarDocente(docente);
     }
   });
