@@ -68,6 +68,10 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Apertura y cierre por sección, tema y actividad; el estudiante solo ve lo abierto
 - [x] Banco de ejercicios en la base de datos: base, versiones por docente, ocultar y clave protegida (esquema v5)
 - [x] Pantalla del banco: agregar, editar, ocultar, restaurar y pegar varios (mismo formato del Tutor PM), con vista previa y avisos de fórmulas
+- [x] «Crear con ayuda de IA»: la plataforma arma el prompt (ejercicios nuevos o conversión de los que ya tiene el docente), lee la respuesta aunque traiga otro formato y permite revisar, corregir y guardar uno por uno. La IA se usa fuera de la plataforma, sin costo ni claves
+- [x] «Pegar varios» ya no pierde ejercicios cuando faltan las líneas `===`, y un error en uno no impide guardar los demás
+- [x] Banco en lista con el ejercicio completo al costado (en celular, uno a la vez), con buscador y «Duplicar» para crear variantes
+- [ ] Editor manual por pasos, con botones para insertar fórmulas y vista previa al costado
 - [x] Convertir los 114 ejercicios del Tutor PM (fórmulas a LaTeX) y cargarlos en el banco base **local**; el archivo no está en el repositorio
 - [x] Cargar los 114 ejercicios en el servidor de ensayo y compararlos uno por uno con el original (24/12/2026)
 - [x] Formular 18 ejercicios del tema 5 a partir de la guía, por encargo de la responsable; soluciones comprobadas y cargados en el banco base **local** (24/12/2026)
@@ -121,6 +125,17 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [x] «Predice y comprueba»: el estudiante marca por dónde pasará la curva antes de verla, en 12 de los 14 temas (25/12/2026)
 - [ ] La responsable elige las siguientes innovaciones
 - [x] Barrido de todas las pestañas a partir de la primera prueba de la responsable: ruta del docente, alta manual de estudiantes, fechas a la vista, ejercicios tipo cuestionario, avance por ejercicio y modo claro u oscuro (25/12/2026)
+- [x] Segunda prueba de la responsable, tema 1 y tareas (25/12/2026):
+  - [x] Certificación por partes: «Aprende», «Laboratorio» y «Tu reto», con anterior y siguiente siempre visibles
+  - [x] Tema 1 como modelo: ayuda propia por reto con ejemplo resuelto, y laboratorios que siguen la pregunta (terreno, porcentajes, impuesto, ganancia, despeje y depreciación)
+  - [x] Contra las respuestas al azar: elegir y comprobar, espera creciente tras un error y alternativas de largo parecido
+  - [x] La factura pregunta primero si el cálculo es correcto y después pide el valor
+  - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
+  - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
+  - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
+- [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
+- [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
+- [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
 - [ ] Llevar el diseño a la sala de retos en marcha (pregunta, resultados y ranking)
 

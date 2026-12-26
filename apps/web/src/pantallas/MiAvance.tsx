@@ -36,7 +36,10 @@ export function MiAvance({
   const unidades = todas.filter(
     (u) => u.exigidos > 0 || u.entregados > 0 || u.certificaciones_completas > 0 || abiertas?.has(u.unidad),
   );
-  if (!error && unidades.length === 0) return null;
+  if (!error && unidades.length === 0)
+    return (
+      <p className="tarjeta">Aquí verás tu avance y tus notas cuando tu docente abra el primer tema con tareas.</p>
+    );
   return (
     <section className="tarjeta" aria-labelledby={`avance-${seccionId}`}>
       <h2 id={`avance-${seccionId}`}>Mi avance</h2>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
+import { certificacionDeTema } from '../certificaciones.ts';
 import { contenidoDeEntrega, misEntregas, type Entrega } from '../entregas.ts';
 import { Texto } from '../Texto.tsx';
 import { FotosEntrega } from './FotosEntrega.tsx';
@@ -35,6 +36,7 @@ export function MisEntregas({
   }, [sb, estudianteId, seccionId]);
 
   if (!error && !entregas?.length) return null;
+  const temas = [...new Set(entregas?.map((e) => e.tema))].sort((a, b) => a - b);
   return (
     <section className="tarjeta" aria-labelledby={`entregas-${seccionId}`}>
       <h2 id={`entregas-${seccionId}`}>Mis entregas</h2>
@@ -43,11 +45,20 @@ export function MisEntregas({
           No pudimos cargar tus entregas. Revisa tu conexión y vuelve a abrir la página.
         </p>
       )}
-      <ul className="lista" aria-label="Mis entregas">
-        {entregas?.map((e) => (
-          <Fila key={e.id} sb={sb} entrega={e} />
-        ))}
-      </ul>
+      {temas.map((t) => {
+        const suyas = entregas?.filter((e) => e.tema === t) ?? [];
+        const nombre = `Tema ${t}: ${certificacionDeTema(t)?.titulo ?? ''}`;
+        return (
+          <div key={t}>
+            <h3>{nombre}</h3>
+            <ul className="lista" aria-label={`Entregas del tema ${t}`}>
+              {suyas.map((e) => (
+                <Fila key={e.id} sb={sb} entrega={e} />
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </section>
   );
 }
@@ -62,7 +73,9 @@ function Fila({ sb, entrega: e }: { sb: SupabaseClient; entrega: Entrega }) {
           <span className="lista-titulo">
             <Texto>{e.titulo}</Texto>
           </span>
-          <span className="nota bloque">{e.nota === null ? 'Por calificar' : `Nota: ${e.nota} / 20`}</span>
+          <span className="nota bloque">
+            {e.nota !== null ? `Nota: ${e.nota} / 20` : e.confirmado_en ? 'Por calificar' : 'Enviado, sin confirmar'}
+          </span>
         </summary>
         <ResultadoEntrega entrega={e} />
         {abierta && (

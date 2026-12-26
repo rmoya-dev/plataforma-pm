@@ -204,9 +204,9 @@ export const contenido: Certificacion = {
               opciones: [
                 {
                   clave: 'a',
-                  texto: 'Pasó el límite: se revisa con cuidado especial, sin afirmar que el testigo olvidó',
+                  texto: 'Pasó el límite: se revisa con cuidado especial',
                 },
-                { clave: 'b', texto: 'El testigo miente, porque olvidó' },
+                { clave: 'b', texto: 'El testigo miente, porque ya olvidó el hecho' },
                 { clave: 'c', texto: 'No pasó el límite: 12 es mayor que 9' },
                 { clave: 'd', texto: 'El modelo no se puede usar a los 12 meses' },
               ],

@@ -115,7 +115,7 @@ export async function ingresar(page: Page, correo: string): Promise<void> {
 /** Acepta el aviso de privacidad si aparece (las cuentas de la semilla pueden haberlo aceptado antes). */
 export async function aceptarAvisoSiAparece(page: Page): Promise<void> {
   const titulo = page.getByRole('heading', { name: 'Aviso de privacidad' });
-  const siguiente = page.getByRole('heading', { name: /^Hola,|^¿Qué carrera|^Todavía no estás/ });
+  const siguiente = page.getByRole('heading', { name: /^Hola|^¿Qué carrera|^Todavía no estás/ });
   await expect(titulo.or(siguiente).first()).toBeVisible();
   if (await titulo.isVisible()) {
     await page.getByRole('checkbox', { name: /Leí el aviso/ }).check();

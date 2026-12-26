@@ -1,12 +1,30 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { honorarios, balanza, depreciacion } from './laboratorios.ts';
+import { apoyos } from './apoyos.ts';
+import { balanza, depreciacion, factura, honorarios, margen, porcentaje, terreno } from './laboratorios.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
   laboratorios: { plantea: honorarios, resuelve: balanza, aplica: depreciacion },
+  apoyos,
+  laboratoriosReto: { porcentajes: porcentaje, terreno, factura, margen },
+  // Mismo tipo de ecuación que el reto, con otros números.
+  despejes: {
+    ancho: [
+      { a: 2, b: 80, c: 0, d: 300 },
+      { a: 3, b: 45, c: 0, d: 195 },
+    ],
+    signo: [
+      { a: 4, b: -3, c: 2, d: 9 },
+      { a: 7, b: -4, c: 3, d: 8 },
+    ],
+    horas: [
+      { a: 40, b: 300, c: 0, d: 780 },
+      { a: 50, b: 200, c: 0, d: 600 },
+    ],
+  },
   graficas: {
     horas: {
       trazos: [{ funcion: { tipo: 'recta', m: 60, b: 500 } }],

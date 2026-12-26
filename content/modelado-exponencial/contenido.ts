@@ -186,8 +186,10 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Es correcta esta afirmación?',
               opciones: [
-                { clave: 'si', texto: 'Sí, es correcta' },
-                { clave: 'no', texto: 'No, tiene un error' },
+                { clave: 'si', texto: 'Sí: el exponente multiplica a la base' },
+                { clave: 'signo', texto: 'No: debía usar $0.3$ en lugar de $-0.3$' },
+                { clave: 'no', texto: 'No, tiene un error: $e^{-0.3t}$ es una potencia' },
+                { clave: 'suma', texto: 'No: olvidó sumar el $0.1$; con eso queda bien' },
               ],
             },
           ],
@@ -220,11 +222,11 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: 'A las 8 horas, ¿qué dice el modelo?',
               opciones: [
-                { clave: 'nada', texto: 'No queda nada: $R(8)=0$' },
-                { clave: 'mas', texto: 'Queda más que a las 5 horas' },
+                { clave: 'nada', texto: 'No queda nada: $R(8)=0$, ya se eliminó' },
+                { clave: 'mas', texto: 'Queda más que a las 5 horas: se acumula' },
                 {
                   clave: 'presente',
-                  texto: 'Quedan $\\approx 7.52$ mg: el fármaco sigue presente, aunque en menor cantidad',
+                  texto: 'Quedan $\\approx 7.52$ mg: el fármaco sigue presente',
                 },
               ],
             },

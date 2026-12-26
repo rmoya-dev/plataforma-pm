@@ -132,7 +132,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
       await expect(item.getByAltText('Foto 2 por enviar')).toBeVisible();
       await item.getByRole('button', { name: 'Enviar', exact: true }).click();
       await expect(item.getByAltText('Foto 1 por enviar')).toHaveCount(0, { timeout: 20_000 });
-      await expect(mapa.getByRole('button', { name: /entregado, espera nota/ })).toBeVisible();
+      await expect(mapa.getByRole('button', { name: /enviado, sin confirmar/ })).toBeVisible();
       const consulta = `/rest/v1/entregas?seccion_id=eq.${seccionId}&select=fotos,nota`;
       const guardadas = (await servidor(consulta)) as { fotos: string[] }[];
       expect(guardadas).toHaveLength(1);
@@ -148,14 +148,37 @@ test.describe('entregas con foto y calificación (H5)', () => {
         expect(a.metadata.size).toBeLessThan(1_000_000);
       }
 
+      // Envío definitivo: pregunta antes, y después las fotos ya no cambian.
+      const confirmar = vista.getByRole('button', { name: 'Confirmar envío definitivo' });
+      await revisarPagina(vista);
+      vista.once('dialog', (d) => void d.dismiss());
+      await confirmar.click();
+      await expect(item.getByLabel('Cambiar las fotos')).toBeAttached();
+      vista.once('dialog', (d) => void d.accept());
+      await confirmar.click();
+      await expect(mapa.getByRole('button', { name: /confirmado, espera nota/ })).toBeVisible();
+      await expect(item).toContainText('Envío confirmado');
+      await expect(item.getByLabel('Cambiar las fotos')).toHaveCount(0);
+      await expect(confirmar).toHaveCount(0);
+
       // ---------------------------------------------------------------- Docente: califica
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Calificar', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Por calificar (1)' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Por calificar (1)' })).toBeVisible();
       // Ingresó con el enlace por correo: se reconoce por el nombre de la lista de Moodle.
       await expect(page.getByText('Lucía Prueba Moodle')).toBeVisible();
       await revisarPagina(page);
+      await page.getByLabel('Agrupar por').selectOption('ejercicio');
+      await expect(page.getByRole('region', { name: titulo })).toContainText('Lucía Prueba Moodle');
+      await page.getByLabel('Agrupar por').selectOption('estudiante');
+
+      // Una foto confirmada que no se lee: la docente deja cambiarla, y el estudiante vuelve a confirmar.
+      await page.getByRole('button', { name: new RegExp(titulo) }).click();
+      page.once('dialog', (d) => void d.accept());
+      await page.getByRole('button', { name: 'Permitir que cambie la foto' }).click();
+      await expect(page.getByText('ya puede cambiar sus fotos')).toBeVisible();
+      await expect(page.getByText('Sin confirmar', { exact: true })).toBeVisible();
       await page.getByRole('button', { name: new RegExp(titulo) }).click();
       const foto = page.getByRole('img', { name: /^Foto 1 de 2/ });
       await expect(foto).toBeVisible();
@@ -171,14 +194,15 @@ test.describe('entregas con foto y calificación (H5)', () => {
       await page.getByLabel('Nota (0 a 20)').fill('21');
       await page.getByRole('button', { name: 'Guardar nota' }).click();
       await expect(page.getByRole('alert')).toContainText('nota entera de 0 a 20');
-      await page.getByLabel('Nota (0 a 20)').fill('14');
+      await page.getByRole('group', { name: 'Notas rápidas' }).getByRole('button', { name: '14' }).click();
+      await expect(page.getByLabel('Nota (0 a 20)')).toHaveValue('14');
       await page.getByLabel(/Comentario para el estudiante/).fill('Revisa las unidades.');
       await page.getByRole('button', { name: 'Guardar nota' }).click();
       await expect(page.getByText(/^Guardado: .*14 \/ 20/)).toBeVisible();
       await expect(page.getByText('No hay entregas por calificar.')).toBeVisible();
 
       // Corrige la nota, reutilizando el comentario.
-      await page.getByLabel('Mostrar').selectOption('calificadas');
+      await page.getByRole('button', { name: 'Calificadas (1)' }).click();
       await page.getByRole('button', { name: new RegExp(titulo) }).click();
       await expect(page.getByLabel('Nota (0 a 20)')).toHaveValue('14');
       await page.getByLabel(/Comentario para el estudiante/).fill('');
@@ -200,7 +224,11 @@ test.describe('entregas con foto y calificación (H5)', () => {
       await vista.getByText('Temas cerrados (1)').click();
       await expect(vista.getByText('Tutor PM (tareas): cerrado')).toBeVisible();
       await expect(vista.getByRole('button', { name: /^Ver ejercicios de/ })).toHaveCount(0);
-      const mia = vista.getByRole('list', { name: 'Mis entregas' }).getByRole('listitem').filter({ hasText: titulo });
+      await vista.getByRole('button', { name: 'Mis notas', exact: true }).click();
+      const mia = vista
+        .getByRole('list', { name: 'Entregas del tema 1' })
+        .getByRole('listitem')
+        .filter({ hasText: titulo });
       await expect(mia).toContainText('Nota: 16 / 20');
       await mia.getByText(titulo).first().click();
       await expect(mia.getByText('Revisa las unidades.')).toBeVisible();

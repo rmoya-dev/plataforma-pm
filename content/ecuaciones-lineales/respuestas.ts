@@ -76,12 +76,18 @@ export const respuestas: ClaveCertificacion = {
     factura: {
       pasos: {
         p1: {
+          tipo: 'opciones',
+          correcta: 'c',
+          pista: 'Compruébalo: suma a 483.80 su $18\\,\\%$. ¿Llegas a 590?',
+          explicacion:
+            '$483.80+0.18\\cdot483.80\\approx570.88$, no 590. El impuesto se calculó sobre el valor sin impuesto. El asistente quitó $18\\,\\%$ del total, que es una cantidad mayor.',
+        },
+        p2: {
           tipo: 'numero',
           valor: 500,
-          pista: 'El $18\\,\\%$ se calculó sobre el valor sin impuesto, no sobre 590.',
+          pista: 'Llama $x$ al valor sin impuesto. El total es $x$ más su $18\\,\\%$.',
           guia: ['Plantea $1.18x=590$.', '$x=\\dfrac{590}{1.18}$.'],
-          explicacion:
-            '$x=\\dfrac{590}{1.18}=500$ soles. Comprobación: $500+0.18\\cdot500=590$. El asistente quitó $18\\,\\%$ del total, que es otra cantidad.',
+          explicacion: '$x=\\dfrac{590}{1.18}=500$ soles. Comprobación: $500+0.18\\cdot500=590$.',
         },
       },
     },
@@ -90,8 +96,17 @@ export const respuestas: ClaveCertificacion = {
         p1: {
           tipo: 'opciones',
           correcta: 'a',
-          pista: 'Si $p$ es el precio de venta, la ganancia es $0.20p$. Entonces $p=5.20+0.20p$.',
-          explicacion: '$0.80p=5.20$, entonces $p=6.50$ soles. Con S/ 6.24 ganaría $20\\,\\%$ del costo, que es menos.',
+          pista: 'La ganancia es una parte del precio de venta, no del costo. Precio es costo más ganancia.',
+          explicacion:
+            'La ganancia es $0.20p$ y el costo es 5.20. Con $0.20\\cdot5.20$ ganaría $20\\,\\%$ del costo, que es menos.',
+        },
+        p2: {
+          tipo: 'numero',
+          valor: 6.5,
+          pista: 'Junta los términos con $p$ en un lado.',
+          guia: ['$p-0.20p=5.20$.', '$0.80p=5.20$.', 'Divide entre $0.80$.'],
+          explicacion:
+            '$0.80p=5.20$, entonces $p=6.50$ soles. Comprobación: gana $1.30$, que es el $20\\,\\%$ de $6.50$.',
         },
       },
     },

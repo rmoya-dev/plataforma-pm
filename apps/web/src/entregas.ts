@@ -17,6 +17,8 @@ export interface Entrega {
   preguntas: string[];
   fotos: string[];
   enviado_en: string;
+  /** Cuándo el estudiante cerró su envío. Vacío: todavía puede cambiar las fotos. */
+  confirmado_en: string | null;
   nota: number | null;
   comentario: string;
   calificado_en: string | null;
@@ -28,11 +30,12 @@ export interface EntregaDocente extends Entrega {
 }
 
 const CAMPOS =
-  'id, seccion_id, estudiante_id, ejercicio_id, tema, titulo, enunciado, preguntas, fotos, enviado_en, nota, comentario, calificado_en';
+  'id, seccion_id, estudiante_id, ejercicio_id, tema, titulo, enunciado, preguntas, fotos, enviado_en, confirmado_en, nota, comentario, calificado_en';
 
 const MENSAJES: Record<string, string> = {
   ejercicio_cerrado: 'Este ejercicio ya está cerrado. Habla con tu docente si necesitas más tiempo.',
   ya_calificada: 'Tu docente ya calificó esta entrega y no se puede cambiar.',
+  ya_confirmada: 'Ya confirmaste este envío y no se puede cambiar. Si hay un problema, habla con tu docente.',
   fotos_no_validas: 'No se recibieron bien las fotos. Vuelve a elegirlas e inténtalo otra vez.',
   sin_consentimiento: 'Primero debes aceptar el aviso de privacidad.',
   entrega_cambiada: 'El estudiante cambió sus fotos mientras revisabas. Vuelve a la lista para ver la versión nueva.',
@@ -129,11 +132,18 @@ export async function ejerciciosAbiertos(sb: SupabaseClient): Promise<{ id: stri
   return (data ?? []) as { id: string; tema: number }[];
 }
 
-export type EstadoEjercicio = 'pendiente' | 'entregado' | 'calificado';
+export type EstadoEjercicio = 'pendiente' | 'entregado' | 'confirmado' | 'calificado';
 
-export function estadoEjercicio(entrega: Pick<Entrega, 'nota'> | undefined): EstadoEjercicio {
+export function estadoEjercicio(entrega: Pick<Entrega, 'nota' | 'confirmado_en'> | undefined): EstadoEjercicio {
   if (!entrega) return 'pendiente';
-  return entrega.nota === null ? 'entregado' : 'calificado';
+  if (entrega.nota !== null) return 'calificado';
+  return entrega.confirmado_en === null ? 'entregado' : 'confirmado';
+}
+
+/** Cierra estos envíos: desde aquí el estudiante ya no cambia sus fotos. */
+export async function confirmarEntregas(sb: SupabaseClient, ids: readonly string[]): Promise<void> {
+  const { error } = await sb.rpc('confirmar_entregas', { p_entregas: ids });
+  falla(error);
 }
 
 export async function misEntregas(sb: SupabaseClient, estudianteId: string, seccionId: string): Promise<Entrega[]> {
@@ -204,6 +214,37 @@ export interface FiltroEntregas {
   estado: 'pendientes' | 'calificadas';
   seccionId: string | null;
   tema: number | null;
+}
+
+export type Agrupacion = 'estudiante' | 'ejercicio';
+export interface GrupoEntregas {
+  clave: string;
+  entregas: EntregaDocente[];
+}
+
+/** Junta las entregas sin cambiar su orden: el grupo que más espera va primero. */
+export function agruparEntregas(lista: readonly EntregaDocente[], por: Agrupacion): GrupoEntregas[] {
+  const grupos = new Map<string, EntregaDocente[]>();
+  for (const e of lista) {
+    const clave = por === 'estudiante' ? `${e.seccion_id}/${e.estudiante_id}` : (e.ejercicio_id ?? e.titulo);
+    grupos.set(clave, [...(grupos.get(clave) ?? []), e]);
+  }
+  return [...grupos].map(([clave, entregas]) => ({ clave, entregas }));
+}
+
+/** Cuántas entregas hay con ese filtro, sin traerlas. */
+export async function contarEntregas(sb: SupabaseClient, docenteId: string, f: FiltroEntregas): Promise<number> {
+  let consulta = sb
+    .from('entregas')
+    .select('id, secciones!inner(docente_id)', { count: 'exact', head: true })
+    .eq('secciones.docente_id', docenteId);
+  if (f.seccionId) consulta = consulta.eq('seccion_id', f.seccionId);
+  if (f.tema) consulta = consulta.eq('tema', f.tema);
+  const { count, error } = await (f.estado === 'pendientes'
+    ? consulta.is('nota', null)
+    : consulta.not('nota', 'is', null));
+  falla(error);
+  return count ?? 0;
 }
 
 async function nombresDeMoodle(sb: SupabaseClient, docenteId: string): Promise<Map<string, string>> {
@@ -295,6 +336,12 @@ export async function comentariosUsados(sb: SupabaseClient, docenteId: string): 
     .limit(300);
   falla(error);
   return comentariosFrecuentes(((data ?? []) as { comentario: string }[]).map((d) => d.comentario));
+}
+
+/** Permite que el estudiante vuelva a cambiar las fotos de un envío confirmado que aún no tiene nota. */
+export async function reabrirEntrega(sb: SupabaseClient, id: string): Promise<void> {
+  const { error } = await sb.rpc('reabrir_entrega', { p_entrega: id });
+  falla(error);
 }
 
 export async function calificar(

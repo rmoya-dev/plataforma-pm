@@ -1,6 +1,6 @@
 -- Pruebas de entregas y calificación (H5). Usan la semilla ficticia de supabase/seed.sql.
 begin;
-select plan(31);
+select plan(42);
 
 \set admin '''a0000000-0000-4000-8000-000000000001'''
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
@@ -72,6 +72,16 @@ select results_eq('select fotos[1], enunciado from public.entregas',
   'queda una sola entrega, con la foto nueva y la copia del enunciado');
 select is(public.borra_foto(pg_temp.ruta(:ana, 1)), true, 'puede borrar la foto que ya no usa');
 select is(public.borra_foto(pg_temp.ruta(:ana, 2)), false, 'no puede borrar la foto entregada');
+
+-- Envío definitivo
+select is(public.confirmar_entregas(array(select id from public.entregas)), 1, 'confirma su envío');
+select is(public.confirmar_entregas(array(select id from public.entregas)), 0, 'confirmar otra vez no cambia nada');
+select throws_ok(
+  format($$ select public.entregar('10000000-0000-4000-8000-000000000001', %L, array[%L]) $$, :secA, pg_temp.ruta(:ana, 2)),
+  '42501', 'ya_confirmada', 'confirmado, ya no cambia las fotos');
+select throws_ok($$ select public.reabrir_entrega(id) from public.entregas $$,
+  '42501', 'sin_permiso', 'ni se reabre a sí misma');
+select throws_ok($$ update public.entregas set confirmado_en = null $$, '42501', null, 'ni escribiendo la tabla');
 select throws_ok($$ update public.entregas set nota = 20 $$, '42501', null, 'no puede ponerse nota');
 select throws_ok(
   $$ select public.calificar_entrega(id, 20, '', enviado_en) from public.entregas $$,
@@ -91,8 +101,14 @@ reset role;
 create temp table vista as select id, enviado_en from public.entregas where estudiante_id = :ana;
 grant select on vista to authenticated;
 
+select pg_temp.como(:bruno);
+set local role authenticated;
+select is(public.confirmar_entregas(array(select id from vista)), 0, 'nadie confirma el envío de otra persona');
+reset role;
+
 select pg_temp.como(:doc2);
 set local role authenticated;
+select throws_ok('select public.reabrir_entrega(id) from vista', '42501', 'sin_permiso', 'otro docente no lo reabre');
 select is_empty('select * from public.entregas', 'un docente no ve entregas de otra sección');
 select is_empty($$ select * from storage.objects where bucket_id = 'entregas' $$, 'ni sus fotos');
 select throws_ok($$ select public.calificar_entrega(id, 15, '', enviado_en) from vista $$,
@@ -101,6 +117,8 @@ reset role;
 
 select pg_temp.como(:doc1);
 set local role authenticated;
+select lives_ok('select public.reabrir_entrega(id) from vista', 'su docente reabre el envío');
+select is((select confirmado_en from public.entregas), null, 'y queda sin confirmar');
 select is((select count(*)::int from storage.objects where name = pg_temp.ruta(:ana, 2)), 1, 'su docente ve la foto');
 select throws_ok($$ select public.calificar_entrega(id, 21, '', enviado_en) from vista $$,
   '22023', 'nota_no_valida', 'la nota va de 0 a 20');
@@ -108,6 +126,7 @@ select throws_ok($$ select public.calificar_entrega(id, 15, '', enviado_en - int
   '40001', 'entrega_cambiada', 'no califica una versión que ya cambió');
 select lives_ok($$ select public.calificar_entrega(id, 15, ' Buen planteo ', enviado_en) from vista $$, 'califica');
 select lives_ok($$ select public.calificar_entrega(id, 16, 'Buen planteo', enviado_en) from vista $$, 'y corrige la nota');
+select throws_ok('select public.reabrir_entrega(id) from vista', '42501', 'ya_calificada', 'con nota no se reabre');
 reset role;
 
 select pg_temp.como(:ana);
@@ -117,6 +136,7 @@ select results_eq('select nota::int, comentario from public.entregas', $$ values
 select throws_ok(
   format($$ select public.entregar('10000000-0000-4000-8000-000000000001', %L, array[%L]) $$, :secA, pg_temp.ruta(:ana, 1)),
   '42501', 'ya_calificada', 'con nota, ya no cambia las fotos');
+select is(public.confirmar_entregas(array(select id from public.entregas)), 0, 'ni hace falta confirmar');
 reset role;
 
 select * from finish();

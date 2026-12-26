@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Award, BookOpen, ListChecks } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
 import type { Actividad, Tema } from '../temas.ts';
@@ -33,7 +34,15 @@ export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; se
   );
 }
 
+const PESTANAS = [
+  { id: 'temas', texto: 'Mis temas', Icono: BookOpen },
+  { id: 'notas', texto: 'Mis notas', Icono: ListChecks },
+  { id: 'constancias', texto: 'Constancias', Icono: Award },
+] as const;
+type Pestana = (typeof PESTANAS)[number]['id'];
+
 function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
+  const [pestana, setPestana] = useState<Pestana>('temas');
   const [abierto, setAbierto] = useState<{
     tema: Tema;
     actividad: Actividad;
@@ -65,18 +74,32 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
   return (
     <>
       <section className="portada" aria-labelledby="titulo-inicio">
-        <h2 id="titulo-inicio">Hola, {nombreCorto(perfil)}</h2>
+        <h2 id="titulo-inicio">{['Hola', nombreCorto(perfil)].filter(Boolean).join(', ')}</h2>
         <p>
           {secciones.map((s) => s.nombre).join(', ')}
           {perfil.carrera && ` · ${NOMBRE_CARRERA[perfil.carrera]}`}
         </p>
       </section>
+      <nav className="modos modos-3 menu-estudiante" aria-label="Secciones de la página">
+        {PESTANAS.map(({ id, texto, Icono }) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={pestana === id ? 'page' : undefined}
+            onClick={() => setPestana(id)}
+          >
+            <Icono /> {texto}
+          </button>
+        ))}
+      </nav>
       {secciones.map((s) => (
         <SeccionEstudiante
           key={s.id}
           sb={sb}
           seccion={s}
           estudianteId={perfil.id}
+          pestana={pestana}
+          onConstancias={() => setPestana('constancias')}
           onAbrir={(tema, actividad, ejercicio = 0) => setAbierto({ tema, actividad, ejercicio, seccionId: s.id })}
         />
       ))}
@@ -84,34 +107,39 @@ function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perf
   );
 }
 
-/** En pantallas anchas, los temas van a la izquierda y el avance a la derecha. */
 function SeccionEstudiante({
   sb,
   seccion: s,
   estudianteId,
+  pestana,
+  onConstancias,
   onAbrir,
 }: {
   sb: SupabaseClient;
   seccion: Seccion;
   estudianteId: string;
+  pestana: Pestana;
+  onConstancias: () => void;
   onAbrir: (tema: Tema, actividad: Actividad, ejercicio?: number) => void;
 }) {
   const [unidades, setUnidades] = useState<ReadonlySet<number> | null>(null);
-  return (
-    <div className="inicio-estudiante">
-      <TemasEstudiante
-        sb={sb}
-        seccionId={s.id}
-        nombre={s.nombre}
-        estudianteId={estudianteId}
-        onAbrir={onAbrir}
-        onUnidades={setUnidades}
-      />
-      <div>
+  if (pestana === 'constancias') return <Constancias sb={sb} seccionId={s.id} estudianteId={estudianteId} />;
+  if (pestana === 'notas')
+    return (
+      <div className="inicio-estudiante">
         <MiAvance sb={sb} seccionId={s.id} abiertas={unidades} />
-        <Constancias sb={sb} seccionId={s.id} estudianteId={estudianteId} />
         <MisEntregas sb={sb} seccionId={s.id} estudianteId={estudianteId} />
       </div>
-    </div>
+    );
+  return (
+    <TemasEstudiante
+      sb={sb}
+      seccionId={s.id}
+      nombre={s.nombre}
+      estudianteId={estudianteId}
+      onAbrir={onAbrir}
+      onConstancias={onConstancias}
+      onUnidades={setUnidades}
+    />
   );
 }

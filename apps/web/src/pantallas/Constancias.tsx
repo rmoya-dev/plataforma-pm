@@ -21,7 +21,7 @@ export function Constancias({
   estudianteId: string;
   certificacion?: string;
 }) {
-  const [lista, setLista] = useState<Constancia[]>([]);
+  const [lista, setLista] = useState<Constancia[] | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -39,8 +39,16 @@ export function Constancias({
     };
   }, [sb, seccionId, estudianteId]);
 
-  const visibles = certificacion ? lista.filter((c) => c.certificacion === certificacion) : lista;
-  if (!error && visibles.length === 0) return null;
+  const visibles = lista?.filter((c) => !certificacion || c.certificacion === certificacion) ?? [];
+  if (!error && visibles.length === 0) {
+    if (certificacion || !lista) return null;
+    return (
+      <section className="tarjeta" aria-labelledby={`constancias-${seccionId}`}>
+        <h2 id={`constancias-${seccionId}`}>Mis constancias</h2>
+        <p>Todavía no tienes constancias. Recibes una, con tu nombre, cada vez que completas una certificación.</p>
+      </section>
+    );
+  }
   const cuerpo = error ? (
     <p className="error" role="alert">
       No pudimos cargar tus constancias. Revisa tu conexión y vuelve a abrir la página.
@@ -56,6 +64,7 @@ export function Constancias({
   return (
     <section className="tarjeta" aria-labelledby={`constancias-${seccionId}`}>
       <h2 id={`constancias-${seccionId}`}>Mis constancias</h2>
+      <p className="nota">Una por cada certificación que completaste. Ábrela para verla y descargarla.</p>
       {cuerpo}
     </section>
   );

@@ -59,7 +59,7 @@ test.describe('acceso (H1)', () => {
     await page.getByRole('radio', { name: 'Psicología' }).check();
     await page.getByRole('button', { name: 'Confirmar' }).click();
 
-    await expect(page.getByRole('heading', { name: /^Hola,/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Hola/ })).toBeVisible();
     await expect(page.getByText(SEMILLA.nombreSeccionA)).toBeVisible();
     await expect(page.getByText('Psicología')).toBeVisible();
     // El correo (que en producción contiene el DNI) no se muestra en pantalla.
@@ -68,7 +68,7 @@ test.describe('acceso (H1)', () => {
 
     // Al volver a entrar ya no se piden el aviso ni la carrera.
     await page.reload();
-    await expect(page.getByRole('heading', { name: /^Hola,/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Hola/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Salir' }).click();
     await expect(page.getByRole('heading', { name: 'Ingresa con tu correo institucional' })).toBeVisible();
