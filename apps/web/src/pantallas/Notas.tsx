@@ -1,20 +1,32 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Download } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { NOMBRE_CARRERA, nombrePropio, seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
 import {
   cargarRegistro,
   conUnDecimal,
-  csvDeRegistro,
+  excelDeRegistro,
   guardarMeta,
   leerMeta,
   nombreDeArchivo,
-  unidadActual,
+  cumpleFiltro,
+  empezada,
+  FILTROS,
+  POCO_AVANCE,
+  ultimaEmpezada,
   type FilaRegistro,
+  type Filtro,
   type Metas,
 } from '../notas.ts';
 import { diaPeru, NOMBRE_UNIDAD } from '../temas.ts';
+import { BotonesUnidad } from './BotonesUnidad.tsx';
 
-const UNIDADES = [1, 2, 3, 4] as const;
+const TEXTO_FILTRO: Record<Filtro, string> = {
+  todos: 'Todos',
+  'por-calificar': 'Por calificar',
+  'poco-avance': 'Con poco avance',
+  'sin-ingresar': 'Aún no ingresa',
+};
 
 /** Avance y nota ajustada por unidad de cada sección, con descarga del registro. */
 export function Notas({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
@@ -80,7 +92,9 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
   const [registro, setRegistro] = useState<{ filas: FilaRegistro[]; metas: Metas } | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<Filtro>('todos');
   const [version, setVersion] = useState(0);
+  const [descarga, setDescarga] = useState<'lista' | 'preparando' | 'error'>('lista');
 
   useEffect(() => {
     let vivo = true;
@@ -109,50 +123,88 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
   const { filas, metas } = registro;
   if (filas.length === 0) return <p>Esta sección no tiene estudiantes. Importa la lista en «Mis secciones».</p>;
 
-  const unidad = elegida ?? unidadActual(filas);
-  const pendientes = filas.reduce((n, f) => {
-    const u = f.unidades.find((x) => x.unidad === unidad);
-    return n + (u ? u.entregados - u.calificados : 0);
-  }, 0);
+  const unidad = elegida ?? ultimaEmpezada(filas.flatMap((f) => f.unidades));
+  const de = (f: FilaRegistro) => f.unidades.find((x) => x.unidad === unidad);
+  const pendientes = filas.reduce((n, f) => n + (de(f)?.entregados ?? 0) - (de(f)?.calificados ?? 0), 0);
+  const ingresaron = filas.filter((f) => f.estudiante_id).length;
+  const conNota = filas.filter((f) => (de(f)?.nota_ajustada ?? null) !== null).length;
+  const visibles = filas.filter((f) => cumpleFiltro(f, unidad, filtro));
 
-  function descargar() {
-    const enlace = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([csvDeRegistro(filas)], { type: 'text/csv;charset=utf-8' }));
-    enlace.href = url;
-    enlace.download = nombreDeArchivo(seccion.nombre, diaPeru(new Date()));
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  async function descargar() {
+    setDescarga('preparando');
+    try {
+      const url = URL.createObjectURL(await excelDeRegistro(filas));
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombreDeArchivo(seccion.nombre, diaPeru(new Date()));
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setDescarga('lista');
+    } catch {
+      setDescarga('error');
+    }
   }
 
   return (
     <>
-      <div className="notas-campo">
-        <label htmlFor="unidad-notas" className="etiqueta">
-          Unidad
-        </label>
-        <select id="unidad-notas" className="campo" value={unidad} onChange={(e) => setElegida(Number(e.target.value))}>
-          {UNIDADES.map((u) => (
-            <option key={u} value={u}>
-              {u}. {NOMBRE_UNIDAD[u]}
-            </option>
-          ))}
-        </select>
+      <div className="notas-campo notas-descarga">
+        <button type="button" className="boton" disabled={descarga === 'preparando'} onClick={() => void descargar()}>
+          <Download /> {descarga === 'preparando' ? 'Preparando…' : 'Descargar Excel'}
+        </button>
+        <p className="nota nota-junta">Las cuatro unidades. Contiene datos personales: no lo compartas.</p>
       </div>
+      {descarga === 'error' && (
+        <p className="error" role="alert">
+          No se pudo preparar el archivo. Revisa tu conexión y vuelve a intentarlo.
+        </p>
+      )}
 
-      <Meta
-        key={`${unidad}-${metas[unidad] ?? ''}`}
-        sb={sb}
-        seccionId={seccion.id}
-        unidad={unidad}
-        meta={metas[unidad] ?? null}
-        onGuardada={() => setVersion((v) => v + 1)}
+      <BotonesUnidad
+        valor={unidad}
+        detalle={(n) => {
+          const abierta = filas.some((f) => f.unidades.some((u) => u.unidad === n && empezada(u)));
+          return { texto: abierta ? 'Abierta' : '—', lectura: abierta ? 'abierta' : 'sin abrir' };
+        }}
+        onElegir={setElegida}
       />
+      <h3>
+        Unidad {unidad}: {NOMBRE_UNIDAD[unidad]}
+      </h3>
 
-      <details>
-        <summary>Cómo se calcula la nota ajustada</summary>
+      <dl className="resumen-notas">
+        <div>
+          <dt>Ingresaron</dt>
+          <dd>
+            {ingresaron} de {filas.length}
+          </dd>
+        </div>
+        <div>
+          <dt>Por calificar</dt>
+          <dd>{pendientes}</dd>
+        </div>
+        <div>
+          <dt>Con nota</dt>
+          <dd>
+            {conNota} de {filas.length}
+          </dd>
+        </div>
+      </dl>
+
+      <details className="plegable">
+        <summary>
+          <h3>Ajustes de la unidad</h3>
+        </summary>
+        <Meta
+          key={`${unidad}-${metas[unidad] ?? ''}`}
+          sb={sb}
+          seccionId={seccion.id}
+          unidad={unidad}
+          meta={metas[unidad] ?? null}
+          onGuardada={() => setVersion((v) => v + 1)}
+        />
         <p>
-          Es el promedio de lo calificado multiplicado por el avance de la unidad. Por ejemplo, con promedio 16 y la
-          mitad de los ejercicios, la nota ajustada es 8.
+          <strong>Nota ajustada:</strong> es el promedio de lo calificado multiplicado por el avance de la unidad. Por
+          ejemplo, con promedio 16 y la mitad de los ejercicios, la nota ajustada es 8.
         </p>
         <p>
           Solo cuentan los ejercicios que ya calificaste. Las certificaciones se muestran como avance y no cambian la
@@ -160,28 +212,36 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
         </p>
       </details>
 
-      {pendientes > 0 && (
-        <p className="aviso aviso-pendiente">
-          {pendientes === 1 ? 'Falta calificar 1 entrega' : `Faltan calificar ${pendientes} entregas`} de esta unidad.
-          Las notas cambiarán al calificarlas.
-        </p>
-      )}
-
-      <h3>Estudiantes ({filas.length})</h3>
-      <ul className="lista rejilla rejilla-ancha" aria-label={`Notas de la unidad ${unidad}`}>
-        {filas.map((f) => (
-          <Estudiante key={f.matricula_id} fila={f} unidad={unidad} />
+      <div className="filtros-notas" role="group" aria-label="Mostrar estudiantes">
+        {FILTROS.map((x) => (
+          <button key={x} type="button" className="boton" aria-pressed={x === filtro} onClick={() => setFiltro(x)}>
+            {TEXTO_FILTRO[x]} ({filas.filter((f) => cumpleFiltro(f, unidad, x)).length})
+          </button>
         ))}
-      </ul>
+      </div>
+      {filtro === 'poco-avance' && <p className="nota nota-junta">Menos de {POCO_AVANCE} % de la unidad.</p>}
 
-      <h3>Descargar el registro</h3>
-      <p className="nota">
-        Incluye las cuatro unidades y se abre en Excel o Google Sheets. Contiene nombres, correos y notas: guárdalo en
-        un lugar seguro y no lo compartas con estudiantes.
-      </p>
-      <button type="button" className="boton boton-principal" onClick={descargar}>
-        Descargar notas (CSV)
-      </button>
+      {visibles.length === 0 ? (
+        <p>No hay estudiantes en este grupo.</p>
+      ) : (
+        // En el celular cada fila se ve como una tarjeta; los «role» conservan la tabla para el lector de pantalla.
+        <table className="tabla-notas" role="table" aria-label={`Notas de la unidad ${unidad}`}>
+          <thead role="rowgroup">
+            <tr role="row">
+              {['Estudiante', 'Avance', 'Promedio', 'Certificaciones', 'Nota ajustada'].map((t) => (
+                <th key={t} role="columnheader" scope="col">
+                  {t}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {visibles.map((f) => (
+              <Estudiante key={f.matricula_id} fila={f} unidad={unidad} />
+            ))}
+          </tbody>
+        </table>
+      )}
     </>
   );
 }
@@ -189,41 +249,49 @@ function Registro({ sb, seccion }: { sb: SupabaseClient; seccion: SeccionConCont
 function Estudiante({ fila, unidad }: { fila: FilaRegistro; unidad: number }) {
   const u = fila.unidades.find((x) => x.unidad === unidad);
   const porCalificar = u ? u.entregados - u.calificados : 0;
+  const quien = (
+    <th role="rowheader" scope="row">
+      <span className="lista-titulo">{nombrePropio(fila.nombre)}</span>
+      {fila.estudiante_id && (
+        <span className="nota bloque">{fila.carrera ? NOMBRE_CARRERA[fila.carrera] : 'Sin elegir carrera'}</span>
+      )}
+      {porCalificar > 0 && <span className="por-calificar">{porCalificar} por calificar</span>}
+    </th>
+  );
+  if (!fila.estudiante_id || !u)
+    return (
+      <tr role="row">
+        {quien}
+        <td role="cell" colSpan={4} className="nota celda-ancha">
+          Aún no ingresa
+        </td>
+      </tr>
+    );
   return (
-    <li className="lista-item fila-nota">
-      <div>
-        <span className="lista-titulo">{nombrePropio(fila.nombre)}</span>
-        <span className="nota bloque">
-          {fila.estudiante_id ? (fila.carrera ? NOMBRE_CARRERA[fila.carrera] : 'Sin elegir carrera') : 'Aún no ingresa'}
-        </span>
-        {fila.estudiante_id && u && (
+    <tr role="row">
+      {quien}
+      <td role="cell" className="celda-avance">
+        {u.avance === null ? (
+          <span className="nota">Sin tareas abiertas</span>
+        ) : (
           <>
-            {u.avance === null ? (
-              <span className="nota bloque">Sin ejercicios abiertos</span>
-            ) : (
-              <>
-                <progress max={100} value={u.avance} aria-label={`Avance de ${fila.nombre}`} />
-                <span className="bloque">
-                  Avance {u.avance} % ({u.calificados} de {u.exigidos}) · Promedio {conUnDecimal(u.promedio)}
-                </span>
-              </>
-            )}
-            {porCalificar > 0 && <span className="nota bloque">{porCalificar} por calificar</span>}
-            {u.certificaciones > 0 && (
-              <span className="nota bloque">
-                Certificaciones completas: {u.certificaciones_completas} de {u.certificaciones}
-              </span>
-            )}
+            <progress max={100} value={u.avance} aria-hidden="true" />
+            <span className="nota">
+              {u.avance} % · {u.calificados} de {u.exigidos}
+            </span>
           </>
         )}
-      </div>
-      {fila.estudiante_id && (
-        <p className="nota-ajustada">
-          <strong>{conUnDecimal(u?.nota_ajustada ?? null)}</strong>
-          <span className="nota">Nota ajustada</span>
-        </p>
-      )}
-    </li>
+      </td>
+      <td role="cell" data-titulo="Promedio">
+        {conUnDecimal(u.promedio)}
+      </td>
+      <td role="cell" data-titulo="Certificaciones">
+        {u.certificaciones > 0 ? `${u.certificaciones_completas} de ${u.certificaciones}` : '—'}
+      </td>
+      <td role="cell" className="celda-nota" data-titulo="Nota ajustada">
+        <strong>{conUnDecimal(u.nota_ajustada)}</strong>
+      </td>
+    </tr>
   );
 }
 

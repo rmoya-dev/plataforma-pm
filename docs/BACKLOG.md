@@ -80,6 +80,9 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Entrega con foto (hasta 3, reducidas en el celular, con reintentos) y calificación manual de 0 a 20: cola con filtros, girar y acercar, clave, comentarios reutilizables y corrección de notas (esquema v6, ADR-0011)
 - [ ] Limpieza periódica de fotos sin entrega o vencidas (espera la política de retención)
 - [x] Avance, nota ajustada por unidad y exportación en CSV: pestaña «Notas» del docente, con meta opcional de ejercicios por unidad (esquema v8, ADR-0013)
+- [x] La descarga de notas pasa de CSV a Excel, con hojas «Notas» y «Detalle» (25/12/2026, ADR-0013)
+- [x] Rediseño de «Notas» del docente y «Mis notas» del estudiante, una unidad a la vez (25/12/2026). Reemplaza «Mi avance» y «Mis entregas»
+- [ ] La responsable revisa las dos pantallas de notas en su celular
 - [x] La responsable confirma la ADR-0013: el 100 % son los ejercicios ya abiertos o la meta de la unidad (24/12/2026)
 - [x] El estudiante ve «Mi avance»: avance, promedio y nota ajustada por unidad (esquema v10)
 - [x] Aplicar el esquema v10 en el servidor de ensayo y comprobar datos y permisos (25/12/2026)
