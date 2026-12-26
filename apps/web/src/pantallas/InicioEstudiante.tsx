@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Award, BookOpen, ListChecks } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NOMBRE_CARRERA, nombreCorto, type Perfil, type Seccion } from '../datos.ts';
 import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
@@ -14,6 +14,11 @@ import { TemasEstudiante } from './TemasEstudiante.tsx';
 export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
   const { sb, secciones } = props;
   const [enSala, setEnSala] = useState<string | null>(null);
+  const [abierto, setAbierto] = useState<Abierto | null>(null);
+  const altura = useRef(0);
+  useEffect(() => {
+    window.scrollTo(0, enSala === null ? altura.current : 0);
+  }, [enSala]);
   return (
     <>
       {secciones
@@ -24,13 +29,31 @@ export function InicioEstudiante(props: { sb: SupabaseClient; perfil: Perfil; se
             sb={sb}
             seccionId={s.id}
             dentro={enSala === s.id}
-            onEntrar={() => setEnSala(s.id)}
+            onEntrar={() => {
+              if (enSala === null) altura.current = window.scrollY;
+              setEnSala(s.id);
+            }}
             onSalir={() => setEnSala(null)}
+            onPracticar={(tema) => {
+              altura.current = 0;
+              setAbierto({ tema, actividad: 'certificacion', ejercicio: 0, seccionId: s.id });
+              setEnSala(null);
+            }}
           />
         ))}
-      {enSala === null && <Contenido {...props} />}
+      {/* No se quita de la página: al volver de la sala, el ejercicio que estaba resolviendo sigue como lo dejó. */}
+      <div className={enSala === null ? undefined : 'en-pausa'}>
+        <Contenido {...props} abierto={abierto} setAbierto={setAbierto} />
+      </div>
     </>
   );
+}
+
+interface Abierto {
+  tema: Tema;
+  actividad: Actividad;
+  ejercicio: number;
+  seccionId: string;
 }
 
 const PESTANAS = [
@@ -40,14 +63,20 @@ const PESTANAS = [
 ] as const;
 type Pestana = (typeof PESTANAS)[number]['id'];
 
-function Contenido({ sb, perfil, secciones }: { sb: SupabaseClient; perfil: Perfil; secciones: Seccion[] }) {
+function Contenido({
+  sb,
+  perfil,
+  secciones,
+  abierto,
+  setAbierto,
+}: {
+  sb: SupabaseClient;
+  perfil: Perfil;
+  secciones: Seccion[];
+  abierto: Abierto | null;
+  setAbierto: (a: Abierto | null) => void;
+}) {
   const [pestana, setPestana] = useState<Pestana>('temas');
-  const [abierto, setAbierto] = useState<{
-    tema: Tema;
-    actividad: Actividad;
-    ejercicio: number;
-    seccionId: string;
-  } | null>(null);
   const guardado = useMemo(
     () => (abierto ? { sb, seccionId: abierto.seccionId, estudianteId: perfil.id } : null),
     [sb, abierto, perfil.id],

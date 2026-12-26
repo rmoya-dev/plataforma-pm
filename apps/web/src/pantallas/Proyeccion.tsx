@@ -5,6 +5,9 @@ import {
   masFallada,
   momentoDe,
   porcentajeAciertos,
+  RUTA_ENTRAR,
+  TIEMPOS,
+  useAsistencia,
   useReloj,
   useResumen,
   useSala,
@@ -19,6 +22,7 @@ import {
   letra,
   Pista,
   Podio,
+  PreguntaPorReforzar,
   Reloj,
   useConfeti,
   VanAdelante,
@@ -58,7 +62,7 @@ export function Proyeccion({ sb, seccionId }: { sb: SupabaseClient; seccionId: s
       ) : sala === null ? (
         <p className="proyeccion-centro">Todavía no hay una sala abierta. Aparecerá aquí cuando se abra.</p>
       ) : sala.estado === 'espera' ? (
-        <EsperaProyectada sala={sala} />
+        <EsperaProyectada sb={sb} sala={sala} />
       ) : sala.estado === 'terminada' ? (
         <FinalProyectado key={sala.id} sb={sb} sala={sala} />
       ) : (
@@ -78,18 +82,45 @@ function usePantallaCompleta(): boolean {
   return completa;
 }
 
-function EsperaProyectada({ sala }: { sala: Sala }) {
+/** Caben en la pantalla sin achicar la letra; el resto se cuenta. */
+const NOMBRES_A_LA_VISTA = 18;
+
+function EsperaProyectada({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
+  const asistencia = useAsistencia(sb, sala);
+  const nombres = asistencia?.entraron ?? [];
+  const matriculados = asistencia?.matriculados ?? 0;
   return (
     <div className="proyeccion-espera">
       <div>
-        <h2>Entra desde tu celular o laptop</h2>
-        <p className="proyeccion-direccion">{window.location.host}</p>
-        <p>Ingresa con tu cuenta y toca «Entrar a la sala». Si ya estás en la plataforma, el aviso aparece solo.</p>
+        <p className="proyeccion-datos">
+          {sala.total} preguntas · {TIEMPOS.find((t) => t.segundos === sala.segundos)?.texto} cada una · sin nota
+        </p>
         <p className="proyeccion-conteo" role="status">
-          <strong>{sala.participantes}</strong> {sala.participantes === 1 ? 'estudiante listo' : 'estudiantes listos'}
+          <strong>{sala.participantes}</strong>
+          {matriculados > 0 && ` de ${matriculados}`} {sala.participantes === 1 ? 'ya entró' : 'ya entraron'}
+        </p>
+        {matriculados > 0 && (
+          <progress className="progreso" max={matriculados} value={sala.participantes} aria-hidden="true" />
+        )}
+        {nombres.length > 0 && (
+          <ul className="proyeccion-nombres" aria-label="Ya entraron">
+            {nombres.slice(0, NOMBRES_A_LA_VISTA).map((n, i) => (
+              // Se cuenta desde el primero que entró: así solo se anima quien acaba de llegar.
+              <li key={nombres.length - i}>{n}</li>
+            ))}
+            {nombres.length > NOMBRES_A_LA_VISTA && <li key="mas">+{nombres.length - NOMBRES_A_LA_VISTA}</li>}
+          </ul>
+        )}
+        <p className="nota">Cada acierto vale 6 puntos y hasta 4 más por rapidez. Acertar vale más: lee con calma.</p>
+      </div>
+      <div className="proyeccion-entrada">
+        <CodigoQR texto={window.location.origin + RUTA_ENTRAR} />
+        <p>Escanea y entra directo a la sala</p>
+        <p className="proyeccion-direccion">
+          {window.location.host}
+          {RUTA_ENTRAR}
         </p>
       </div>
-      <CodigoQR texto={window.location.origin} />
     </div>
   );
 }
@@ -140,9 +171,11 @@ function FinalProyectado({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
       <p>
         {sala.participantes} {sala.participantes === 1 ? 'participante' : 'participantes'}
         {resumen && ` · ${porcentajeAciertos(resumen)} % de aciertos`}
-        {dificil && ` · la más difícil: pregunta ${dificil.numero}`}
       </p>
-      <Podio sala={sala} filas={9} />
+      <div className="proyeccion-cierre">
+        <Podio sala={sala} filas={dificil ? 6 : 9} />
+        {dificil && <PreguntaPorReforzar p={dificil} participantes={resumen.participantes} />}
+      </div>
     </div>
   );
 }
