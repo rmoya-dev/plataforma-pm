@@ -1,11 +1,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Award, CalendarDays, ClipboardCheck, GraduationCap, ListChecks, PencilLine, UserCog, Zap } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardCheck,
+  GraduationCap,
+  ListChecks,
+  PencilLine,
+  Presentation,
+  UserCog,
+  Zap,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { Perfil } from '../datos.ts';
 import { Periodos } from './Administracion.tsx';
 import { Banco } from './Banco.tsx';
 import { Calificar } from './Calificar.tsx';
-import { CertificacionesDocente } from './CertificacionesDocente.tsx';
+import { Clase } from './Clase.tsx';
 import { Docentes } from './Docentes.tsx';
 import { InicioDocente } from './InicioDocente.tsx';
 import { Notas } from './Notas.tsx';
@@ -25,7 +34,7 @@ const GRUPOS = [
   {
     titulo: 'En clase',
     pestanas: [
-      { id: 'certificaciones', acceso: 'todos', texto: 'Certificaciones', Icono: Award },
+      { id: 'clase', acceso: 'todos', texto: 'Clase', Icono: Presentation },
       { id: 'vivo', acceso: 'todos', texto: 'En vivo', Icono: Zap },
     ],
   },
@@ -84,7 +93,7 @@ export function PanelDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfi
       {pestana === 'calificar' && <Calificar sb={sb} perfil={perfil} />}
       {pestana === 'notas' && <Notas sb={sb} perfil={perfil} />}
       {pestana === 'ejercicios' && <Banco sb={sb} perfil={perfil} />}
-      {pestana === 'certificaciones' && <CertificacionesDocente sb={sb} />}
+      {pestana === 'clase' && <Clase sb={sb} perfil={perfil} />}
       {pestana === 'periodos' && <Periodos sb={sb} />}
       {pestana === 'docentes' && <Docentes sb={sb} esAdmin={esAdmin} />}
     </>

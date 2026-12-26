@@ -57,11 +57,11 @@ export async function cargarRegistro(
   };
 }
 
-/** Lo mismo que ve el docente, pero solo lo propio y sin las unidades que aún no empiezan. */
+/** Lo mismo que ve el docente, pero solo lo propio. */
 export async function miAvance(sb: SupabaseClient, seccionId: string): Promise<ResumenUnidad[]> {
   const { data, error } = await sb.rpc('mi_avance', { p_seccion: seccionId });
   falla(error);
-  return ((data ?? []) as ResumenUnidad[]).filter((u) => u.exigidos > 0 || u.entregados > 0 || u.certificaciones > 0);
+  return (data ?? []) as ResumenUnidad[];
 }
 
 /** Lee la meta escrita: entero de 1 a 100, o `null` si se deja vacía (cuentan todos los abiertos). */
@@ -86,10 +86,28 @@ export async function guardarMeta(
   falla(error);
 }
 
-/** La unidad más avanzada con algo abierto: la que el docente suele querer ver. */
-export function unidadActual(filas: readonly FilaRegistro[]): number {
-  const conAlgo = filas.flatMap((f) => f.unidades.filter((u) => u.exigidos > 0 || u.entregados > 0));
-  return Math.max(1, ...conAlgo.map((u) => u.unidad));
+/** La unidad ya tiene algo que mostrar: tareas abiertas, entregas o certificaciones. */
+export function empezada(u: ResumenUnidad): boolean {
+  return u.exigidos > 0 || u.entregados > 0 || u.certificaciones > 0;
+}
+
+/** La unidad más avanzada que ya empezó: la que se suele querer ver. */
+export function ultimaEmpezada(unidades: readonly ResumenUnidad[]): number {
+  return Math.max(1, ...unidades.filter(empezada).map((u) => u.unidad));
+}
+
+export const FILTROS = ['todos', 'por-calificar', 'poco-avance', 'sin-ingresar'] as const;
+export type Filtro = (typeof FILTROS)[number];
+
+/** Avance, en %, por debajo del cual conviene mirar al estudiante. */
+export const POCO_AVANCE = 50;
+
+export function cumpleFiltro(f: FilaRegistro, unidad: number, filtro: Filtro): boolean {
+  if (filtro === 'todos') return true;
+  if (filtro === 'sin-ingresar') return !f.estudiante_id;
+  const u = f.unidades.find((x) => x.unidad === unidad);
+  if (!f.estudiante_id || !u) return false;
+  return filtro === 'por-calificar' ? u.entregados > u.calificados : u.avance !== null && u.avance < POCO_AVANCE;
 }
 
 export function conUnDecimal(n: number | null): string {
@@ -98,38 +116,55 @@ export function conUnDecimal(n: number | null): string {
 
 // ---------------------------------------------------------------- Descarga
 
-/** Una celda que empieza con estos signos podría ejecutarse como fórmula al abrir el archivo. */
-function celda(valor: string | number | null): string {
-  if (valor === null) return '';
-  if (typeof valor === 'number') return String(valor);
-  const seguro = /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor;
-  return /[",\r\n]/.test(seguro) ? `"${seguro.replaceAll('"', '""')}"` : seguro;
+type Valor = string | number | null;
+export interface Hoja {
+  nombre: string;
+  encabezado: string[];
+  filas: Valor[][];
 }
 
-/** Registro completo, las cuatro unidades, para Excel o Google Sheets. */
-export function csvDeRegistro(filas: readonly FilaRegistro[]): string {
-  const encabezado = ['Nombre', 'Correo', 'Carrera', 'Grupo', 'Ingresó'];
-  for (const u of [1, 2, 3, 4]) {
-    encabezado.push(
-      `U${u} Ejercicios exigidos`,
-      `U${u} Calificados`,
-      `U${u} Por calificar`,
-      `U${u} Avance (%)`,
-      `U${u} Promedio`,
-      `U${u} Nota ajustada`,
-      `U${u} Certificaciones completas`,
-    );
-  }
-  const lineas = filas.map((f) => [
-    f.nombre,
+const UNIDADES = [1, 2, 3, 4] as const;
+
+/**
+ * El registro como tablas limpias: una fila de encabezado, una fila por estudiante y el correo como
+ * dato para cruzar con otros archivos. «Notas» trae lo esencial; «Detalle», de dónde sale cada nota.
+ */
+export function hojasDeRegistro(filas: readonly FilaRegistro[]): Hoja[] {
+  const datos = (f: FilaRegistro): Valor[] => [
     f.correo,
+    f.nombre,
     f.carrera ? NOMBRE_CARRERA[f.carrera] : null,
     f.grupo,
     f.estudiante_id ? 'Sí' : 'No',
-    ...[1, 2, 3, 4].flatMap((n) => {
-      const u = f.unidades.find((x) => x.unidad === n);
-      return u
-        ? [
+  ];
+  const encabezado = ['Correo', 'Nombre', 'Carrera', 'Grupo', 'Ingresó'];
+  const de = (f: FilaRegistro, n: number) => f.unidades.find((u) => u.unidad === n);
+  return [
+    {
+      nombre: 'Notas',
+      encabezado: [...encabezado, ...UNIDADES.map((n) => `U${n} Nota ajustada`)],
+      filas: filas.map((f) => [...datos(f), ...UNIDADES.map((n) => de(f, n)?.nota_ajustada ?? null)]),
+    },
+    {
+      nombre: 'Detalle',
+      encabezado: [
+        ...encabezado,
+        ...UNIDADES.flatMap((n) => [
+          `U${n} Ejercicios exigidos`,
+          `U${n} Calificados`,
+          `U${n} Por calificar`,
+          `U${n} Avance (%)`,
+          `U${n} Promedio`,
+          `U${n} Nota ajustada`,
+          `U${n} Certificaciones completas`,
+        ]),
+      ],
+      filas: filas.map((f) => [
+        ...datos(f),
+        ...UNIDADES.flatMap((n): Valor[] => {
+          const u = de(f, n);
+          if (!u) return Array<Valor>(7).fill(null);
+          return [
             u.exigidos,
             u.calificados,
             u.entregados - u.calificados,
@@ -137,14 +172,44 @@ export function csvDeRegistro(filas: readonly FilaRegistro[]): string {
             u.promedio,
             u.nota_ajustada,
             u.certificaciones_completas,
-          ]
-        : [null, null, null, null, null, null, null];
-    }),
-  ]);
-  // La marca inicial hace que Excel lea bien las tildes.
-  return '\uFEFF' + [encabezado, ...lineas].map((l) => l.map(celda).join(',')).join('\r\n') + '\r\n';
+          ];
+        }),
+      ]),
+    },
+  ];
+}
+
+/** Archivo .xlsx. La librería se descarga solo al pedirlo: los estudiantes nunca la cargan. */
+export async function excelDeRegistro(filas: readonly FilaRegistro[]): Promise<Blob> {
+  // La variante de un solo hilo no crea «workers», que la política de seguridad del sitio podría bloquear.
+  const { default: escribir } = await import('write-excel-file/universal-single-thread');
+  return escribir(
+    hojasDeRegistro(filas).map((h) => ({
+      sheet: h.nombre,
+      data: [
+        h.encabezado.map((t) => ({
+          value: t,
+          type: String,
+          fontWeight: 'bold' as const,
+          wrap: true,
+          alignVertical: 'center' as const,
+          backgroundColor: '#EFE1FB',
+        })),
+        // El tipo va explícito: un texto que empieza con «=» queda como texto, no como fórmula.
+        ...h.filas.map((l) =>
+          l.map((v) =>
+            v === null ? null : typeof v === 'number' ? { value: v, type: Number } : { value: v, type: String },
+          ),
+        ),
+      ],
+      columns: h.encabezado.map((_, i) => ({ width: [32, 34, 14, 14, 10][i] ?? 14 })),
+      stickyRowsCount: 1,
+      stickyColumnsCount: 2,
+      autoFilter: { from: { row: 1, column: 1 }, to: { row: h.filas.length + 1, column: h.encabezado.length } },
+    })),
+  ).toBlob();
 }
 
 export function nombreDeArchivo(seccion: string, dia: string): string {
-  return `notas-${paraArchivo(seccion) || 'seccion'}-${dia}.csv`;
+  return `notas-${paraArchivo(seccion) || 'seccion'}-${dia}.xlsx`;
 }

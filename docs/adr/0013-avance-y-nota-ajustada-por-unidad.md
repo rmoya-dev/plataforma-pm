@@ -21,10 +21,17 @@ El Tutor PM ya usa una «nota ajustada»: el promedio de lo rendido multiplicado
 - **Medir sobre todo el banco de la unidad:** penaliza a los estudiantes por temas que su docente todavía no abrió.
 - **Guardar la nota calculada:** puede quedar desactualizada al corregir una nota.
 - **Promedio general del curso, como dato adicional del reporte anterior:** se omite porque se califica por unidad.
-- **Archivo de Excel (.xlsx):** exige una librería más; el CSV se abre igual en Excel y Google Sheets.
+- **Descarga en CSV:** fue la primera versión. La responsable pidió Excel el 2026-12-25 (ver «Actualización»).
 
 ## Consecuencias
 - Abrir otro tema de la unidad baja el avance de todos hasta que entreguen, y ocultar un ejercicio lo sube. Fijar una meta evita esos cambios. Resuelve lo que dejó pendiente la ADR-0010.
 - Lo ya calificado se conserva aunque el ejercicio se oculte o se borre.
 - El registro descargado contiene nombres, correos y notas; una vez en la computadora del docente, la plataforma ya no lo protege. La pantalla lo advierte.
 - El cálculo refleja el momento de la descarga: conviene descargar el registro al cerrar cada unidad.
+
+## Actualización (2026-12-25): descarga en Excel
+La responsable pidió un archivo de Excel en lugar del CSV, porque luego cruzará las notas con otros archivos. En CSV, según la configuración regional, Excel puede juntar las columnas o leer mal los decimales.
+
+- El archivo tiene dos hojas: «Notas» (nota ajustada de las cuatro unidades) y «Detalle» (avance, promedio y certificaciones). Cada una tiene una sola fila de encabezado y una fila por estudiante. La primera columna es el correo, que sirve para cruzar.
+- Las notas son números; «sin nota» queda vacío, no cero.
+- Se usa `write-excel-file` (licencia MIT), que se descarga solo al pulsar el botón. Se eligió su variante de un solo hilo para no depender de «workers», que la política de seguridad del sitio podría bloquear.

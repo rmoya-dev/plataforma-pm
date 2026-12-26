@@ -8,11 +8,11 @@ import {
   cerrarTemas,
   diaPeru,
   estadoApertura,
-  fechaCorta,
   NOMBRE_MODALIDAD,
   NOMBRE_UNIDAD,
   porUnidad,
   rangoDeDias,
+  textoEstado,
   type Actividad,
   type Apertura,
   type Modalidad,
@@ -22,19 +22,6 @@ import { Selector } from './Selector.tsx';
 
 const ACTIVIDADES: readonly Actividad[] = ['tutor', 'certificacion'];
 const NOMBRE_BREVE: Record<Actividad, string> = { tutor: 'Tareas', certificacion: 'Certificación' };
-
-function textoEstado(a: Apertura | undefined, ahora: Date): string {
-  switch (estadoApertura(a, ahora)) {
-    case 'cerrada':
-      return 'Cerrado';
-    case 'programada':
-      return `Se abre el ${fechaCorta(a?.abre_en ?? '')}`;
-    case 'terminada':
-      return `Cerró el ${fechaCorta(a?.cierra_en ?? '')}`;
-    case 'abierta':
-      return a?.cierra_en ? `Abierto hasta el ${fechaCorta(a.cierra_en)}` : 'Abierto sin fecha de cierre';
-  }
-}
 
 /** El docente elige qué temas ve su sección y durante cuánto tiempo. */
 export function TemasSeccion({
