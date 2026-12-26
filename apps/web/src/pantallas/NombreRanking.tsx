@@ -2,15 +2,17 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { apellidoProbable, elegirNombreRanking } from '../relampago.ts';
 
-/** Google entrega el nombre completo sin separar: la persona señala su nombre y su primer apellido. */
+/** Google entrega el nombre completo sin separar: la persona corrige cuál es cuál. */
 export function NombreRanking({
   sb,
   palabras: recibidas,
   onListo,
+  onCancelar,
 }: {
   sb: SupabaseClient;
   palabras: string[];
   onListo: () => void;
+  onCancelar: () => void;
 }) {
   // La cuenta institucional suele traer el nombre en mayúsculas.
   const palabras = recibidas.map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase());
@@ -47,7 +49,7 @@ export function NombreRanking({
   return (
     <div>
       <h3>¿Cómo apareces en el ranking?</h3>
-      <p>Tus compañeros verán solo tu nombre y la inicial de tu apellido. Se pregunta una sola vez.</p>
+      <p>Tus compañeros verán solo tu nombre y la inicial de tu apellido.</p>
       {grupo('Tu nombre', 'nombre-ranking', nombre, setNombre)}
       {grupo('Tu primer apellido', 'apellido-ranking', apellido, setApellido)}
       <p>
@@ -67,7 +69,10 @@ export function NombreRanking({
         disabled={guardando || nombre === apellido}
         onClick={() => void confirmar()}
       >
-        {guardando ? 'Guardando…' : 'Confirmar nombre'}
+        {guardando ? 'Guardando…' : 'Guardar'}
+      </button>
+      <button type="button" className="boton boton-ancho" disabled={guardando} onClick={onCancelar}>
+        Dejarlo como estaba
       </button>
     </div>
   );

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { apellidoProbable, minutosYSegundos, momentoDe } from './relampago.ts';
+import {
+  apellidoProbable,
+  masFallada,
+  mensajeFinal,
+  minutosYSegundos,
+  momentoDe,
+  porcentajeAciertos,
+} from './relampago.ts';
 
 describe('momentoDe', () => {
   const p = { inicia_en: '2027-02-01T10:00:04Z', cierra_en: '2027-02-01T10:01:04Z' };
@@ -23,4 +30,45 @@ it('propone el primer apellido según cuántas palabras tiene el nombre', () => 
   expect(de('Ana Quispe Mamani')).toBe('Quispe');
   expect(de('Ana María Quispe Mamani')).toBe('Quispe');
   expect(apellidoProbable(['Ana'])).toBe(1);
+});
+
+describe('resultados', () => {
+  const pregunta = (numero: number, aciertos: number) => ({
+    numero,
+    aciertos,
+    enunciado: '',
+    pista: null,
+    correcta: '',
+    explicacion: '',
+    mi_respuesta: null,
+    acerte: false,
+  });
+
+  it('halla la pregunta más fallada y el porcentaje de aciertos', () => {
+    const r = { participantes: 4, preguntas: [pregunta(1, 4), pregunta(2, 1), pregunta(3, 1)] };
+    expect(masFallada(r)?.numero).toBe(2);
+    expect(porcentajeAciertos(r)).toBe(50);
+  });
+
+  it('sin errores o sin participantes no señala ninguna', () => {
+    expect(masFallada({ participantes: 2, preguntas: [pregunta(1, 2)] })).toBeNull();
+    expect(masFallada({ participantes: 0, preguntas: [pregunta(1, 0)] })).toBeNull();
+    expect(porcentajeAciertos({ participantes: 0, preguntas: [] })).toBe(0);
+  });
+
+  it('el mensaje final reconoce a todos', () => {
+    const ranking = [45, 41, 38, 35].map((puntos, i) => ({
+      puesto: i + 1,
+      puntos,
+      nombre: '',
+      aciertos: 0,
+      yo: false,
+    }));
+    const de = (puesto: number, puntos: number) => mensajeFinal({ ranking, yo: { puesto, puntos, aciertos: 0 } });
+    expect(de(1, 45)).toBe('¡Primer puesto!');
+    expect(de(3, 38)).toBe('¡Estás en el podio!');
+    expect(de(4, 37)).toBe('Estás a 1 punto del podio.');
+    expect(de(4, 38)).toMatch('Empataste');
+    expect(de(9, 0)).toMatch('Repasa');
+  });
 });

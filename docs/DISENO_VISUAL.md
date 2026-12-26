@@ -57,8 +57,9 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Reto por partes: en el celular se ve una a la vez; en pantallas anchas, la ayuda queda junto al reto
 - [x] Laboratorios con barras, rectángulo que se estira y ecuación que se despeja paso a paso (tema 1)
 - [x] Calificar en grupos, con el conteo de lo pendiente y lo calificado
-- [ ] Retos relámpago: diseño propio para celular y para proyector (por ahora solo se agrandó la pregunta)
+- [x] Retos relámpago (ADR-0017): en el celular, la pregunta ocupa toda la pantalla y «Enviar respuesta» queda siempre a la vista; podio, puesto propio y repaso al terminar. Para el aula, una ventana de proyección aparte. Estilos en `apps/web/src/en-vivo.css` (25/12/2026)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
+- [x] Revisión a 320 px de carrera, inicio, ejercicios y las 14 certificaciones con todas sus fases y retos: sin desborde, sin fórmulas cortadas, sin letra menor de 12 px y sin errores (antes de pasar a retos por partes). Se ajustaron la cabecera, los botones principales y el enlace del pie (25/12/2026)
 - [ ] Calculadora flotante que se pueda mover
 
 ### Referencias

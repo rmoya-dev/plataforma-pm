@@ -1,7 +1,7 @@
 -- Pruebas de los retos relámpago (H3). Usan la semilla ficticia de supabase/seed.sql.
 -- Dentro de una transacción now() no avanza: el reloj se simula moviendo las horas de la pregunta.
 begin;
-select plan(44);
+select plan(60);
 
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
 \set doc2  '''d0000000-0000-4000-8000-000000000002'''
@@ -59,7 +59,7 @@ reset role;
 
 select pg_temp.como(:doc1);
 set local role authenticated;
-select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 12::smallint)', :secA), '23514', null, 'el tiempo es 1, 1½ o 2 minutos');
+select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 12::smallint)', :secA), '23514', null, 'el tiempo es 1, 1½, 2 o 3 minutos');
 select lives_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 90::smallint)', :secA), 'su docente abre la sala');
 select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 60::smallint)', :secA), '23505', 'ya_hay_sala', 'una a la vez por sección');
 select throws_ok('select secreto from public.salas', '42501', null, 'el secreto de la mezcla no se lee, ni siendo docente');
@@ -90,6 +90,8 @@ set local role authenticated;
 select public.avanzar_sala(pg_temp.sala(), 0::smallint);
 select public.avanzar_sala(pg_temp.sala(), 0::smallint);
 select is(pg_temp.ver() -> 'pregunta' ->> 'numero', '1', 'un doble toque no salta dos preguntas');
+select is((pg_temp.ver() -> 'pregunta' ->> 'inicia_en')::timestamptz, now() + interval '10 seconds', 'la primera da 10 segundos para volver a la plataforma');
+select throws_ok(format('select public.sumar_tiempo(%L, 1::smallint)', pg_temp.sala()), '55000', 'pregunta_cerrada', 'en la cuenta regresiva no se suma tiempo');
 reset role;
 select pg_temp.como(:ana);
 set local role authenticated;
@@ -113,6 +115,11 @@ reset role;
 select pg_temp.como(:doc1);
 set local role authenticated;
 select throws_ok(format('select public.avanzar_sala(%L, 1::smallint)', pg_temp.sala()), '55000', 'pregunta_abierta', 'no avanza con la pregunta abierta');
+select public.sumar_tiempo(pg_temp.sala(), 1::smallint);
+select is((pg_temp.ver() -> 'pregunta' ->> 'cierra_en')::timestamptz, now() + interval '50 seconds', 'el docente suma 30 segundos');
+select public.sumar_tiempo(pg_temp.sala(), 1::smallint) from generate_series(1, 3);
+select throws_ok(format('select public.sumar_tiempo(%L, 1::smallint)', pg_temp.sala()), '55000', 'tiempo_maximo', 'hasta 2 minutos más');
+select throws_ok(format('select public.resumen_sala(%L)', pg_temp.sala()), '55000', 'sala_abierta', 'sin repaso mientras la sala sigue');
 select is(pg_temp.ver() -> 'pregunta' ->> 'respondieron', '2', 'el docente ve cuántos respondieron');
 select public.cerrar_pregunta(pg_temp.sala(), 1::smallint);
 select is((pg_temp.ver() -> 'pregunta' -> 'solucion' -> 'elegidas' ->> (pg_temp.posicion(true) - 1))::int, 2, 'al cerrarla ve qué eligieron');
@@ -121,11 +128,13 @@ reset role;
 select pg_temp.como(:ana);
 set local role authenticated;
 select is((pg_temp.ver() -> 'pregunta' -> 'solucion' ->> 'correcta')::int, pg_temp.posicion(true), 'al cerrar, el estudiante ve la correcta');
-select is(pg_temp.ver() -> 'pregunta' -> 'solucion' ->> 'mis_puntos', '8', 'a los 30 s: 6 + 2 de rapidez');
+select is(pg_temp.ver() -> 'pregunta' -> 'solucion' ->> 'mis_puntos', '9', 'a los 30 s de 90: 6 + 3 de rapidez');
 select is(pg_temp.ver() -> 'ranking' -> 0 ->> 'nombre', 'Ana P.', 'el ranking muestra nombre e inicial');
-select is(pg_temp.ver() -> 'ranking' -> 1 ->> 'puntos', '6', 'pasado el minuto no hay puntos por rapidez');
+select is(pg_temp.ver() -> 'ranking' -> 1 ->> 'puntos', '7', 'a los 70 s de 90 todavía hay 1 punto por rapidez');
 select ok(pg_temp.ver()::text !~ '@|e0000000', 'sin correos ni identificadores de nadie');
 select throws_ok(format('select public.responder_relampago(%L, 2::smallint, 1)', pg_temp.sala()), '55000', 'pregunta_cerrada', 'no se adelanta a la siguiente');
+select throws_ok(format('select public.sumar_tiempo(%L, 1::smallint)', pg_temp.sala()), '42501', 'sin_permiso', 'ni suma tiempo');
+select throws_ok(format('select public.resumen_sala(%L)', pg_temp.sala()), '55000', 'sala_abierta', 'ni ve el repaso antes de terminar');
 reset role;
 
 -- Hasta el final
@@ -138,6 +147,21 @@ do $$ begin
   end loop;
 end $$;
 select is(pg_temp.ver() ->> 'estado', 'terminada', 'después de la quinta, la sala termina');
+select is(jsonb_array_length(public.resumen_sala(pg_temp.sala()) -> 'preguntas'), 5, 'el repaso trae las cinco preguntas');
+select is(public.resumen_sala(pg_temp.sala()) -> 'preguntas' -> 0 ->> 'aciertos', '2', 'y cuántos acertaron cada una');
+reset role;
+select pg_temp.como(:ana);
+set local role authenticated;
+select is(public.resumen_sala(pg_temp.sala()) -> 'preguntas' -> 0 ->> 'acerte', 'true', 'el estudiante ve lo que acertó');
+select is(public.resumen_sala(pg_temp.sala()) -> 'preguntas' -> 1 -> 'mi_respuesta', 'null'::jsonb, 'y lo que dejó sin responder');
+select ok(public.resumen_sala(pg_temp.sala())::text !~ '@|e0000000', 'sin datos de otras personas');
+reset role;
+select pg_temp.como(:elena);
+set local role authenticated;
+select throws_ok(format('select public.resumen_sala(%L)', pg_temp.sala()), '42501', 'sin_permiso', 'quien no participó no lo ve');
+reset role;
+select pg_temp.como(:doc1);
+set local role authenticated;
 select lives_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 60::smallint)', :secA), 'y se puede abrir otra');
 select public.terminar_sala(pg_temp.sala());
 reset role;
@@ -152,7 +176,15 @@ update public.perfiles set nombres = 'MARÍA FERNANDA QUISPE MAMANI', apellidos 
 set local role authenticated;
 select is(public.mi_nombre_ranking() ->> 'listo', 'false', 'si llega todo junto, sí');
 select is(public.elegir_nombre_ranking(1, 3), 'María Q.', 'la persona señala su nombre y su apellido');
+select is(public.mi_nombre_ranking() ->> 'nombre', 'María Q.', 'y ve cómo aparece');
 select throws_ok('select public.elegir_nombre_ranking(1, 9)', '22023', 'nombre_no_valido', 'solo entre sus propias palabras');
+
+select throws_ok('select public.proponer_nombre_ranking()', '42501', null, 'la propuesta automática es interna');
+reset role;
+update public.perfiles set nombre_ranking = null where id = :ana;
+select public.proponer_nombre_ranking();
+select is((select nombre_ranking from public.perfiles where id = :ana), 'María Q.', 'si no eligió, se propone nombre y primer apellido');
+set local role authenticated;
 
 -- Aviso en vivo
 select ok(public.escucha_seccion('seccion:c0000000-0000-4000-8000-000000000001')

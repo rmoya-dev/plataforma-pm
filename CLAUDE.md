@@ -37,7 +37,7 @@ El objetivo y el alcance vigentes están en `docs/ACUERDO_PRODUCTO.md` (aprobado
 - Alternativas de los retos en **orden aleatorio**; poder **volver a ejercicios y respuestas anteriores**; **teoría y método paso a paso** en las fases difíciles.
 - Casos y problemas alineados a **Derecho y Psicología**; montos en **soles**.
 - Diseño pedagógico claro, con criterios de UX/UI: didáctico, sin sobrecargar.
-- Retos relámpago: el **tiempo por pregunta lo elige la docente** (1, 1½ o 2 minutos; la idea es analizar, no responder rápido). La **docente controla** la sala y el ritmo; los estudiantes solo participan. Calculadora flotante que se pueda mover.
+- Retos relámpago: el **tiempo por pregunta lo elige la docente** (1, 1½, 2 o 3 minutos, y puede sumar 30 segundos; la idea es analizar, no responder rápido). La **docente controla** la sala y el ritmo; los estudiantes solo participan. Calculadora flotante que se pueda mover.
 - Funciona con mala conexión: guardado diferido con reintentos; modo práctica sin conexión para actividades formativas.
 - Ranking con **nombre e inicial del apellido** (p. ej. «María Q.»), tomados de la cuenta institucional; nunca nombres completos. No se pide apodo (D18).
 - Privacidad (Ley 29733): datos mínimos (nombre, correo, avance), aviso de privacidad y consentimiento.

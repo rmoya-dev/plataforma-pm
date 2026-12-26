@@ -168,6 +168,8 @@ Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certifi
 
 Todo pasa por funciones. El docente usa `abrir_sala`, `avanzar_sala`, `cerrar_pregunta` y `terminar_sala`; el estudiante, `entrar_sala` y `responder_relampago`. `ver_sala(seccion)` arma lo que cada quien puede ver: la solución y el ranking aparecen solo con la pregunta cerrada. El canal privado `seccion:<id>` avisa que algo cambió, sin contenido.
 
+Desde el esquema v15 (ADR-0017): `sumar_tiempo` agrega 30 segundos a la pregunta abierta; `entrar_sala` propone el nombre del ranking si la persona no tiene uno; y `resumen_sala(sala)`, solo con la sala terminada, entrega las preguntas jugadas con su solución, cuántos acertaron y lo que respondió quien consulta. No incluye datos de otras personas.
+
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 
 Con datos **ficticios**: 2 docentes, 3 secciones, 6 estudiantes.

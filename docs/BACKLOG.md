@@ -108,7 +108,11 @@ Estado vivo del proyecto. Se actualiza en cada iteración (ver `docs/PLATAFORMA_
 - [x] Retos relámpago controlados por el docente: sala por sección, tiempo de 1, 1½ o 2 minutos, respuesta protegida hasta el cierre, ranking y recuperación tras perder la conexión (esquema v9, ADR-0014)
 - [x] Migrar las 7 rondas (35 preguntas) de Modelado exponencial, tema 8
 - [x] Medir con 150 estudiantes simulados en local: la pregunta aparece en menos de 0,3 s
-- [ ] La responsable confirma la ADR-0014: puntos por rapidez, sin nota, y cómo se elige el nombre del ranking
+- [x] La responsable confirma la ADR-0014, con los cambios de la ADR-0017 (25/12/2026)
+- [x] En vivo para celular y laptop: nombre automático, hasta 3 minutos, «+30 segundos», podio y repaso de lo fallado (esquema v15, ADR-0017)
+- [x] Ventana para proyectar, con código QR y enlace para el chat; el docente ve la pregunta más difícil
+- [ ] Integrar el esquema v15 después del v14 (rama de roles) y aplicarlo en el ensayo
+- [ ] Probar una ronda con la videollamada abierta en un celular real
 - [ ] Prueba de carga con 300 estudiantes en una sala y 450 en varias, fuera del equipo de desarrollo
 - [ ] Ensayo con celulares reales en el aula
 - [ ] Rondas de los demás temas, y que cada docente pueda crear las suyas
@@ -133,7 +137,7 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
-- [ ] Llevar el diseño a la sala de retos en marcha (pregunta, resultados y ranking)
+- [x] Llevar el diseño a la sala de retos en marcha: pregunta, resultados y ranking (25/12/2026)
 
 ## Prioridad acordada (24/12/2026)
 El servidor y el desarrollo avanzan **en paralelo**; ninguno bloquea al otro. Para la responsable van primero las cuentas y el aviso de privacidad, porque la primera prueba es el 18 de enero. Las certificaciones cortas se usan desde el 1 de febrero.

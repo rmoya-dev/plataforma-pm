@@ -1,0 +1,523 @@
+/* Retos relámpago: celular del estudiante, pantalla del docente y proyección. Ver docs/DISENO_VISUAL.md. */
+
+/* ---------- Ranking ---------- */
+.podio {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.podio-puesto {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  min-width: 0;
+}
+
+/* Segundo a la izquierda, primero al centro, tercero a la derecha. */
+.podio-1 {
+  grid-column: 2;
+}
+.podio-2 {
+  grid-column: 1;
+}
+.podio-3 {
+  grid-column: 3;
+}
+
+.podio-nombre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  padding-bottom: 0.35rem;
+}
+
+.podio-nombre svg {
+  color: var(--pista-borde);
+}
+
+.podio-base {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px 12px 0 0;
+  background: var(--acento-suave);
+  color: var(--tinta);
+  font-weight: 600;
+  transform-origin: bottom;
+  animation: subir 0.6s ease-out both;
+}
+
+.podio-base strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.75em;
+  line-height: 1.1;
+}
+
+.podio-1 .podio-base {
+  height: 8em;
+  background: var(--oro);
+  color: var(--sobre-oro);
+  animation-delay: 1s;
+}
+.podio-2 .podio-base {
+  height: 6em;
+  animation-delay: 0.5s;
+}
+.podio-3 .podio-base {
+  height: 4.5em;
+}
+
+.podio-yo .podio-base {
+  outline: 3px solid var(--ok);
+  outline-offset: -3px;
+}
+
+@keyframes subir {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.podio .fila-puesto {
+  grid-column: 1 / -1;
+}
+
+.fila-puesto {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--superficie-suave);
+}
+
+.fila-puesto-yo {
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+
+.fila-puesto-numero {
+  min-width: 1.25rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.fila-puesto-nombre {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Alternativas resueltas ---------- */
+.resuelta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.resuelta-barra {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--acento-suave);
+  transition: inline-size 0.6s ease-out;
+}
+
+.resuelta-correcta {
+  border: 2px solid var(--ok);
+}
+.resuelta-correcta .resuelta-barra {
+  background: var(--ok-suave);
+}
+.resuelta-mia:not(.resuelta-correcta) {
+  border: 2px solid var(--pista-borde);
+}
+
+.resuelta-texto {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.resuelta-texto small {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.resuelta-texto small svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  color: var(--ok);
+}
+
+.resuelta-conteo {
+  position: relative;
+}
+
+/* ---------- Estudiante: celular primero ---------- */
+.pagina:has(.sala-jugando) > .cabecera,
+.pagina:has(.sala-jugando) > footer {
+  display: none;
+}
+
+.sala-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sala-barra h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sala-numero {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sala-jugando .reloj {
+  margin-top: 0.75rem;
+}
+
+.sala-jugando .pregunta-viva {
+  margin: 0.75rem 0;
+}
+
+.sala-jugando .opcion {
+  min-height: 52px;
+  padding-block: 0.35rem;
+}
+
+.pista-viva summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--acento);
+}
+.pista-viva p {
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--pista-suave);
+}
+
+/* Siempre a la vista, aunque la pregunta sea larga. */
+.sala-enviar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1rem -1rem;
+  padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--superficie);
+  border-radius: 0 0 14px 14px;
+}
+.sala-enviar > p {
+  margin: 0;
+  padding-top: 0.75rem;
+}
+
+.sala-espera,
+.sala-final {
+  margin-top: 1rem;
+}
+
+.apareces {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--superficie-suave);
+}
+.apareces strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.5rem;
+}
+
+.veredicto,
+.mi-resultado {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-top: 0.75rem;
+  background: var(--pista-suave);
+}
+.veredicto strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.2rem;
+}
+.veredicto-bien {
+  background: var(--ok-suave);
+}
+.mi-resultado {
+  align-items: center;
+  background: var(--portada);
+  color: var(--sobre-portada);
+}
+.mi-resultado strong {
+  font-family: var(--letra-titulo);
+  font-size: 3.25rem;
+  line-height: 1.15;
+}
+.mensaje-final {
+  text-align: center;
+  font-weight: 600;
+}
+
+.van-adelante {
+  margin-top: 1rem;
+}
+
+.repaso {
+  border-top: 1px solid var(--borde);
+}
+.repaso summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+}
+.repaso summary svg {
+  flex: none;
+  transition: rotate 0.15s;
+}
+.repaso[open] summary svg {
+  rotate: 90deg;
+}
+.repaso p {
+  margin: 0 0 0.6rem;
+}
+
+/* ---------- Docente ---------- */
+.enlaces-sala {
+  margin: 0.75rem 0;
+}
+.enlaces-sala a.boton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.boton-con-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.por-reforzar {
+  margin-top: 1rem;
+  padding: 0.25rem 1rem;
+  border-radius: 14px;
+  background: var(--pista-suave);
+}
+
+.resultado-sala .podio {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* ---------- Laptop ---------- */
+@media (min-width: 60rem) {
+  .pagina:has(.sala-estudiante) {
+    max-width: 72rem;
+  }
+  .sala-pregunta,
+  .sala-final {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .sala-jugando {
+    padding: 1.5rem;
+    font-size: 1.1rem;
+  }
+  .sala-jugando .pregunta-viva {
+    font-size: 1.75rem;
+    line-height: 1.35;
+  }
+  .sala-enviar {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+  .sala-final .podio {
+    font-size: 1.2rem;
+  }
+}
+
+/* ---------- Proyección: se lee desde el fondo del aula ---------- */
+.proyeccion {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 3vw, 3rem);
+  font-size: clamp(1rem, 2.1vw, 2.75rem);
+  background: var(--fondo);
+}
+
+.proyeccion .nota,
+.proyeccion .aviso {
+  font-size: 0.85em;
+}
+.proyeccion h2 {
+  font-size: 1.6em;
+  margin: 0;
+}
+.proyeccion h3 {
+  font-size: 1.1em;
+  margin: 0 0 0.5em;
+}
+
+.proyeccion-barra {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: var(--tinta-suave);
+}
+.proyeccion-barra h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1em;
+}
+
+.proyeccion-centro,
+.proyeccion .cuenta {
+  margin: auto;
+  text-align: center;
+}
+.proyeccion .cuenta {
+  font-size: 1.5em;
+}
+.proyeccion .cuenta strong {
+  font-size: 6em;
+}
+
+.proyeccion-espera {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 2em;
+  align-items: center;
+}
+.proyeccion-direccion {
+  font-weight: 700;
+  color: var(--acento);
+  overflow-wrap: anywhere;
+}
+.proyeccion-conteo strong {
+  font-family: var(--letra-titulo);
+  font-size: 1.8em;
+  color: var(--acento);
+}
+
+.qr {
+  width: min(100%, 60vh);
+  justify-self: center;
+  border-radius: 14px;
+}
+.qr-fondo {
+  fill: white;
+}
+.qr-trazo {
+  fill: black;
+}
+
+.proyeccion .reloj {
+  font-size: 1.6em;
+  margin-top: 0.5em;
+}
+.proyeccion .reloj .progreso {
+  height: 0.6em;
+}
+.proyeccion .pregunta-viva {
+  font-size: 1.6em;
+  line-height: 1.3;
+  margin: 0.6em 0;
+}
+
+.proyeccion-opciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: 0.6em;
+}
+.proyeccion-opciones li {
+  padding: 0.6em 0.8em;
+  border: 2px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+.proyeccion-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+  gap: 1.5em;
+  align-items: start;
+}
+.proyeccion .van-adelante {
+  margin: 0;
+}
+
+.proyeccion-final {
+  margin: auto;
+  width: 100%;
+  max-width: 34em;
+  text-align: center;
+}
+.proyeccion-final .fila-puesto {
+  text-align: start;
+  font-size: 0.85em;
+}
+.proyeccion-final .podio-nombre {
+  font-size: 1.3em;
+}
+
+/* El cierre se celebra: fondo de la portada, en claro y en oscuro. */
+.proyeccion:has(.proyeccion-final) {
+  background: var(--portada);
+  color: var(--sobre-portada);
+}
+.proyeccion:has(.proyeccion-final) .proyeccion-barra,
+.proyeccion-final .fila-puesto-numero {
+  color: inherit;
+}
+.proyeccion-final .podio-nombre svg {
+  color: var(--oro);
+}
+.proyeccion-final .fila-puesto {
+  background: rgb(255 255 255 / 14%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podio-base {
+    animation: none;
+  }
+  .resuelta-barra,
+  .repaso summary svg {
+    transition: none;
+  }
+}

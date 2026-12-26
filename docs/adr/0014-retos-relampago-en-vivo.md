@@ -1,6 +1,6 @@
 # ADR-0014 — Retos relámpago en vivo
 
-- **Estado:** Propuesta (falta que la responsable confirme los puntos 5 y 6)
+- **Estado:** Aceptada; la ADR-0017 cambia los puntos 5 (rapidez), 6 (nombre) y 9 (tiempos)
 - **Fecha:** 2026-12-24
 - **Decide:** responsable de producto
 
