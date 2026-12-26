@@ -20,6 +20,8 @@
   --trazo-3: #1e7a4c;
   --portada: #6802c1;
   --sobre-portada: #ffffff;
+  --oro: #efb85e;
+  --sobre-oro: #412402;
   --sombra: 0 1px 2px rgb(43 4 80 / 8%), 0 8px 20px -14px rgb(43 4 80 / 30%);
   --letra-texto: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --letra-titulo: 'Sora Variable', system-ui, sans-serif;
@@ -119,7 +121,7 @@ h2 {
 
 .enlace {
   display: inline-block;
-  padding: 0.6rem 0;
+  padding: 0.65rem 0;
   color: var(--acento);
 }
 
@@ -771,39 +773,6 @@ a.boton {
 
 .alternativa-correcta {
   border: 2px solid var(--ok);
-}
-
-.alternativa-fallada {
-  border: 2px solid var(--error);
-}
-
-.conteo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.conteo progress {
-  width: 6rem;
-  height: 0.5rem;
-  accent-color: var(--acento);
-}
-
-.fila-ranking {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.fila-ranking .lista-titulo {
-  flex: 1;
-  min-width: 0;
-}
-
-.puesto {
-  min-width: 1.5rem;
-  font-weight: 700;
-  color: var(--tinta-suave);
 }
 
 .palabras {
@@ -2114,7 +2083,21 @@ form > .boton {
   height: 1.2rem;
 }
 
+@media (max-width: 22.4rem) {
+  /* Sin el logotipo, la cabecera entra en una sola fila en los celulares más angostos. */
+  .cabecera .marca {
+    display: none;
+  }
+  .cabecera .boton {
+    padding-inline: 0.4rem;
+  }
+}
+
 @media (max-width: 30rem) {
+  /* La acción principal de cada actividad, al alcance del pulgar. */
+  .actividad > .boton-principal {
+    width: 100%;
+  }
   /* Queda el ícono; el nombre lo sigue leyendo el lector de pantalla. */
   .boton-salir span {
     position: absolute;

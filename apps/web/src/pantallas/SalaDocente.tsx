@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Link, MonitorPlay } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { certificacionDeTema } from '../certificaciones.ts';
 import { seccionesDocente, type Perfil, type SeccionConConteo } from '../datos.ts';
@@ -7,21 +8,33 @@ import {
   avanzarSala,
   cargarRondas,
   cerrarPregunta,
+  enlaceProyeccion,
+  masFallada,
   momentoDe,
   seccionConSala,
   SEGUNDOS_INICIALES,
+  sumarTiempo,
   terminarSala,
   TIEMPOS,
   useReloj,
+  useResumen,
   useSala,
   type PreguntaEnVivo,
   type Ronda,
   type Sala,
 } from '../relampago.ts';
 import { Texto } from '../Texto.tsx';
-import { AlternativasResueltas, letra, Pista, Ranking, Reloj } from './RelampagoPartes.tsx';
+import {
+  AlternativasResueltas,
+  letra,
+  Pista,
+  Podio,
+  PreguntaPorReforzar,
+  Reloj,
+  VanAdelante,
+} from './RelampagoPartes.tsx';
 
-/** El docente abre la sala y marca el ritmo. Esta pantalla se puede proyectar: no adelanta la respuesta. */
+/** El docente abre la sala y marca el ritmo. Para la clase está la ventana de proyección; esta tampoco adelanta la respuesta. */
 export function SalaDocente({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [datos, setDatos] = useState<{ secciones: SeccionConConteo[]; rondas: Ronda[] } | null>(null);
   const [elegida, setElegida] = useState('');
@@ -126,7 +139,8 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
             <p>
               {sala.participantes} {sala.participantes === 1 ? 'participante' : 'participantes'}
             </p>
-            <Ranking sala={sala} />
+            <Podio sala={sala} />
+            <Reforzar key={sala.id} sb={sb} salaId={sala.id} />
           </div>
         )}
         {mensajes}
@@ -142,6 +156,7 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
   return (
     <>
       <h3>{sala.titulo}</h3>
+      <EnlacesSala seccionId={seccion.id} />
       {sala.estado === 'espera' ? (
         <>
           <p role="status">
@@ -170,6 +185,7 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
             pregunta={sala.pregunta}
             desfase={desfase}
             ocupado={ocupado}
+            onSumar={(n) => void hacer(() => sumarTiempo(sb, sala.id, n))}
             onCerrar={(n) => void hacer(() => cerrarPregunta(sb, sala.id, n))}
             onSiguiente={(n) => void hacer(() => avanzarSala(sb, sala.id, n))}
           />
@@ -191,11 +207,49 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
   );
 }
 
+/** La proyección va en otra ventana: en el aula se pasa al proyector; en la videollamada se comparte solo esa. */
+function EnlacesSala({ seccionId }: { seccionId: string }) {
+  const [copiado, setCopiado] = useState<'no' | 'si' | 'fallo'>('no');
+  const direccion = window.location.origin;
+  return (
+    <>
+      <div className="acciones enlaces-sala">
+        <a className="boton boton-con-icono" href={enlaceProyeccion(seccionId)} target="proyeccion-pm">
+          <MonitorPlay aria-hidden="true" /> Abrir para proyectar
+        </a>
+        <button
+          type="button"
+          className="boton boton-con-icono"
+          onClick={() =>
+            void navigator.clipboard.writeText(direccion).then(
+              () => setCopiado('si'),
+              () => setCopiado('fallo'),
+            )
+          }
+        >
+          <Link aria-hidden="true" /> Copiar enlace para el chat
+        </button>
+      </div>
+      <p className="nota" role="status">
+        {copiado === 'si' && 'Enlace copiado: pégalo en el chat de la clase.'}
+        {copiado === 'fallo' && `No se pudo copiar. La dirección es ${direccion}`}
+      </p>
+    </>
+  );
+}
+
+function Reforzar({ sb, salaId }: { sb: SupabaseClient; salaId: string }) {
+  const { resumen } = useResumen(sb, salaId);
+  const p = resumen && masFallada(resumen);
+  return p && <PreguntaPorReforzar p={p} participantes={resumen.participantes} />;
+}
+
 function PreguntaDocente({
   sala,
   pregunta: p,
   desfase,
   ocupado,
+  onSumar,
   onCerrar,
   onSiguiente,
 }: {
@@ -203,6 +257,7 @@ function PreguntaDocente({
   pregunta: PreguntaEnVivo;
   desfase: number;
   ocupado: boolean;
+  onSumar: (n: number) => void;
   onCerrar: (n: number) => void;
   onSiguiente: (n: number) => void;
 }) {
@@ -212,14 +267,14 @@ function PreguntaDocente({
       <p className="nota">
         Pregunta {p.numero} de {sala.total}
       </p>
-      <Reloj pregunta={p} desfase={desfase} segundos={sala.segundos} />
+      <Reloj pregunta={p} desfase={desfase} />
       <p className="pregunta-viva">
         <Texto>{p.enunciado}</Texto>
       </p>
       <Pista pregunta={p} />
       {p.solucion ? (
         <>
-          <AlternativasResueltas pregunta={p} conteo />
+          <AlternativasResueltas pregunta={p} />
           <button
             type="button"
             className="boton boton-principal boton-ancho"
@@ -228,7 +283,7 @@ function PreguntaDocente({
           >
             {p.numero === sala.total ? 'Ver resultados finales' : 'Lanzar la siguiente pregunta'}
           </button>
-          <Ranking sala={sala} />
+          <VanAdelante sala={sala} />
         </>
       ) : (
         <>
@@ -251,6 +306,14 @@ function PreguntaDocente({
             )}
           </p>
           <p className="nota">Cada estudiante ve las alternativas en otro orden: menciónalas por su texto.</p>
+          <button
+            type="button"
+            className="boton boton-ancho"
+            disabled={ocupado || momento !== 'abierta'}
+            onClick={() => onSumar(p.numero)}
+          >
+            +30 segundos
+          </button>
           <button
             type="button"
             className="boton boton-ancho"
@@ -343,7 +406,7 @@ function AbrirSala({
         </div>
       </div>
       <p className="nota">
-        Cada acierto vale 6 puntos y hasta 4 más por rapidez durante el primer minuto. No lleva nota.
+        Cada acierto vale 6 puntos y hasta 4 más por rapidez dentro del tiempo que elijas. No lleva nota.
       </p>
       <button
         type="button"

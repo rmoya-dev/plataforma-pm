@@ -11,7 +11,9 @@ import { InicioEstudiante } from './pantallas/InicioEstudiante.tsx';
 import { PanelDocente } from './pantallas/PanelDocente.tsx';
 import { Portada } from './pantallas/Portada.tsx';
 import { Privacidad, RUTA_PRIVACIDAD } from './pantallas/Privacidad.tsx';
+import { Proyeccion } from './pantallas/Proyeccion.tsx';
 import { SinMatricula } from './pantallas/SinMatricula.tsx';
+import { RUTA_PROYECCION } from './relampago.ts';
 import { useSesion } from './sesion.ts';
 import { consultarServidor, supabase, type EstadoServidor } from './supabase.ts';
 
@@ -21,7 +23,10 @@ const ETIQUETA_TAMANO: Record<Tamano, string> = { normal: 'Aa', grande: 'Aa+', '
 const CLAVE_TAMANO = 'pm-tamano-letra';
 
 /** El aviso se ve sin iniciar sesión y aunque el servidor no responda. */
-const EN_PRIVACIDAD = window.location.pathname.replace(/\/+$/, '') === RUTA_PRIVACIDAD;
+const RUTA = window.location.pathname.replace(/\/+$/, '');
+const EN_PRIVACIDAD = RUTA === RUTA_PRIVACIDAD;
+/** Ventana aparte para proyectar; el servidor decide quién puede ver la sala. */
+const SECCION_PROYECTADA = RUTA === RUTA_PROYECCION ? new URLSearchParams(window.location.search).get('seccion') : null;
 
 function leerTamano(): Tamano {
   try {
@@ -72,6 +77,8 @@ export function App() {
   const siguiente = () => setTamano(TAMANOS[(TAMANOS.indexOf(tamano) + 1) % TAMANOS.length] ?? 'normal');
   const ok = estado?.tipo === 'conectado' && estado.version === VERSION_ESQUEMA_REQUERIDA;
   const salir = () => void supabase?.auth.signOut();
+
+  if (SECCION_PROYECTADA && supabase && sesion) return <Proyeccion sb={supabase} seccionId={SECCION_PROYECTADA} />;
 
   return (
     <div className="pagina">

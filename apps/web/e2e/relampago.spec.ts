@@ -32,6 +32,13 @@ const responder = async (page: Page, texto: string) => {
   await expect(page.getByText('Respuesta enviada.')).toBeVisible();
 };
 
+/** Capturas para revisar el diseño a ojo: solo si se pide con FOTOS=carpeta. */
+const foto = async (page: Page, nombre: string) => {
+  if (!process.env.FOTOS) return;
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: `${process.env.FOTOS}/${test.info().project.name}-${nombre}.png` });
+};
+
 test.describe('retos relámpago en vivo (H3)', () => {
   test.skip(!HAY_SERVIDOR && !process.env.CI, 'Necesita Supabase local y E2E_SUPABASE_SECRET_KEY en .env');
 
@@ -69,37 +76,73 @@ test.describe('retos relámpago en vivo (H3)', () => {
       await page.getByRole('button', { name: 'Abrir la sala' }).click();
       await expect(page.getByText('0 de 2 estudiantes en la sala.')).toBeVisible();
 
-      // La estudiante recibe el aviso, señala su apellido y entra.
+      // La proyección se abre en otra ventana y muestra cómo entrar.
+      const abre = page.waitForEvent('popup');
+      await page.getByRole('link', { name: 'Abrir para proyectar' }).click();
+      const proyector = await abre;
+      const erroresProyector = vigilarErrores(proyector);
+      await expect(proyector.getByRole('img', { name: 'Código QR para entrar' })).toBeVisible();
+      await expect(proyector.getByText('0 estudiantes listos')).toBeVisible();
+      await revisarPagina(proyector);
+      await foto(proyector, 'proyector-1-espera');
+
+      // La estudiante entra sin llenar nada: su nombre ya está propuesto y puede corregirlo.
       await p1.getByRole('button', { name: 'Entrar a la sala' }).click();
-      await expect(p1.getByText('Aparecerás como Rosa Q.')).toBeVisible();
-      await revisarPagina(p1);
-      await p1.getByRole('button', { name: 'Confirmar nombre' }).click();
       await expect(p1.getByText('Ya estás en la sala.')).toBeVisible();
+      await expect(p1.getByText('Rosa Q.')).toBeVisible();
+      await foto(p1, 'estudiante-1-espera');
+      await p1.getByRole('button', { name: 'Cambiar', exact: true }).click();
+      await p1.getByRole('group', { name: 'Tu nombre' }).getByText('Maria').click();
+      await expect(p1.getByText('Aparecerás como Maria Q.')).toBeVisible();
+      await revisarPagina(p1);
+      await p1.getByRole('button', { name: 'Guardar' }).click();
+      await expect(p1.getByText('Maria Q.')).toBeVisible();
       await ingresar(p2, luis.correo);
       await p2.getByRole('button', { name: 'Entrar a la sala' }).click();
-      await p2.getByRole('button', { name: 'Confirmar nombre' }).click();
       await expect(p2.getByText('Ya estás en la sala.')).toBeVisible();
       await expect(page.getByText('2 de 2 estudiantes en la sala.')).toBeVisible();
 
       // Pregunta 1: nadie ve la solución hasta que la docente cierra.
       await page.getByRole('button', { name: 'Lanzar la primera pregunta' }).click();
-      await expect(p1.getByText('Pista:')).toBeVisible();
+      const enviar = p1.getByRole('button', { name: 'Enviar respuesta' });
+      await expect(enviar).toBeInViewport({ timeout: 15_000 });
+      await foto(p1, 'estudiante-2-pregunta');
+      await p1.getByText('Ver pista').click();
+      await expect(p1.getByText('Compara la base')).toBeVisible();
+      await expect(enviar, 'el botón sigue a la vista con la pista abierta').toBeInViewport();
       await expect(page.getByText('Pista:')).toBeVisible();
+      await expect(proyector.getByText('Pista:')).toBeVisible();
       await responder(p1, 'Crece');
       await responder(p2, 'Decrece');
       await expect(page.getByText('Respondieron 2 de 2.')).toBeVisible();
       await expect(p1.getByText('Por qué:')).toHaveCount(0);
       await expect(page.getByText('Por qué:')).toHaveCount(0);
+      await expect(proyector.getByText('Respondieron 2 de 2')).toBeVisible();
+      await expect(proyector.getByText('Por qué:')).toHaveCount(0);
+      await revisarPagina(proyector);
+      await foto(proyector, 'proyector-2-pregunta');
+      const reloj = page.getByRole('timer');
+      const segundos = async () => {
+        const [m, s] = ((await reloj.textContent()) ?? '0:0').split(':').map(Number);
+        return (m ?? 0) * 60 + (s ?? 0);
+      };
+      await foto(page, 'docente-1-pregunta');
+      await page.getByRole('button', { name: '+30 segundos' }).click();
+      await expect.poll(segundos, { message: 'el docente suma tiempo' }).toBeGreaterThan(90);
       await revisarPagina(p1);
       await revisarPagina(page);
       await page.getByRole('button', { name: 'Cerrar la pregunta y ver la respuesta' }).click();
       await expect(p1.getByText(/¡Correcto! \+(9|10) puntos/)).toBeVisible();
       await expect(p1.getByText('Por qué:')).toBeVisible();
       await expect(p2.getByText('Esta vez no.')).toBeVisible();
-      await expect(page.getByRole('list', { name: 'Ranking' }).getByRole('listitem').first()).toContainText('Rosa Q.');
+      await expect(page.getByRole('list', { name: 'Ranking' }).getByRole('listitem').first()).toContainText('Maria Q.');
       await expect(page.getByText('QUISPE')).toHaveCount(0);
       await revisarPagina(page);
       await revisarPagina(p1);
+      await expect(proyector.getByText('Van adelante')).toBeVisible();
+      await revisarPagina(proyector);
+      await foto(proyector, 'proyector-3-solucion');
+      await foto(p1, 'estudiante-3-solucion');
 
       // Pregunta 2: Luis se queda sin señal, vuelve y alcanza a responder.
       await contextos[1]?.setOffline(true);
@@ -120,7 +163,16 @@ test.describe('retos relámpago en vivo (H3)', () => {
       await page.getByRole('button', { name: 'Terminar la sala' }).click();
       await expect(p1.getByText('¡Ronda terminada!')).toBeVisible();
       await expect(p1.getByRole('list', { name: 'Ranking' }).getByRole('listitem')).toHaveCount(2);
+      await p1.getByRole('region', { name: 'Repaso' }).locator('summary').first().click();
+      await expect(p1.getByText('Tu respuesta:')).toBeVisible();
       await revisarPagina(p1);
+      await expect(page.getByRole('region', { name: 'La pregunta más difícil' })).toContainText('acertaron 1 de 2');
+      await revisarPagina(page);
+      await expect(proyector.getByText('50 % de aciertos')).toBeVisible();
+      await revisarPagina(proyector);
+      await foto(proyector, 'proyector-4-final');
+      await foto(p1, 'estudiante-4-final');
+      await foto(page, 'docente-2-final');
 
       // Otra sala: la estudiante puede no entrar y seguir con sus temas.
       await page.getByRole('button', { name: 'Abrir la sala' }).click();
@@ -134,6 +186,7 @@ test.describe('retos relámpago en vivo (H3)', () => {
       expect(avisos.join(' '), 'el canal no lleva contenido').not.toMatch(/Crece|correcta/);
       expect(errores).toEqual([]);
       expect(erroresAlumna).toEqual([]);
+      expect(erroresProyector).toEqual([]);
     } finally {
       await Promise.all(contextos.map((c) => c.close()));
       await borrarDocente(docente);

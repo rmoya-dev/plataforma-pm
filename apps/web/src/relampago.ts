@@ -53,12 +53,14 @@ export const TIEMPOS = [
   { segundos: 60, texto: '1 minuto' },
   { segundos: 90, texto: '1½ minutos' },
   { segundos: 120, texto: '2 minutos' },
+  { segundos: 180, texto: '3 minutos' },
 ] as const;
 
 const MENSAJES: Record<string, string> = {
   ya_hay_sala: 'Esta sección ya tiene una sala abierta.',
   pregunta_abierta: 'La pregunta sigue abierta. Ciérrala antes de pasar a la siguiente.',
   pregunta_cerrada: 'La pregunta ya cerró y tu respuesta no llegó a tiempo.',
+  tiempo_maximo: 'Ya agregaste el máximo: 2 minutos más por pregunta.',
   sala_cerrada: 'La sala ya terminó.',
   sin_permiso: 'No tienes permiso para esta sala.',
   sin_consentimiento: 'Primero debes aceptar el aviso de privacidad.',
@@ -82,6 +84,8 @@ export const avanzarSala = (sb: SupabaseClient, salaId: string, desde: number) =
   llamar(sb, 'avanzar_sala', { p_sala: salaId, p_desde: desde });
 export const cerrarPregunta = (sb: SupabaseClient, salaId: string, pregunta: number) =>
   llamar(sb, 'cerrar_pregunta', { p_sala: salaId, p_pregunta: pregunta });
+export const sumarTiempo = (sb: SupabaseClient, salaId: string, pregunta: number) =>
+  llamar(sb, 'sumar_tiempo', { p_sala: salaId, p_pregunta: pregunta });
 export const terminarSala = (sb: SupabaseClient, salaId: string) => llamar(sb, 'terminar_sala', { p_sala: salaId });
 export const entrarSala = (sb: SupabaseClient, salaId: string) => llamar(sb, 'entrar_sala', { p_sala: salaId });
 export const responder = (sb: SupabaseClient, salaId: string, pregunta: number, opcion: number) =>
@@ -89,12 +93,80 @@ export const responder = (sb: SupabaseClient, salaId: string, pregunta: number, 
 
 export interface NombreRanking {
   palabras: string[];
-  listo: boolean;
+  /** Cómo aparece ahora, por ejemplo «María Q.». */
+  nombre: string;
 }
 export const miNombreRanking = async (sb: SupabaseClient) =>
   (await llamar(sb, 'mi_nombre_ranking', {})) as NombreRanking;
 export const elegirNombreRanking = (sb: SupabaseClient, nombre: number, apellido: number) =>
   llamar(sb, 'elegir_nombre_ranking', { p_nombre: nombre, p_apellido: apellido });
+
+// ---------------------------------------------------------------- Repaso
+
+export interface PreguntaJugada {
+  numero: number;
+  enunciado: string;
+  pista: string | null;
+  correcta: string;
+  explicacion: string;
+  /** Cuántos participantes acertaron. */
+  aciertos: number;
+  mi_respuesta: string | null;
+  acerte: boolean;
+}
+
+export interface Resumen {
+  participantes: number;
+  preguntas: PreguntaJugada[];
+}
+
+export const resumenSala = async (sb: SupabaseClient, salaId: string) =>
+  (await llamar(sb, 'resumen_sala', { p_sala: salaId })) as Resumen;
+
+/** El repaso no cambia cuando la sala terminó: se pide una sola vez. */
+export function useResumen(sb: SupabaseClient, salaId: string): { resumen: Resumen | null; error: boolean } {
+  const [estado, setEstado] = useState<{ resumen: Resumen | null; error: boolean }>({ resumen: null, error: false });
+  useEffect(() => {
+    let vivo = true;
+    resumenSala(sb, salaId).then(
+      (resumen) => vivo && setEstado({ resumen, error: false }),
+      () => vivo && setEstado({ resumen: null, error: true }),
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [sb, salaId]);
+  return estado;
+}
+
+/** La pregunta con menos aciertos; `null` si todos acertaron todas o nadie participó. */
+export function masFallada(r: Resumen): PreguntaJugada | null {
+  const peor = r.preguntas.reduce<PreguntaJugada | null>((m, p) => (!m || p.aciertos < m.aciertos ? p : m), null);
+  return peor && peor.aciertos < r.participantes ? peor : null;
+}
+
+/** Porcentaje de aciertos de toda la sala; quien no respondió cuenta como no acertado. */
+export function porcentajeAciertos(r: Resumen): number {
+  const posibles = r.participantes * r.preguntas.length;
+  return posibles === 0 ? 0 : Math.round((100 * r.preguntas.reduce((n, p) => n + p.aciertos, 0)) / posibles);
+}
+
+/** Un mensaje que reconoce el avance, no solo el primer puesto. */
+export function mensajeFinal(sala: Pick<Sala, 'yo' | 'ranking'>): string {
+  const { yo, ranking } = sala;
+  if (!yo) return '';
+  if (yo.puntos === 0) return 'Repasa las preguntas de abajo: la próxima ronda empieza de cero.';
+  if (yo.puesto === 1) return '¡Primer puesto!';
+  if (yo.puesto <= 3) return '¡Estás en el podio!';
+  const falta = (ranking[2]?.puntos ?? yo.puntos) - yo.puntos;
+  if (falta === 0) return 'Empataste en puntos con el podio: solo te ganó la rapidez.';
+  return `Estás a ${falta} ${falta === 1 ? 'punto' : 'puntos'} del podio.`;
+}
+
+// ---------------------------------------------------------------- Proyección
+
+export const RUTA_PROYECCION = '/proyectar';
+export const enlaceProyeccion = (seccionId: string) => `${RUTA_PROYECCION}?seccion=${encodeURIComponent(seccionId)}`;
 
 /** Lo más común: «nombre apellido», «nombre apellido apellido» o «nombre nombre apellido apellido». Desde 1. */
 export function apellidoProbable(palabras: readonly string[]): number {
