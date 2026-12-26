@@ -4,6 +4,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarTema,
   HAY_SERVIDOR,
   ingresar,
   matricular,
@@ -63,6 +64,7 @@ test.describe('avance en clase (H6)', () => {
         .click();
       const lucia = filas.filter({ hasText: 'Lucía Prueba Moodle' });
       await expect(lucia).toContainText('Sin entrar', { timeout: 15_000 });
+      await desplegarTema(vista, 8);
       await vista.getByRole('button', { name: /^Empezar certificación/ }).click();
       await expect(lucia).toContainText('Fase 1, Explora · 0 de 9 retos', { timeout: 15_000 });
       await verParte(vista, 'Tu reto');

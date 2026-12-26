@@ -18,6 +18,7 @@ Guía viva de cómo se ve y se usa la plataforma, con avances y pendientes. Las 
 |---|---|
 | Color principal | Morado `#6802c1`; en oscuro, `#c89bfa` |
 | Acierto, pista, error | Verde, ámbar y rojo ladrillo |
+| Estado de un tema | Verde con visto: completo. Ámbar con círculo: pendiente. Gris con candado: nada que hacer |
 | Asíntota y otras rectas de referencia | Ámbar, siempre punteadas |
 | Segunda y tercera línea de una gráfica | Azul verdoso y verde, con su nombre en la leyenda |
 | Títulos y texto | Sora y Plus Jakarta Sans |
@@ -56,6 +57,8 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Calificar: la foto junto al formulario de la nota en pantallas anchas. Notas, Ejercicios, Certificaciones y En vivo aprovechan el ancho
 - [x] «Lo siguiente» en el inicio del estudiante: lo que cierra antes; si empata, la certificación y el orden del curso
 - [x] Inicio del estudiante en pestañas: «Mis temas», «Mis notas» y «Constancias»
+- [x] «Mis temas» no crece con el curso: una unidad a la vez y cada tema en una línea que se despliega. «Lo siguiente» es la única acción destacada, y lo terminado no muestra acciones pendientes (26/12/2026)
+- [ ] Probar el inicio del estudiante en un iPhone real
 - [x] Reto por partes: en el celular se ve una a la vez; en pantallas anchas, la ayuda queda junto al reto
 - [x] Laboratorios con barras, rectángulo que se estira y ecuación que se despeja paso a paso (tema 1)
 - [x] Calificar en grupos, con el conteo de lo pendiente y lo calificado

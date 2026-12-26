@@ -4,6 +4,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarTema,
   HAY_SERVIDOR,
   ingresar,
   matricular,
@@ -95,6 +96,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
         .getByRole('button')
         .filter({ hasText: /Guardar|Continuar|Confirmar/ })
         .click();
+      await desplegarTema(vista, 1, 'Pendiente');
       await vista.getByRole('button', { name: /^Ver ejercicios de/ }).click();
       const mapa = vista.getByRole('navigation', { name: 'Ejercicios del tema' });
       const item = vista.getByRole('article', { name: titulo });
@@ -221,8 +223,7 @@ test.describe('entregas con foto y calificación (H5)', () => {
         }),
       });
       await vista.reload();
-      await vista.getByText('Temas cerrados (1)').click();
-      await expect(vista.getByText('Tutor PM (tareas): cerrado')).toBeVisible();
+      await desplegarTema(vista, 1, 'Cerrado');
       await expect(vista.getByRole('button', { name: /^Ver ejercicios de/ })).toHaveCount(0);
       await vista.getByRole('button', { name: 'Mis notas', exact: true }).click();
       const mia = vista

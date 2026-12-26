@@ -8,11 +8,6 @@ export const NOMBRE_MODALIDAD: Record<Modalidad, string> = {
   semipresencial: 'Semipresencial (8 semanas)',
 };
 
-export const NOMBRE_ACTIVIDAD: Record<Actividad, string> = {
-  tutor: 'Tutor PM (tareas)',
-  certificacion: 'Certificación (en clase)',
-};
-
 export const NOMBRE_UNIDAD: Record<number, string> = {
   1: 'Ecuaciones lineales y cuadráticas',
   2: 'Sistemas de ecuaciones lineales',

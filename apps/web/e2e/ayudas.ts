@@ -153,3 +153,13 @@ export async function verParte(page: Page, nombre: 'Aprende' | 'Laboratorio' | '
   const boton = page.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
   if (nombre !== 'Tu reto' || (await boton.count()) > 0) await boton.click();
 }
+
+/** En el inicio del estudiante, cada tema es una línea con su estado y se despliega al tocarla. */
+export async function desplegarTema(page: Page, numero: number, estado = ''): Promise<void> {
+  const tema = page
+    .getByRole('region', { name: /^Temas de/ })
+    .locator('summary')
+    .filter({ hasText: new RegExp(`^${numero}\\. `) });
+  await expect(tema).toContainText(estado);
+  await tema.click();
+}
