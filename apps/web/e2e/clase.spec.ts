@@ -9,6 +9,7 @@ import {
   matricular,
   revisarPagina,
   servidor,
+  verParte,
   vigilarErrores,
 } from './ayudas.ts';
 
@@ -64,11 +65,13 @@ test.describe('avance en clase (H6)', () => {
       await expect(lucia).toContainText('Sin entrar', { timeout: 15_000 });
       await vista.getByRole('button', { name: /^Empezar certificación/ }).click();
       await expect(lucia).toContainText('Fase 1, Explora · 0 de 9 retos', { timeout: 15_000 });
+      await verParte(vista, 'Tu reto');
       await vista
         .getByRole('group', { name: 'Alternativas' })
         .getByRole('button')
         .filter({ hasText: /^Crece/ })
         .click();
+      await vista.getByRole('button', { name: 'Comprobar' }).click();
       await expect(lucia).toContainText('1 de 9 retos', { timeout: 15_000 });
       await expect(lucia).toContainText('Última actividad: hace un momento');
       await expect(grupos).toContainText('En curso (1)');
