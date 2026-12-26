@@ -133,9 +133,24 @@ test.describe('banco de ejercicios (H5)', () => {
       await expect(page.getByRole('alert')).toContainText('Falta el título.');
       await page.getByLabel('Título').fill('Agregado a mano');
       await expect(page.getByRole('alert')).toHaveCount(0);
-      await page.getByLabel('Enunciado').fill('Resuelve $x^2 = 9$');
-      await page.getByLabel('Preguntas (una por línea)').fill('a) Una\nb) Otra');
+      // Los botones escriben la fórmula, con sus signos $, y dejan elegido el ejemplo para reemplazarlo.
+      const enunciado = page.getByLabel('Enunciado');
+      await enunciado.fill('Resuelve ');
+      await page.getByRole('button', { name: 'Fracción' }).click();
+      await expect(enunciado).toBeFocused();
+      await page.keyboard.type('x');
+      await expect(enunciado).toHaveValue('Resuelve $\\frac{x}{b}$');
       await expect(page.getByRole('region', { name: 'Vista previa' }).locator('.katex')).toBeVisible();
+      await revisarPagina(page);
+      // Guardar sin preguntas lleva al paso donde faltan.
+      await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
+      await expect(page.getByRole('alert')).toContainText('Falta al menos una pregunta.');
+      await page.getByLabel('Preguntas (una por línea)').fill('a) Una\nb) Otra');
+      await revisarPagina(page);
+      await page.getByRole('button', { name: 'Siguiente' }).click();
+      await page.getByLabel('Interpretación').fill('Vale ');
+      await page.getByRole('button', { name: 'Potencia' }).click();
+      await expect(page.getByLabel('Interpretación')).toHaveValue('Vale $x^{2}$');
       await expect(page.getByText('¿Dónde se guarda?')).toHaveCount(0);
       await revisarPagina(page);
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
@@ -193,6 +208,29 @@ test.describe('banco de ejercicios (H5)', () => {
       await expect(visibles).toBeVisible();
       await expect(visibles).not.toContainText('Variante');
       await expect(visibles).toContainText('Agregado a mano');
+
+      // Varios a la vez: se eliminan solo los propios.
+      await page.getByRole('button', { name: 'Seleccionar varios' }).click();
+      await visibles.getByRole('checkbox', { name: 'Agregado a mano' }).check();
+      await visibles.getByRole('checkbox', { name: 'Pegado uno' }).check();
+      await visibles.getByRole('checkbox', { name: titulo }).check();
+      await expect(page.getByText('3 seleccionados')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Ocultar (3)' })).toBeVisible();
+      await revisarPagina(page);
+      let avisoVarios = '';
+      page.once('dialog', (d) => {
+        avisoVarios = d.message();
+        void d.accept();
+      });
+      await page.getByRole('button', { name: 'Eliminar (2)' }).click();
+      await expect(page.getByText('Se eliminaron 2 ejercicios.')).toBeVisible();
+      expect(avisoVarios).toContain('1 no se eliminará');
+      await expect(visibles).not.toContainText('Agregado a mano');
+      await expect(visibles).toContainText(titulo);
+      await page.getByRole('button', { name: 'Seleccionar varios' }).click();
+      await visibles.getByRole('checkbox', { name: titulo }).check();
+      await page.getByRole('button', { name: 'Ocultar (1)' }).click();
+      await expect(ocultos).toContainText(titulo);
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -234,6 +272,57 @@ test.describe('banco de ejercicios (H5)', () => {
       const visibles = page.getByRole('list', { name: 'Ejercicios visibles' });
       await expect(visibles).toContainText('Creado uno');
       await expect(visibles).not.toContainText('Creado dos');
+
+      // Pegar lo mismo otra vez avisa que ya está, sin impedirlo.
+      await page.getByRole('button', { name: 'Pegar varios' }).click();
+      await page.getByLabel('Ejercicios', { exact: true }).fill(RESPUESTA_IA);
+      await page.getByRole('button', { name: 'Revisar' }).click();
+      await expect(porRevisar.getByRole('listitem').filter({ hasText: 'Puede estar repetido' })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: 'Guardar 2 ejercicios' })).toBeVisible();
+      await revisarPagina(page);
+      expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
+    }
+  });
+
+  test('la lista muestra las entregas y avisa antes de eliminar', async ({ page }) => {
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    try {
+      const comun = { tema: 14, enunciado: 'Caso ficticio', preguntas: ['a) Una'] };
+      const [ej] = (await servidor('/rest/v1/ejercicios', {
+        method: 'POST',
+        body: JSON.stringify({ ...comun, docente_id: docente.id, titulo: 'Con entrega' }),
+      })) as { id: string }[];
+      const [seccion] = (await servidor(`/rest/v1/secciones?docente_id=eq.${docente.id}&select=id`)) as {
+        id: string;
+      }[];
+      await servidor('/rest/v1/entregas', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...comun,
+          titulo: 'Con entrega',
+          ejercicio_id: ej?.id,
+          seccion_id: seccion?.id,
+          estudiante_id: docente.id,
+          fotos: ['ficticia.jpg'],
+        }),
+      });
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByRole('button', { name: 'Ejercicios', exact: true }).click();
+      await page.getByLabel('Tema', { exact: true }).selectOption('14');
+      const fila = page.locator('.banco-lista').getByRole('button', { name: 'Con entrega' });
+      await expect(fila).toContainText('1 entrega');
+      await fila.click();
+      let aviso = '';
+      page.once('dialog', (d) => {
+        aviso = d.message();
+        void d.dismiss();
+      });
+      await page.getByRole('article').getByRole('button', { name: 'Eliminar' }).click();
+      await expect.poll(() => aviso).toContain('Ya tiene 1 entrega, que se conserva');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -251,6 +340,7 @@ test.describe('banco de ejercicios (H5)', () => {
       await page.getByRole('button', { name: 'Agregar ejercicio' }).click();
       await page.getByLabel('Título').fill(titulo);
       await page.getByLabel('Enunciado').fill('Caso ficticio');
+      await page.getByRole('button', { name: 'Siguiente' }).click();
       await page.getByLabel('Preguntas (una por línea)').fill('a) Una');
       await page.getByRole('radio', { name: 'En el banco base, para todos los docentes' }).check();
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();

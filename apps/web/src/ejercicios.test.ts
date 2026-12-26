@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   avisoDeEliminar,
+  avisoDeEliminarVarios,
+  buscarRepetidos,
   origenDe,
   avisosDeFormulas,
   CLAVE_VACIA,
@@ -224,4 +226,31 @@ describe('avisosDeFormulas', () => {
     expect(avisosDeFormulas(['x^2'])).toHaveLength(1);
     expect(avisosDeFormulas(['cuesta $5'])).toHaveLength(1);
   });
+});
+
+describe('buscarRepetidos', () => {
+  const con = (titulo: string, enunciado: string): ContenidoEjercicio => ({ ...EJEMPLO, titulo, enunciado });
+  const LARGO = 'Un estudio jurídico atiende 40 casos por mes y cada uno cuesta 120 soles en trámites';
+
+  it('avisa por el título o por un enunciado casi igual, en el banco o en lo recién pegado', () => {
+    const banco = [con('Costos del estudio', LARGO)];
+    const nuevos = [
+      con('COSTOS DEL ESTUDIO.', 'Otro caso'),
+      con('Nuevo', `${LARGO}.`),
+      con('Distinto', 'Una psicóloga registra la ansiedad de su paciente'),
+      con('Distinto', 'Tercer texto sin relación'),
+    ];
+    expect(buscarRepetidos(nuevos, banco)).toEqual(['Costos del estudio', 'Costos del estudio', null, 'Distinto']);
+  });
+
+  it('no confunde ejercicios sin título ni enunciado', () => {
+    expect(buscarRepetidos([con('', ''), con('', '')], [])).toEqual([null, null]);
+  });
+});
+
+it('al eliminar varios avisa las entregas y lo que no se borrará', () => {
+  expect(avisoDeEliminarVarios(2, 0, 0)).not.toMatch(/entregas|agregaste/);
+  const t = avisoDeEliminarVarios(3, 1, 2);
+  expect(t).toContain('1 ya tiene entregas');
+  expect(t).toContain('2 no se eliminarán');
 });

@@ -1812,6 +1812,58 @@ form > .boton {
 .banco-detalle {
   min-width: 0;
 }
+.banco-elegir {
+  margin-bottom: 0.6rem;
+}
+.banco-seleccion {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.banco-fila-elegir {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.banco-fila-elegir input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+}
+
+/* Editor de ejercicios por pasos */
+.pasos-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+.pasos-editor [aria-current='step'] {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+  color: var(--acento);
+  font-weight: 600;
+}
+.editor-campos,
+.editor-previa {
+  min-width: 0;
+}
+.editor-previa {
+  margin-top: 1rem;
+}
+.barra-formulas {
+  margin-top: 0.75rem;
+}
+.barra-formulas-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
 .banco-detalle .procedencia {
   margin-bottom: 0.6rem;
 }
@@ -2309,6 +2361,19 @@ form > .boton {
   }
   .banco-volver {
     display: none;
+  }
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .editor-previa {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    margin-top: 0;
+    overflow-y: auto;
   }
   .banco-fila[aria-current='true'] {
     background: var(--acento-suave);

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   avisosDeFormulas,
+  buscarRepetidos,
   leerEjerciciosPegados,
   NOMBRE_DIFICULTAD,
   nombreCarreraEjercicio,
@@ -42,6 +43,7 @@ export function PegarEjercicios({
   temas,
   temaInicial,
   conIA,
+  existentes,
   esAdmin,
   onGuardar,
   onTerminar,
@@ -51,6 +53,8 @@ export function PegarEjercicios({
   temaInicial: number;
   /** Muestra antes el paso para preparar el prompt. */
   conIA: boolean;
+  /** Lo que ya está en el banco, para avisar si algo se repite. */
+  existentes: readonly ContenidoEjercicio[];
   esAdmin: boolean;
   onGuardar: (lista: ContenidoEjercicio[], enBase: boolean) => Promise<void>;
   onTerminar: (guardados: number, enBase: boolean) => void;
@@ -64,6 +68,15 @@ export function PegarEjercicios({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const [yaGuardados, setYaGuardados] = useState<ContenidoEjercicio[]>([]);
+  const repetidos = useMemo(
+    () =>
+      buscarRepetidos(
+        (items ?? []).map((e) => e.contenido),
+        [...existentes, ...yaGuardados],
+      ),
+    [items, existentes, yaGuardados],
+  );
   const revisando = items !== null;
 
   // Al pasar a la revisión o volver de corregir, la lista empieza a la vista.
@@ -103,6 +116,7 @@ export function PegarEjercicios({
       return;
     }
     setGuardados(total);
+    setYaGuardados((previos) => [...previos, ...listos.map((e) => e.contenido)]);
     setItems(pendientes);
     // Lo ya guardado no debe poder pegarse otra vez por accidente.
     setTexto('');
@@ -216,6 +230,7 @@ export function PegarEjercicios({
                 key={e.id}
                 item={e}
                 numero={i + 1}
+                repetido={repetidos[i] ?? null}
                 tema={temas.find((t) => t.numero === e.contenido.tema)}
                 ocupado={guardando}
                 onCorregir={() => setCorrigiendo(e.id)}
@@ -266,6 +281,7 @@ export function PegarEjercicios({
 function Revision({
   item: { contenido: e, motivos },
   numero,
+  repetido,
   tema,
   ocupado,
   onCorregir,
@@ -273,6 +289,8 @@ function Revision({
 }: {
   item: Item;
   numero: number;
+  /** Título del ejercicio al que se parece demasiado. */
+  repetido: string | null;
   tema: Tema | undefined;
   ocupado: boolean;
   onCorregir: () => void;
@@ -304,6 +322,11 @@ function Revision({
           {a}
         </p>
       ))}
+      {repetido !== null && (
+        <p className="aviso aviso-pista">
+          Puede estar repetido: se parece a «<Texto>{repetido}</Texto>». Si es otra variante, guárdalo sin problema.
+        </p>
+      )}
       <div className="acciones">
         <button
           type="button"
