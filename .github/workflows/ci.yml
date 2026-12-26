@@ -38,6 +38,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.2.0
+      # Están en el rango que Linux da a cualquier conexión: sin reservarlos, a veces otro proceso los ocupa.
+      - name: Reservar los puertos de Supabase
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55620-55629
       - name: Levantar solo la base de datos local (aplica migraciones y semilla)
         run: supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Pruebas pgTAP
@@ -57,6 +60,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.2.0
+      # Están en el rango que Linux da a cualquier conexión: sin reservarlos, a veces otro proceso los ocupa.
+      - name: Reservar los puertos de Supabase
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55620-55629
       - name: Levantar Supabase local (base, Auth, API, fotos y Mailpit)
         run: supabase start -x imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Escribir .env con los valores de Supabase local

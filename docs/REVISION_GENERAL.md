@@ -26,6 +26,7 @@ No se probó: celulares reales, 300 estudiantes a la vez, ni las cuentas de estu
 - **Montos partidos en dos renglones** en celulares angostos («S/ 1» y debajo «000»).
 - **Avisos en ámbar con poco contraste** en modo claro.
 - **Cuatro alertas de seguridad** en herramientas de desarrollo (`cross-spawn` y `minimatch`).
+- **Comprobaciones de GitHub:** a veces fallaban al arrancar porque otro proceso ocupaba el puerto de la base de datos. Ahora los puertos se reservan antes.
 - **Pantalla de carrera:** decía que servía para el duelo por equipos, que no existe. Ahora dice para qué se usa: mostrar los ejercicios que corresponden.
 
 ## 3. Conviene mejorar
