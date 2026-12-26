@@ -87,6 +87,7 @@ test.describe('avance y notas (H5)', () => {
       const suya = await otro.newPage();
       const erroresSuyos = vigilarErrores(suya);
       await ingresar(suya, correo);
+      await suya.getByRole('button', { name: 'Mis notas', exact: true }).click();
       const avance = suya.getByRole('list', { name: 'Mi avance por unidad' }).getByRole('listitem');
       await expect(avance).toHaveCount(1);
       await expect(avance).toContainText('Avance 50 % (2 de 4 ejercicios)');

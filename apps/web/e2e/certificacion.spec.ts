@@ -18,10 +18,23 @@ import {
 const marcador = (page: Page) => page.getByTestId('marcador');
 const alternativa = (page: Page, texto: RegExp) =>
   page.getByRole('group', { name: 'Alternativas' }).getByRole('button', { disabled: false }).filter({ hasText: texto });
-const siguiente = (page: Page) => page.getByRole('button', { name: 'Siguiente reto' }).click();
+const responder = async (page: Page, texto: RegExp) => {
+  await alternativa(page, texto).click();
+  await page.getByRole('button', { name: 'Comprobar' }).click();
+};
+/** En el celular se ve una parte a la vez; en pantallas anchas, el reto está siempre a la vista. */
+async function verParte(page: Page, nombre: 'Aprende' | 'Laboratorio' | 'Tu reto') {
+  const boton = page.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
+  if (nombre !== 'Tu reto' || (await boton.count()) > 0) await boton.click();
+}
+const siguiente = async (page: Page) => {
+  await page.getByRole('button', { name: /^(Siguiente reto|Ir a la fase)/ }).click();
+  await verParte(page, 'Tu reto');
+};
 /** Arrastra un punto de la gráfica, en píxeles. */
 async function arrastrar(page: Page, tirador: Locator, dx: number, dy: number) {
-  await tirador.scrollIntoViewIfNeeded();
+  // Al centro: arriba, la barra fija de partes taparía el punto.
+  await tirador.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   const caja = await tirador.boundingBox();
   if (!caja) throw new Error(`no se ve el punto`);
   const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
@@ -139,8 +152,15 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await page.getByRole('button', { name: /^Empezar certificación/ }).click();
       await expect(marcador(page)).toContainText('0 de 9 retos');
       await expect(page.getByRole('button', { name: '2. Grafica' })).toBeDisabled();
-      await expect(page.locator('.grafica-lienzo svg')).toHaveCount(2);
+      await expect(page.locator('.reto .grafica-lienzo svg')).toHaveCount(1);
+      await page.getByText('Teoría: La función exponencial').click();
+      await expect(page.getByText('Idea clave:')).toBeHidden();
+      await page.getByText('Teoría: La función exponencial').click();
+      await expect(page.getByText('Idea clave:')).toBeVisible();
+      await revisarPagina(page);
 
+      await verParte(page, 'Laboratorio');
+      await expect(page.locator('.laboratorio .grafica-lienzo svg')).toHaveCount(1);
       // Laboratorio: al bajar de 1, la curva decrece.
       await page.getByRole('slider', { name: /Base/ }).fill('0.5');
       await expect(page.getByRole('region', { name: 'Laboratorio' })).toContainText('decrece');
@@ -151,25 +171,34 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       expect(Number(await page.getByRole('slider', { name: /Base/ }).inputValue())).toBeGreaterThan(1.5);
       await page.getByRole('button', { name: 'Reiniciar gráfica' }).click();
       await expect(page.getByRole('slider', { name: /Base/ })).toHaveValue('2');
-      await page.getByText('Teoría: La función exponencial').click();
       await revisarPagina(page);
 
-      // Fase 1: un error da pista y no quita nada.
-      await alternativa(page, /^Decrece/).click();
+      // Fase 1: elegir no responde; un error da pista, no quita nada y pide leerla antes de seguir.
+      await verParte(page, 'Tu reto');
+      await expect(page.getByRole('button', { name: 'Comprobar' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Siguiente reto' })).toBeDisabled();
+      await responder(page, /^Decrece/);
       await expect(page.getByRole('alert')).toContainText('Pista');
       await alternativa(page, /^Crece/).click();
+      await expect(page.getByRole('button', { name: /^Lee la pista/ })).toBeDisabled();
+      // Cambiar de fase y volver no borra la espera.
+      await page.getByRole('button', { name: '1. Explora' }).click();
+      await verParte(page, 'Tu reto');
+      await expect(page.getByRole('button', { name: /^Lee la pista/ })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Comprobar' })).toBeVisible({ timeout: 15_000 });
+      await responder(page, /^Crece/);
       await expect(marcador(page)).toContainText('1 de 9 retos · 10 de 165 XP');
       await expect(page.getByText('Avance guardado.')).toBeVisible();
       await siguiente(page);
 
       // Sin conexión se sigue resolviendo, y al volver se guarda solo.
       await context.setOffline(true);
-      await alternativa(page, /^Decrece/).click();
+      await responder(page, /^Decrece/);
       await expect(page.getByText('Tu avance quedó en este dispositivo')).toBeVisible({ timeout: 20_000 });
       await context.setOffline(false);
       await expect(page.getByText('Avance guardado.')).toBeVisible({ timeout: 20_000 });
       await siguiente(page);
-      await alternativa(page, /\(0,\s*1\)/).click();
+      await responder(page, /\(0,\s*1\)/);
       await expect(marcador(page)).toContainText('55 de 165 XP');
 
       // Otro dispositivo: sin nada guardado en el navegador, retoma desde el servidor.
@@ -191,31 +220,33 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(page.getByRole('button', { name: 'Reto 1', exact: true })).toBeVisible();
 
       // Fase 2
+      await verParte(page, 'Laboratorio');
       await expect(page.getByRole('slider', { name: /Desplazamiento/ })).toBeVisible();
       await arrastrar(page, page.locator('.tirador-guia'), 0, -40);
       expect(Number(await page.getByRole('slider', { name: /Desplazamiento/ }).inputValue())).toBeGreaterThan(0);
-      await alternativa(page, /Rango.*[−-]2,.*∞.*Asíntota/).click();
+      await verParte(page, 'Tu reto');
+      await responder(page, /Rango.*[−-]2,.*∞.*Asíntota/);
       await siguiente(page);
-      await alternativa(page, /Dominio.*Rango.*\(1,/).click();
+      await responder(page, /Dominio.*Rango.*\(1,/);
       await siguiente(page);
-      await alternativa(page, /^Decaimiento desplazado/).click();
+      await responder(page, /^Decaimiento desplazado/);
       await numero(page, 'Porcentaje', '40');
       await expect(marcador(page)).toContainText('6 de 9 retos');
       await siguiente(page);
 
       // Fase 3
-      await alternativa(page, /^Crecimiento puro/).click();
+      await responder(page, /^Crecimiento puro/);
       await numero(page, 'Personas', '50');
       await siguiente(page);
-      await alternativa(page, /^No, tiene un error/).click();
+      await responder(page, /^No, tiene un error/);
       await siguiente(page);
-      await alternativa(page, /^Decaimiento puro/).click();
+      await responder(page, /^Decaimiento puro/);
       await numero(page, 'Fármaco a las 8 h (mg)', '8');
       await numero(page, 'Fármaco a las 8 h (mg)', '7.6');
       await expect(page.getByText('Paso a paso')).toBeVisible();
       await revisarPagina(page);
       await numero(page, 'Fármaco a las 8 h (mg)', '7,52');
-      await alternativa(page, /el fármaco sigue presente/).click();
+      await responder(page, /el fármaco sigue presente/);
       await numero(page, 'Cantidad (mg)', '0');
       await expect(page.getByText('Dictamen', { exact: true })).toBeVisible();
       await expect(marcador(page)).toContainText('9 de 9 retos · 165 de 165 XP · Maestro de Exponenciales');
@@ -245,6 +276,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await servidor(`/rest/v1/aperturas?seccion_id=eq.${seccion.id}`, { method: 'DELETE' });
       await page.reload();
       await expect(page.getByText('Tu docente todavía no abre ningún tema')).toBeVisible();
+      await page.getByRole('button', { name: 'Constancias', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Mis constancias' })).toBeVisible();
       await page.getByText('Constancia:').click();
       await expect(imagen).toBeVisible();
@@ -270,9 +302,50 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(page.getByText('tus respuestas no se guardan')).toBeVisible();
       await page.getByRole('button', { name: '3. Aplica' }).click();
       await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
+      await verParte(page, 'Tu reto');
       await expect(page.getByText('Tu peritaje decide.')).toBeVisible();
       await expect(page.locator('.grafica-lienzo svg')).toHaveCount(1);
       await revisarPagina(page);
+      expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
+    }
+  });
+
+  test('el laboratorio del tema 1 responde: despejar, estirar el terreno y comparar barras', async ({ page }) => {
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    try {
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByRole('button', { name: 'Certificaciones', exact: true }).click();
+      await page.getByRole('list', { name: 'Certificaciones' }).getByRole('button').first().click();
+
+      await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
+      await verParte(page, 'Laboratorio');
+      await arrastrar(page, page.locator('.rectangulo-toque'), -40, 30);
+      expect(Number(await page.getByRole('slider', { name: /Largo/ }).inputValue())).toBeLessThan(80);
+      expect(Number(await page.getByRole('slider', { name: /Ancho/ }).inputValue())).toBeGreaterThan(45);
+
+      await page.getByRole('button', { name: '2. Resuelve' }).click();
+      await page.getByRole('button', { name: 'Reto 2', exact: true }).click();
+      await verParte(page, 'Laboratorio');
+      const aplicar = async (que: string, cuanto: string, conX = false) => {
+        await page.getByRole('button', { name: que, exact: true }).click();
+        await page.getByLabel('Número para los dos lados').fill(cuanto);
+        if (conX) await page.getByLabel('Con la incógnita').check();
+        await page.getByRole('button', { name: 'Aplicar' }).click();
+      };
+      await aplicar('Restar', '2', true);
+      await aplicar('Sumar', '3');
+      await aplicar('Dividir', '2');
+      await expect(page.getByText('¡Quedó sola!')).toBeVisible();
+      await revisarPagina(page);
+
+      await page.getByRole('button', { name: '3. Aplica' }).click();
+      await verParte(page, 'Laboratorio');
+      await page.getByRole('slider', { name: /Valor sin impuesto/ }).fill('1000');
+      await expect(page.getByRole('list', { name: 'Comparación' })).toContainText('S/ 180.00');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -286,7 +359,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       test.setTimeout(90_000);
       const errores = vigilarErrores(page);
       const docente = await crearDocente();
-      const { contenido, respuestas, graficas, laboratorios } = await c.cargar();
+      const { contenido, respuestas, graficas, laboratorios, laboratoriosReto, apoyos, despejes } = await c.cargar();
       try {
         await ingresar(page, docente.correo);
         await aceptarAvisoSiAparece(page);
@@ -298,21 +371,42 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
           .click();
         await expect(page.getByRole('heading', { name: c.titulo, exact: true, level: 2 })).toBeVisible();
         for (const [i, fase] of contenido.fases.entries()) {
-          if (laboratorios[fase.clave]) await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
-          const laboratorio = laboratorios[fase.clave];
-          const dibujo = laboratorio?.dibujo?.(valoresIniciales(laboratorio));
-          if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
-          await arrastrarPuntos(page);
-          if (laboratorio?.predicciones) await predecir(page, laboratorio);
+          const primero = fase.retos[0]?.clave ?? '';
+          const laboratorio = laboratoriosReto?.[primero] ?? laboratorios[fase.clave];
+          if (laboratorio) {
+            await verParte(page, 'Laboratorio');
+            await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
+            if (despejes?.[primero]) await page.getByRole('button', { name: 'Explora', exact: true }).click();
+            const dibujo = laboratorio.dibujo?.(valoresIniciales(laboratorio));
+            if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
+            await arrastrarPuntos(page);
+            if (laboratorio.predicciones) await predecir(page, laboratorio);
+          }
+          await verParte(page, 'Tu reto');
           for (const [j, reto] of fase.retos.entries()) {
+            const apoyo = apoyos?.[reto.clave];
+            if (apoyo) {
+              await verParte(page, 'Aprende');
+              for (let n = 0; n < apoyo.ejemplo.pasos.length; n++)
+                await page.getByRole('button', { name: /^Ver el (primer )?paso/ }).click();
+              await expect(page.locator('.ejemplo-pasos li')).toHaveCount(apoyo.ejemplo.pasos.length);
+              await revisarPagina(page);
+              if (laboratoriosReto?.[reto.clave] || despejes?.[reto.clave]) {
+                await verParte(page, 'Laboratorio');
+                await revisarPagina(page);
+              }
+              await verParte(page, 'Tu reto');
+            }
             const pasos = page.locator('.paso');
             for (const [n, paso] of reto.pasos.entries()) {
               const actual = pasos.nth(n);
               const clave = respuestas.retos[reto.clave]?.pasos[paso.clave];
               if (paso.tipo === 'opciones') {
                 // Se prueban en el orden en que salen: cada error muestra su pista.
-                while ((await actual.locator('.explicacion').count()) === 0)
+                while ((await actual.locator('.explicacion').count()) === 0) {
                   await actual.getByRole('group').getByRole('button', { disabled: false }).first().click();
+                  await actual.getByRole('button', { name: 'Comprobar' }).click();
+                }
               } else if (paso.tipo === 'numero' && clave?.tipo === 'numero') {
                 await actual.getByRole('textbox').fill(clave.valor.toFixed(paso.decimales));
                 await actual.getByRole('button', { name: 'Comprobar' }).click();

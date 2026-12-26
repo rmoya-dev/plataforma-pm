@@ -1,14 +1,38 @@
 import { describe, expect, it, vi } from 'vitest';
-import { comentariosFrecuentes, conReintentos, estadoEjercicio, leerNota, rutaDeFoto } from './entregas.ts';
+import {
+  agruparEntregas,
+  comentariosFrecuentes,
+  conReintentos,
+  estadoEjercicio,
+  type EntregaDocente,
+  leerNota,
+  rutaDeFoto,
+} from './entregas.ts';
 import { medidas } from './fotos.ts';
 
 describe('estadoEjercicio', () => {
   it('distingue lo que falta, lo que espera nota y lo calificado, también con cero', () => {
-    expect([undefined, { nota: null }, { nota: 0 }].map(estadoEjercicio)).toEqual([
-      'pendiente',
-      'entregado',
-      'calificado',
-    ]);
+    const hoy = '2027-01-01T00:00:00Z';
+    expect(
+      [
+        undefined,
+        { nota: null, confirmado_en: null },
+        { nota: null, confirmado_en: hoy },
+        { nota: 0, confirmado_en: null },
+      ].map(estadoEjercicio),
+    ).toEqual(['pendiente', 'entregado', 'confirmado', 'calificado']);
+  });
+});
+
+describe('agruparEntregas', () => {
+  const e = (id: string, estudiante_id: string, ejercicio_id: string) =>
+    ({ id, estudiante_id, ejercicio_id, seccion_id: 's', titulo: 't' }) as EntregaDocente;
+  const lista = [e('1', 'ana', 'x'), e('2', 'bruno', 'x'), e('3', 'ana', 'y')];
+  const ids = (por: 'estudiante' | 'ejercicio') =>
+    agruparEntregas(lista, por).map((g) => g.entregas.map((x) => x.id).join(''));
+  it('respeta el orden de llegada dentro de cada grupo y entre grupos', () => {
+    expect(ids('estudiante')).toEqual(['13', '2']);
+    expect(ids('ejercicio')).toEqual(['12', '3']);
   });
 });
 

@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CLAVE_VACIA, NOMBRE_DIFICULTAD, type Ejercicio } from '../ejercicios.ts';
-import { ejerciciosDeTema, estadoEjercicio, misEntregas, type Entrega } from '../entregas.ts';
+import { confirmarEntregas, ejerciciosDeTema, estadoEjercicio, misEntregas, type Entrega } from '../entregas.ts';
 import type { Tema } from '../temas.ts';
 import { Texto } from '../Texto.tsx';
 import { Casillas } from './Casillas.tsx';
@@ -32,6 +32,10 @@ export function EjerciciosTema({
   const [enviado, setEnviado] = useState<string | null>(null);
   const [conFotos, setConFotos] = useState<ReadonlySet<number>>(new Set());
   const [version, setVersion] = useState(0);
+  const [confirmando, setConfirmando] = useState<{ ocupado: boolean; error: string | null }>({
+    ocupado: false,
+    error: null,
+  });
   const zona = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,6 +71,31 @@ export function EjerciciosTema({
   const estados = carga?.ejercicios.map((e) => estadoEjercicio(entregaDe(e.id))) ?? [];
   const enviados = estados.filter((e) => e !== 'pendiente').length;
 
+  const porConfirmar = estados.filter((e) => e === 'entregado').length;
+  const faltan = total - enviados;
+
+  async function confirmar() {
+    const ids = (carga?.ejercicios ?? []).flatMap((e) => {
+      const x = entregaDe(e.id);
+      return x && estadoEjercicio(x) === 'entregado' ? [x.id] : [];
+    });
+    const cuales = ids.length === 1 ? 'el ejercicio que enviaste' : `los ${ids.length} ejercicios que enviaste`;
+    const resto =
+      faltan > 0
+        ? ` Te ${faltan === 1 ? 'falta 1' : `faltan ${faltan}`} por enviar: podrás hacerlo mientras el tema siga abierto.`
+        : '';
+    if (!window.confirm(`Vas a confirmar ${cuales}. Después no podrás cambiar las fotos.${resto} ¿Confirmar?`)) return;
+    setConfirmando({ ocupado: true, error: null });
+    try {
+      await confirmarEntregas(sb, ids);
+      setEnviado(null);
+      setVersion((v) => v + 1);
+      setConfirmando({ ocupado: false, error: null });
+    } catch {
+      setConfirmando({ ocupado: false, error: 'No se pudo confirmar. Revisa tu conexión y vuelve a intentarlo.' });
+    }
+  }
+
   function ir(i: number) {
     setElegido(i);
     setEnviado(null);
@@ -87,7 +116,9 @@ export function EjerciciosTema({
       </div>
       <section className="tarjeta" aria-labelledby="titulo-tema">
         <h2 id="titulo-tema">{tema.titulo}</h2>
-        <p className="nota nota-junta">Resuelve en tu cuaderno, toma una foto y envíala. Tu docente la calificará.</p>
+        <p className="nota nota-junta">
+          Resuelve en tu cuaderno, toma una foto y envíala. Cuando estés conforme, confirma tu envío.
+        </p>
         {error && (
           <p className="error" role="alert">
             No pudimos cargar los ejercicios. Revisa tu conexión y vuelve a intentarlo.
@@ -109,6 +140,7 @@ export function EjerciciosTema({
             />
             <p className="nota">
               {enviados} de {total} {total === 1 ? 'enviado' : 'enviados'}
+              {porConfirmar > 0 && ` · ${porConfirmar} sin confirmar`}
             </p>
           </nav>
 
@@ -121,7 +153,13 @@ export function EjerciciosTema({
                   <p className="nota nota-junta">
                     Ejercicio {i + 1} de {total} · {NOMBRE_DIFICULTAD[e.dificultad]} ·{' '}
                     <span className={entrega ? 'estado-ok' : ''}>
-                      {!entrega ? 'Sin entregar' : entrega.nota === null ? 'Entregado' : `Nota: ${entrega.nota} / 20`}
+                      {!entrega
+                        ? 'Sin entregar'
+                        : entrega.nota !== null
+                          ? `Nota: ${entrega.nota} / 20`
+                          : entrega.confirmado_en
+                            ? 'Confirmado'
+                            : 'Enviado, sin confirmar'}
                     </span>
                   </p>
                   <h3 id={`ej-${e.id}`}>
@@ -134,7 +172,7 @@ export function EjerciciosTema({
                     </p>
                   )}
                   {entrega && <ResultadoEntrega entrega={entrega} />}
-                  {entrega?.nota == null && (
+                  {(!entrega || estados[i] === 'entregado') && (
                     <Entregar
                       indice={i}
                       onFotos={marcarFotos}
@@ -162,6 +200,29 @@ export function EjerciciosTema({
                   Siguiente <ArrowRight />
                 </button>
               </div>
+            )}
+            {porConfirmar > 0 && (
+              <section className="tarjeta confirmar" aria-labelledby="titulo-confirmar">
+                <h3 id="titulo-confirmar">Envío definitivo</h3>
+                <p>
+                  {porConfirmar === 1 ? 'Tienes 1 ejercicio enviado' : `Tienes ${porConfirmar} ejercicios enviados`} sin
+                  confirmar. Revisa tus fotos: al confirmar ya no podrás cambiarlas.
+                </p>
+                {conFotos.size > 0 && <p className="nota">Antes envía o quita las fotos que elegiste.</p>}
+                {confirmando.error && (
+                  <p className="error" role="alert">
+                    {confirmando.error}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="boton boton-principal boton-ancho"
+                  disabled={confirmando.ocupado || conFotos.size > 0}
+                  onClick={() => void confirmar()}
+                >
+                  <Lock /> {confirmando.ocupado ? 'Confirmando…' : 'Confirmar envío definitivo'}
+                </button>
+              </section>
             )}
           </div>
         </div>

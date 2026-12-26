@@ -9,7 +9,8 @@ Guía viva de cómo se ve y se usa la plataforma, con avances y pendientes. Las 
 3. **Una acción principal por tarjeta.** Es el único botón con fondo morado.
 4. **El error enseña.** Una respuesta equivocada muestra una pista, sin rojo ni castigo.
 5. **El color nunca va solo.** Siempre lo acompaña un ícono, un texto o una forma.
-6. **Lo que se proyecta se lee desde el fondo del aula.**
+6. **Adivinar cuesta más que leer.** Se elige y luego se comprueba; tras un error hay que esperar 10, 20 y hasta 30 segundos con la pista a la vista. Los números escritos no esperan, y el docente tampoco.
+7. **Lo que se proyecta se lee desde el fondo del aula.**
 
 ## 2. Base visual
 
@@ -51,7 +52,11 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Ejercicios tipo cuestionario: uno a la vez, con navegación numerada; las fotos elegidas no se pierden al cambiar de ejercicio
 - [x] «Mi avance»: un tramo por ejercicio; no muestra unidades sin trabajo ni temas abiertos
 - [x] Calificar: la foto junto al formulario de la nota en pantallas anchas. Notas, Ejercicios, Certificaciones y En vivo aprovechan el ancho
-- [ ] Inicio del estudiante: destacar «continúa donde te quedaste» cuando haya varios temas
+- [x] «Lo siguiente» en el inicio del estudiante: lo que cierra antes; si empata, la certificación y el orden del curso
+- [x] Inicio del estudiante en pestañas: «Mis temas», «Mis notas» y «Constancias»
+- [x] Reto por partes: en el celular se ve una a la vez; en pantallas anchas, la ayuda queda junto al reto
+- [x] Laboratorios con barras, rectángulo que se estira y ecuación que se despeja paso a paso (tema 1)
+- [x] Calificar en grupos, con el conteo de lo pendiente y lo calificado
 - [ ] Retos relámpago: diseño propio para celular y para proyector (por ahora solo se agrandó la pregunta)
 - [x] Botón para elegir claro u oscuro; se recuerda en el dispositivo y, si no se elige, sigue al sistema
 - [ ] Calculadora flotante que se pueda mover

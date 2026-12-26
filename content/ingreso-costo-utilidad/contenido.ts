@@ -108,7 +108,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué está mal?',
               opciones: [
                 { clave: 'a', texto: 'Falta restar el costo fijo: $U=70n-3\\,500$' },
-                { clave: 'b', texto: 'Debía sumar $450n+380n$' },
+                { clave: 'b', texto: 'Falta sumar el costo variable: $U=830n+3\\,500$' },
                 { clave: 'c', texto: 'Debía ser $U=70n$' },
                 { clave: 'd', texto: 'Nada: es correcto' },
               ],
@@ -225,11 +225,11 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué informas al directorio?',
               opciones: [
-                { clave: 'a', texto: 'Publicar: 18 000 es un número alto' },
+                { clave: 'a', texto: 'Publicar: 18 000 ejemplares es una venta alta' },
                 { clave: 'b', texto: 'Publicar: el precio es el doble del costo de imprimir' },
                 {
                   clave: 'c',
-                  texto: 'No publicar en estas condiciones: habría pérdida y no se cumple lo que pide el banco',
+                  texto: 'No publicar: habría pérdida y el banco no prestaría',
                 },
               ],
             },

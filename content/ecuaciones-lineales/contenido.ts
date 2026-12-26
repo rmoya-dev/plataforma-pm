@@ -154,8 +154,21 @@ export const contenido: Certificacion = {
           pasos: [
             {
               clave: 'p1',
+              etiqueta: 'Revisa',
+              tipo: 'opciones',
+              enunciado: '¿Es correcto el cálculo del asistente?',
+              opciones: [
+                { clave: 'a', texto: 'Sí: quitar $18\\,\\%$ es quedarse con el $82\\,\\%$ del total' },
+                { clave: 'b', texto: 'No: debía restar 18 soles al total' },
+                { clave: 'c', texto: 'No: el $18\\,\\%$ se calculó sobre un monto menor que 590' },
+                { clave: 'd', texto: 'No: debía multiplicar 590 por $1.18$' },
+              ],
+            },
+            {
+              clave: 'p2',
+              etiqueta: 'Corrige',
               tipo: 'numero',
-              enunciado: '¿Cuál es el valor sin impuesto, en soles?',
+              enunciado: '¿Cuál es el valor correcto sin impuesto, en soles?',
               etiquetaCampo: 'Valor sin impuesto (S/)',
               decimales: 0,
             },
@@ -168,14 +181,23 @@ export const contenido: Certificacion = {
           pasos: [
             {
               clave: 'p1',
+              etiqueta: 'Plantea',
               tipo: 'opciones',
-              enunciado: '¿A cuánto debe venderlo?',
+              enunciado: 'Si $p$ es el precio de venta, ¿qué ecuación es correcta?',
               opciones: [
-                { clave: 'a', texto: 'S/ 6.50' },
-                { clave: 'b', texto: 'S/ 6.24' },
-                { clave: 'c', texto: 'S/ 5.40' },
-                { clave: 'd', texto: 'S/ 7.20' },
+                { clave: 'a', texto: '$p=5.20+0.20p$' },
+                { clave: 'b', texto: '$p=5.20+0.20\\cdot5.20$' },
+                { clave: 'c', texto: '$p=5.20+0.20$' },
+                { clave: 'd', texto: '$p=5.20-0.20p$' },
               ],
+            },
+            {
+              clave: 'p2',
+              etiqueta: 'Resuelve',
+              tipo: 'numero',
+              enunciado: '¿A cuánto debe venderlo, en soles? Usa 2 decimales.',
+              etiquetaCampo: 'Precio de venta (S/)',
+              decimales: 2,
             },
           ],
         },
