@@ -140,7 +140,8 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
   - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
   - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
   - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
-- [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
+- [x] Tema 1 como modelo, segunda parte (26/12/2026): pregunta de curiosidad, laboratorios y predicciones a partir de un caso, teoría con un color por función, términos que se amplían y «Practica más» con números al azar
+- [ ] La responsable aprueba el tema 1 como modelo; después se escriben la ayuda, la curiosidad, los casos y la práctica de los otros 13 temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
@@ -163,6 +164,10 @@ Orden del desarrollo: ~~avance, nota por unidad y exportación~~ (hecho) → ~~c
 - [ ] Revisión de ese contenido por la responsable → `docs/POR_REVISAR.md` (lista única)
 - [ ] Definir en conversación el chat de ayuda, la ficha de estudio y el aviso por correo; no se construyen hasta entonces
 - [x] H6 — Pestaña «Clase», que reemplaza a «Certificaciones»: temas por unidad y semana, abrir, cerrar y proyectar, y avance por estudiante que se actualiza solo (25/12/2026)
+- [x] H6 — «Clase» por unidades plegables, con el avance del curso; un cuadradito por reto, quién está conectado y en qué reto se juntan más (26/12/2026, esquema v18, ADR-0019)
+- [ ] H6 — Integrar el esquema v18 y comprobarlo en el ensayo
+- [ ] H6 — Guía docente en ventana aparte al proyectar (qué preguntar, error frecuente, respuesta y tiempo)
+- [ ] H6 — Ritmo de la clase: el docente habilita fase por fase. Apuesta del salón: cuántos eligieron cada respuesta de la pregunta inicial
 - [ ] H6 — Probar «Clase» con una sección real; después, decidir si el docente habilita cada fase para que nadie se adelante
 - [x] H6 — Roles con vigencia: responsable de asignatura por periodo, nombrar administradores, historial de cargos y cierre de acceso sin borrar datos (esquema v14, ADR-0016)
 - [x] H6 — Seguimiento a docentes: último día de uso y totales por sección

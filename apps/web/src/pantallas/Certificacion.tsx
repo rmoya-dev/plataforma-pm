@@ -25,11 +25,15 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { PaqueteCertificacion } from '../../../../content/tipos.ts';
 import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardado } from '../certificaciones.ts';
+import { usePresencia } from '../presencia.ts';
 import type { Tema } from '../temas.ts';
 import { AyudaReto, TeoriaFase } from './AyudaReto.tsx';
 import { Constancias } from './Constancias.tsx';
+import { Curiosidad } from './Curiosidad.tsx';
 import { LaboratorioFase } from './LaboratorioFase.tsx';
+import { PracticaMas } from './PracticaMas.tsx';
 import { RetoCertificacion, type Intentos } from './RetoCertificacion.tsx';
+import { GlosarioActual } from './Terminos.tsx';
 
 /** Certificación corta de un tema. Sin `guardado` es la vista del docente: todo abierto y nada se guarda. */
 export function Certificacion({
@@ -103,6 +107,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   const { contenido, respuestas } = paquete;
   const [avance, setAvance] = useState<Avance>(() => (guardado ? leerLocal(guardado, contenido) : {}));
   const [estado, setEstado] = useState<EstadoGuardado>('guardando');
+  /** El servidor ya sabe que el estudiante entró. */
+  const [registrada, setRegistrada] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const libre = guardado === null;
   const abierta = (a: Avance, fase: string) => libre || faseDesbloqueada(contenido, a, fase);
@@ -132,6 +138,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
           guardarLocal(guardado, contenido, union);
           setAvance(union);
           setEstado('guardado');
+          setRegistrada(true);
         },
         () => {
           if (vivo) setEstado('pendiente');
@@ -146,6 +153,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
       window.removeEventListener('online', reintentar);
     };
   }, [guardado, contenido]);
+
+  usePresencia(guardado, contenido.clave, registrada);
 
   const fase = contenido.fases.find((f) => f.clave === elegida?.fase) ?? pendiente(avance);
   if (!fase) return null;
@@ -165,6 +174,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   const despejes = paquete.despejes?.[reto.clave];
   const apoyo = paquete.apoyos?.[reto.clave];
   const teoria = paquete.teoria[fase.clave];
+  const practica = paquete.practica?.[fase.clave];
   const resuelto = estados[reto.clave] === 'resuelto';
   const orden = contenido.fases.flatMap((f) => f.retos.map((r) => ({ fase: f.clave, reto: r.clave })));
   const posicion = orden.findIndex((o) => o.reto === reto.clave);
@@ -277,6 +287,14 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         />
       )}
 
+      {paquete.curiosidad && (
+        <Curiosidad
+          curiosidad={paquete.curiosidad}
+          claveLocal={guardado && `pm-apuesta:${guardado.estudianteId}:${contenido.clave}`}
+          terminada={terminada}
+        />
+      )}
+
       <nav className="camino" aria-label="Fases">
         {contenido.fases.map((f, i) => {
           const puede = abierta(avance, f.clave);
@@ -329,88 +347,94 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         </nav>
       </div>
 
-      <div className="modos partes" role="group" aria-label="Partes del reto">
-        {partes.map(({ id, texto, Icono }) => (
-          <button key={id} type="button" aria-pressed={parte === id} onClick={() => verParte(id)}>
-            <Icono /> {texto}
-          </button>
-        ))}
-      </div>
-
-      <div className={`columnas ${parte === 'reto' ? 'viendo-reto' : 'viendo-ayuda'}`}>
-        <div className="tarjeta columna-fija columna-ayuda">
-          <div className="modos ayuda-nav" role="group" aria-label="Ayuda del reto">
-            {partes.map(
-              ({ id, texto, Icono }) =>
-                id !== 'reto' && (
-                  <button key={id} type="button" aria-pressed={visible === id} onClick={() => verParte(id)}>
-                    <Icono /> {texto}
-                  </button>
-                ),
-            )}
-          </div>
-          {visible === 'aprende' && (
-            <>
-              {apoyo && <AyudaReto key={reto.clave} apoyo={apoyo} />}
-              {teoria && <TeoriaFase key={`teoria-${fase.clave}`} teoria={teoria} abierta={!apoyo} />}
-            </>
-          )}
-          {visible === 'laboratorio' && laboratorio && (
-            <LaboratorioFase
-              key={propio || despejes ? reto.clave : fase.clave}
-              laboratorio={laboratorio}
-              despejes={despejes}
-            />
-          )}
-          <div className="solo-angosto">
-            {visible === 'aprende' && laboratorio && (
-              <button type="button" className="boton" onClick={() => verParte('laboratorio')}>
-                Probar en el laboratorio <ArrowRight />
-              </button>
-            )}
-            <button type="button" className="boton boton-principal" onClick={() => verParte('reto')}>
-              Ir a tu reto <ArrowRight />
+      {/* Juntos: la barra acompaña al desplazar solo mientras se ve el reto, no sobre la práctica. */}
+      <div>
+        <div className="modos partes" role="group" aria-label="Partes del reto">
+          {partes.map(({ id, texto, Icono }) => (
+            <button key={id} type="button" aria-pressed={parte === id} onClick={() => verParte(id)}>
+              <Icono /> {texto}
             </button>
-          </div>
+          ))}
         </div>
 
-        <div className="tarjeta columna-reto">
-          <RetoCertificacion
-            key={reto.clave}
-            reto={reto}
-            clave={claveReto}
-            grafica={paquete.graficas[reto.clave]}
-            resuelto={resuelto}
-            intentos={intentos}
-            conPausa={!libre}
-            onResuelto={() => resolver(fase.clave, reto.clave)}
-          />
-          <nav className="reto-pie" aria-label="Avanzar">
-            {anterior && (
-              <button type="button" className="boton" onClick={() => ir(anterior.fase, anterior.reto)}>
-                <ArrowLeft /> Anterior
-              </button>
+        <div className={`columnas ${parte === 'reto' ? 'viendo-reto' : 'viendo-ayuda'}`}>
+          <div className="tarjeta columna-fija columna-ayuda">
+            <div className="modos ayuda-nav" role="group" aria-label="Ayuda del reto">
+              {partes.map(
+                ({ id, texto, Icono }) =>
+                  id !== 'reto' && (
+                    <button key={id} type="button" aria-pressed={visible === id} onClick={() => verParte(id)}>
+                      <Icono /> {texto}
+                    </button>
+                  ),
+              )}
+            </div>
+            {visible === 'aprende' && (
+              <GlosarioActual value={paquete.glosario ?? {}}>
+                {apoyo && <AyudaReto key={reto.clave} apoyo={apoyo} />}
+                {teoria && <TeoriaFase key={`teoria-${fase.clave}`} teoria={teoria} abierta={!apoyo} />}
+              </GlosarioActual>
             )}
-            {siguiente && (
-              <button
-                type="button"
-                className="boton boton-principal"
-                disabled={!puedeSeguir}
-                aria-describedby={puedeSeguir ? undefined : 'por-que-no'}
-                onClick={() => ir(siguiente.fase, siguiente.reto)}
-              >
-                {faseSiguiente ? `Ir a la fase ${numeroFase + 2}: ${faseSiguiente.etiqueta}` : 'Siguiente reto'}{' '}
-                <ArrowRight />
-              </button>
+            {visible === 'laboratorio' && laboratorio && (
+              <LaboratorioFase
+                key={propio || despejes ? reto.clave : fase.clave}
+                laboratorio={laboratorio}
+                despejes={despejes}
+              />
             )}
-          </nav>
-          {siguiente && !puedeSeguir && (
-            <p id="por-que-no" className="nota">
-              Resuelve este reto para {faseSiguiente ? 'abrir la fase siguiente' : 'pasar al siguiente'}.
-            </p>
-          )}
+            <div className="solo-angosto">
+              {visible === 'aprende' && laboratorio && (
+                <button type="button" className="boton" onClick={() => verParte('laboratorio')}>
+                  Probar en el laboratorio <ArrowRight />
+                </button>
+              )}
+              <button type="button" className="boton boton-principal" onClick={() => verParte('reto')}>
+                Ir a tu reto <ArrowRight />
+              </button>
+            </div>
+          </div>
+
+          <div className="tarjeta columna-reto">
+            <RetoCertificacion
+              key={reto.clave}
+              reto={reto}
+              clave={claveReto}
+              grafica={paquete.graficas[reto.clave]}
+              resuelto={resuelto}
+              intentos={intentos}
+              conPausa={!libre}
+              onResuelto={() => resolver(fase.clave, reto.clave)}
+            />
+            <nav className="reto-pie" aria-label="Avanzar">
+              {anterior && (
+                <button type="button" className="boton" onClick={() => ir(anterior.fase, anterior.reto)}>
+                  <ArrowLeft /> Anterior
+                </button>
+              )}
+              {siguiente && (
+                <button
+                  type="button"
+                  className="boton boton-principal"
+                  disabled={!puedeSeguir}
+                  aria-describedby={puedeSeguir ? undefined : 'por-que-no'}
+                  onClick={() => ir(siguiente.fase, siguiente.reto)}
+                >
+                  {faseSiguiente ? `Ir a la fase ${numeroFase + 2}: ${faseSiguiente.etiqueta}` : 'Siguiente reto'}{' '}
+                  <ArrowRight />
+                </button>
+              )}
+            </nav>
+            {siguiente && !puedeSeguir && (
+              <p id="por-que-no" className="nota">
+                Resuelve este reto para {faseSiguiente ? 'abrir la fase siguiente' : 'pasar al siguiente'}.
+              </p>
+            )}
+          </div>
         </div>
       </div>
+      {practica && (libre || fase.retos.every((r) => estados[r.clave] === 'resuelto')) && (
+        <PracticaMas key={fase.clave} fase={fase.etiqueta} generadores={practica} />
+      )}
     </section>
   );
 }

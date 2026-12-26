@@ -70,7 +70,50 @@ export interface Teoria {
   parrafos: readonly string[];
   puntos: readonly string[];
   idea: string;
+  /** Fórmulas del tema en grande, con lo que dicen en palabras. */
+  formulas?: readonly { tex: string; lectura: string }[];
+  /** Explicaciones más largas, plegadas, para quien quiere saber más. */
+  ampliar?: readonly { titulo: string; parrafos: readonly string[] }[];
 }
+
+/** Término → explicación breve. En la teoría y la ayuda se marcan con `[[término]]` o `[[como se lee|término]]`. */
+export type Glosario = Readonly<Record<string, string>>;
+
+export function partirTerminos(texto: string): readonly { texto: string; clave?: string }[] {
+  return texto
+    .split(/(\[\[[^\]]+\]\])/)
+    .filter(Boolean)
+    .map((parte) => {
+      if (!parte.startsWith('[[')) return { texto: parte };
+      const [visible = '', clave = visible] = parte.slice(2, -2).split('|');
+      return { texto: visible, clave };
+    });
+}
+
+/** Pregunta que abre el tema. La respuesta se descubre al completar la certificación. */
+export interface Curiosidad {
+  pregunta: string;
+  /** Sin punto final. */
+  opciones: readonly { clave: string; texto: string }[];
+  correcta: string;
+  revelacion: string;
+}
+
+/** Entero al azar entre dos límites, contando de `paso` en `paso`. */
+export type Azar = (minimo: number, maximo: number, paso?: number) => number;
+
+/** Ejercicio opcional: los números cambian cada vez. */
+export type GeneradorPractica = (azar: Azar) => {
+  titulo: string;
+  relato: string;
+  enunciado: string;
+  respuesta:
+    | { tipo: 'numero'; campo: string; valor: number; decimales?: number }
+    | { tipo: 'opciones'; correcta: string; otras: readonly string[] };
+  pista: string;
+  guia?: readonly string[];
+  explicacion: string;
+};
 
 /** Ayuda para un reto concreto: lo que hace falta saber y un ejemplo parecido, con otros datos. */
 export interface Apoyo {
@@ -127,6 +170,16 @@ export interface CasoPrediccion {
   x: readonly number[];
 }
 
+/** Predicción a partir de un caso: se elige una alternativa y después se ve la figura con esos valores. */
+export interface ApuestaCaso {
+  situacion: string;
+  pregunta: string;
+  opciones: readonly { clave: string; texto: string }[];
+  correcta: string;
+  valores: Valores;
+  explicacion: string;
+}
+
 /** Barra dividida en partes que se suman; todas las de un laboratorio comparten escala. */
 export interface Barra {
   nombre: string;
@@ -144,6 +197,10 @@ export interface EcuacionLineal {
 /** Laboratorio de una fase: se mueven los parámetros y cambian la gráfica, los medidores y la lectura. */
 export interface Laboratorio {
   titulo: string;
+  /** Situación de la que parte la exploración, con una meta que se comprueba al mover los controles. */
+  caso?: { situacion: string; meta: string; cumple: (v: Valores) => boolean; logro: string };
+  /** Predicciones sobre el caso. Reemplazan a `predicciones`. */
+  apuestas?: readonly ApuestaCaso[];
   parametros: readonly Parametro[];
   dibujo?: (v: Valores) => Dibujo;
   tiradores?: (v: Valores) => readonly Tirador[];
@@ -206,4 +263,8 @@ export interface PaqueteCertificacion {
   laboratoriosReto?: Readonly<Record<string, Laboratorio>>;
   /** Clave de reto → ecuaciones para despejar paso a paso en su laboratorio. */
   despejes?: Readonly<Record<string, readonly EcuacionLineal[]>>;
+  curiosidad?: Curiosidad;
+  glosario?: Glosario;
+  /** Clave de fase → ejercicios opcionales. */
+  practica?: Readonly<Record<string, readonly GeneradorPractica[]>>;
 }

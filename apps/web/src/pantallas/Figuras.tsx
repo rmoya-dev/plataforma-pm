@@ -46,7 +46,7 @@ export function Barras({ laboratorio, valores }: { laboratorio: Laboratorio; val
 
 const MARGEN = 14;
 
-/** Rectángulo a escala: se arrastra la esquina o se usan los controles. */
+/** Rectángulo a escala. Con `onMover`, se arrastra la esquina. */
 export function Rectangulo({
   largo,
   ancho,
@@ -54,10 +54,10 @@ export function Rectangulo({
 }: {
   largo: number;
   ancho: number;
-  onMover: (largo: number, ancho: number) => void;
+  onMover?: (largo: number, ancho: number) => void;
 }) {
   function mover(e: PointerEvent<SVGCircleElement>) {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    if (!onMover || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const caja = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
     if (!caja) return;
     const escala = (100 + 2 * MARGEN) / caja.width;
@@ -77,15 +77,19 @@ export function Rectangulo({
       <text x={-3} y={ancho / 2} textAnchor="middle" transform={`rotate(-90 -3 ${ancho / 2})`}>
         {ancho} m
       </text>
-      <circle cx={largo} cy={ancho} r={3} className="rectangulo-punto" />
-      <circle
-        cx={largo}
-        cy={ancho}
-        r={9}
-        className="rectangulo-toque"
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={mover}
-      />
+      {onMover && (
+        <>
+          <circle cx={largo} cy={ancho} r={3} className="rectangulo-punto" />
+          <circle
+            cx={largo}
+            cy={ancho}
+            r={9}
+            className="rectangulo-toque"
+            onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+            onPointerMove={mover}
+          />
+        </>
+      )}
     </svg>
   );
 }

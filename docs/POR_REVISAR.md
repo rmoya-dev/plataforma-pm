@@ -23,6 +23,12 @@ Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docent
 | [ ] | 13. Periodo de tiempo | Certificación anterior | Selección de retos |
 | [ ] | 14. Cálculo del tiempo | Escrito a partir de la guía (sem. 15) | El contrato de la represa exige aquí 8 000 peces antes del cuarto año; en el tema 9 exige 9 000 en el quinto |
 
+### Tema 1: casos, curiosidad y práctica (modelo para los demás)
+- [ ] La pregunta de curiosidad y los nueve términos del glosario (`content/ecuaciones-lineales/ampliacion.ts`).
+- [ ] Siete casos de laboratorio, cada uno con una meta y dos predicciones (`laboratorios.ts`). Los personajes y montos son inventados para el ejercicio.
+- [ ] Nueve tipos de ejercicio de «Practica más», con números al azar (`practica.ts`).
+- [ ] La teoría ampliada de las tres fases (`index.ts`).
+
 ### Tema 1: ayuda por reto (modelo para los demás)
 - [ ] Nueve ayudas escritas por el desarrollo, con ejemplo resuelto y error frecuente (`content/ecuaciones-lineales/apoyos.ts`). Revisar nivel, tono y ejemplos antes de extenderlo.
 - [ ] «La factura con impuesto»: primero pregunta si el cálculo es correcto; las cuatro alternativas son nuevas.
@@ -52,6 +58,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 
 ## 4. Decisiones pendientes
 
+- [ ] Quién está conectado en clase: confirmar la ADR-0019 y el dato agregado al aviso de privacidad (la última vez que el estudiante tuvo abierta cada certificación).
 - [ ] Diseño visual: verlo en el celular y confirmar la ADR-0015 (colores, letras e íconos).
 - [ ] Responsable de asignatura y seguimiento a docentes: confirmar la ADR-0016 y el texto agregado al aviso de privacidad (datos de los docentes).
 - [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).

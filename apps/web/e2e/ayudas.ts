@@ -153,3 +153,10 @@ export async function verParte(page: Page, nombre: 'Aprende' | 'Laboratorio' | '
   const boton = page.getByRole('button', { name: nombre, exact: true }).filter({ visible: true });
   if (nombre !== 'Tu reto' || (await boton.count()) > 0) await boton.click();
 }
+
+/** En «Clase» solo se ve desplegada la unidad en que va la sección: despliega las cuatro. */
+export async function desplegarUnidades(page: Page): Promise<void> {
+  const plegadas = page.getByRole('button', { name: /^Unidad \d/, expanded: false });
+  await expect(page.getByRole('button', { name: /^Unidad \d/ })).toHaveCount(4);
+  while ((await plegadas.count()) > 0) await plegadas.first().click();
+}

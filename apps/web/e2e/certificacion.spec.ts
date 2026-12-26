@@ -7,6 +7,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarUnidades,
   HAY_SERVIDOR,
   ingresar,
   matricular,
@@ -112,6 +113,28 @@ function contarCurvas(page: Page, zona: string) {
       (t) => colores.includes(t.getAttribute('stroke') ?? '') && (t.getAttribute('d')?.length ?? 0) > 20,
     ).length;
   });
+}
+/** Predicciones a partir de un caso: la figura y la explicación aparecen solo al comprobar. */
+async function apostar(page: Page, laboratorio: Laboratorio) {
+  const zona = page.getByRole('region', { name: 'Laboratorio' });
+  await zona.getByRole('button', { name: 'Predice' }).click();
+  for (const [i, a] of (laboratorio.apuestas ?? []).entries()) {
+    const comprobar = zona.getByRole('button', { name: 'Comprobar predicción' });
+    await expect(comprobar).toBeDisabled();
+    await expect(zona.locator('.grafica-lienzo, .barras, .rectangulo')).toHaveCount(0);
+    const elegida = a.opciones.find((o) => (o.clave === a.correcta) === (i === 0));
+    await zona
+      .getByRole('group', { name: 'Tu predicción' })
+      .getByRole('button', { name: elegida?.texto.replace(/\s/g, ' ') ?? '', exact: true })
+      .click();
+    await comprobar.click();
+    await expect(zona.getByText(i === 0 ? '¡Lo predijiste!' : 'No era esa.')).toBeVisible();
+    await expect(zona.locator('.grafica-lienzo svg, .barras, .rectangulo')).toHaveCount(1);
+    await expect(zona.locator('.alternativa-correcta')).toHaveCount(1);
+    await revisarPagina(page);
+    await zona.getByRole('button', { name: 'Otra predicción' }).click();
+  }
+  await zona.getByRole('button', { name: 'Explora' }).click();
 }
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
@@ -291,6 +314,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Clase', exact: true }).click();
+      await desplegarUnidades(page);
       await page
         .getByRole('list', { name: 'Certificaciones' })
         .getByRole('button', { name: /^Proyectar: Modelado exponencial/ })
@@ -315,6 +339,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await ingresar(page, docente.correo);
       await aceptarAvisoSiAparece(page);
       await page.getByRole('button', { name: 'Clase', exact: true }).click();
+      await desplegarUnidades(page);
       await page
         .getByRole('list', { name: 'Certificaciones' })
         .getByRole('button', { name: /^Proyectar/ })
@@ -352,6 +377,92 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
     }
   });
 
+  test('el tema 1 parte de casos: curiosidad, meta del laboratorio, términos y práctica', async ({ page }) => {
+    test.setTimeout(60_000);
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    const correo = correoNuevo('e2e-caso');
+    try {
+      const [seccion] = (await servidor(`/rest/v1/secciones?docente_id=eq.${docente.id}`)) as { id: string }[];
+      if (!seccion) throw new Error('la docente de prueba no tiene sección');
+      await matricular(correo, seccion.id);
+      await servidor('/rest/v1/aperturas', {
+        method: 'POST',
+        body: JSON.stringify({ seccion_id: seccion.id, tema: 1, actividad: 'certificacion' }),
+      });
+      await ingresar(page, correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByText('Derecho', { exact: true }).click();
+      await page
+        .getByRole('button')
+        .filter({ hasText: /Guardar|Continuar|Confirmar/ })
+        .click();
+      await page.getByRole('button', { name: /^Empezar certificación/ }).click();
+
+      // Curiosidad: se apuesta, se recuerda y la respuesta espera al final.
+      const curiosidad = page.getByRole('region', { name: /^Unos honorarios de/ });
+      await curiosidad.getByRole('button', { name: /igual que al inicio/ }).click();
+      await expect(curiosidad).toContainText('Lo descubrirás al completar los retos');
+      await expect(curiosidad).not.toContainText('960');
+      await expect(page.getByText('Avance guardado.')).toBeVisible();
+      await expect(page.getByRole('heading', { name: /^Practica más/ })).toHaveCount(0);
+
+      // Teoría: el término se amplía en una tarjeta flotante y se cierra con Esc.
+      await page.getByText('Teoría: Una letra para lo que no sabes').click();
+      await page.getByRole('button', { name: 'incógnita', exact: true }).click();
+      const tarjeta = page.getByRole('dialog', { name: 'incógnita' });
+      await expect(tarjeta).toContainText('Es el dato que todavía no conoces');
+      await revisarPagina(page);
+      await page.keyboard.press('Escape');
+      await expect(tarjeta).toBeHidden();
+      await page.getByText('¿Por qué subir 20 % es multiplicar por 1.20?').click();
+      await expect(page.getByText('La cantidad completa es el')).toBeVisible();
+      await revisarPagina(page);
+
+      // Laboratorio: la meta se cumple al mover el control.
+      await verParte(page, 'Laboratorio');
+      const zona = page.getByRole('region', { name: 'Laboratorio' });
+      await expect(zona).toContainText('Una psicóloga cobra');
+      await expect(zona).toContainText('Tu meta:');
+      await zona.getByRole('slider', { name: /Horas/ }).fill('15');
+      await expect(zona).toContainText('¡Lo lograste!');
+      await revisarPagina(page);
+
+      // Al completar los retos de otra visita, se descubre la respuesta y se abre la práctica.
+      const { contenido } = await (PUBLICADAS[0]?.cargar() ?? Promise.reject(new Error('sin tema 1')));
+      await servidor(`/rest/v1/avances?seccion_id=eq.${seccion.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          retos: contenido.fases.flatMap((f) => f.retos.map((r) => r.clave)),
+          completado_en: new Date().toISOString(),
+        }),
+      });
+      await page.reload();
+      await page.getByRole('button', { name: /^Repasar certificación/ }).click();
+      await expect(curiosidad).toContainText('Se cobran S/ 960');
+      await expect(curiosidad).toContainText('Tu apuesta: S/ 1 000');
+      const practica = page.getByRole('region', { name: /^Practica más/ });
+      await practica.getByRole('button', { name: 'Empezar a practicar' }).click();
+      for (let n = 0; n < 3; n++) {
+        while ((await practica.locator('.explicacion').count()) === 0) {
+          await practica
+            .getByRole('group', { name: 'Alternativas' })
+            .getByRole('button', { disabled: false })
+            .first()
+            .click();
+          await practica.getByRole('button', { name: 'Comprobar' }).click();
+        }
+        await revisarPagina(page);
+        await practica.getByRole('button', { name: 'Otro ejercicio' }).click();
+      }
+      await expect(practica).toContainText('Llevas 3 resueltos');
+      await expect(marcador(page)).toContainText('9 de 9 retos');
+      expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
+    }
+  });
+
   for (const c of PUBLICADAS) {
     test(`el tema ${c.tema} se resuelve completo`, async ({ page }, info) => {
       // En GitHub, el recorrido completo va en los dos extremos: el celular más angosto y el escritorio oscuro.
@@ -364,6 +475,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         await ingresar(page, docente.correo);
         await aceptarAvisoSiAparece(page);
         await page.getByRole('button', { name: 'Clase', exact: true }).click();
+        await desplegarUnidades(page);
         await page
           .getByRole('list', { name: 'Certificaciones' })
           .getByRole('button', { name: `Proyectar: ${c.titulo}`, exact: true })
@@ -380,6 +492,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
             if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
             await arrastrarPuntos(page);
             if (laboratorio.predicciones) await predecir(page, laboratorio);
+            if (laboratorio.apuestas) await apostar(page, laboratorio);
           }
           await verParte(page, 'Tu reto');
           for (const [j, reto] of fase.retos.entries()) {

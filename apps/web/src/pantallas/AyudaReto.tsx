@@ -1,7 +1,9 @@
-import { BookOpen, ChevronDown, Lightbulb, TriangleAlert } from 'lucide-react';
+import { BookOpen, ChevronDown, Lightbulb, Sigma, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { Apoyo, Teoria } from '../../../../content/tipos.ts';
+import { Formula } from '../Formula.tsx';
 import { Texto } from '../Texto.tsx';
+import { TextoAmpliable } from './Terminos.tsx';
 
 /** Lo que hace falta para este reto y un ejemplo parecido, que se va descubriendo paso a paso. */
 export function AyudaReto({ apoyo }: { apoyo: Apoyo }) {
@@ -15,7 +17,7 @@ export function AyudaReto({ apoyo }: { apoyo: Apoyo }) {
       </h4>
       {apoyo.parrafos.map((p) => (
         <p key={p}>
-          <Texto>{p}</Texto>
+          <TextoAmpliable>{p}</TextoAmpliable>
         </p>
       ))}
       <div className="ejemplo">
@@ -59,19 +61,44 @@ export function TeoriaFase({ teoria, abierta }: { teoria: Teoria; abierta: boole
       </summary>
       {teoria.parrafos.map((p) => (
         <p key={p}>
-          <Texto>{p}</Texto>
+          <TextoAmpliable>{p}</TextoAmpliable>
         </p>
       ))}
+      {teoria.formulas && (
+        <div className="bloque bloque-formula">
+          <p className="bloque-titulo">
+            <Sigma /> {teoria.formulas.length === 1 ? 'Fórmula' : 'Fórmulas'}
+          </p>
+          {teoria.formulas.map((f) => (
+            <div key={f.tex}>
+              <Formula bloque tex={f.tex} />
+              <p>
+                <TextoAmpliable>{f.lectura}</TextoAmpliable>
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
       <ul>
         {teoria.puntos.map((p) => (
           <li key={p}>
-            <Texto>{p}</Texto>
+            <TextoAmpliable>{p}</TextoAmpliable>
           </li>
         ))}
       </ul>
       <p className="aviso idea">
-        <Lightbulb /> <strong>Idea clave:</strong> <Texto>{teoria.idea}</Texto>
+        <Lightbulb /> <strong>Idea clave:</strong> <TextoAmpliable>{teoria.idea}</TextoAmpliable>
       </p>
+      {teoria.ampliar?.map((a) => (
+        <details key={a.titulo} className="ampliar">
+          <summary>{a.titulo}</summary>
+          {a.parrafos.map((p) => (
+            <p key={p}>
+              <TextoAmpliable>{p}</TextoAmpliable>
+            </p>
+          ))}
+        </details>
+      ))}
     </details>
   );
 }

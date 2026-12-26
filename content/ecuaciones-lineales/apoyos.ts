@@ -38,7 +38,7 @@ export const apoyos: Readonly<Record<string, Apoyo>> = {
   terreno: {
     titulo: 'El perímetro de un rectángulo',
     parrafos: [
-      'El perímetro es la vuelta completa al terreno: la suma de sus cuatro lados. Un rectángulo tiene dos largos y dos anchos.',
+      'El [[perímetro]] es la vuelta completa al terreno: la suma de sus cuatro lados. Un rectángulo tiene dos largos y dos anchos.',
       'Si conoces el perímetro y el largo, la incógnita es el ancho.',
     ],
     ejemplo: {

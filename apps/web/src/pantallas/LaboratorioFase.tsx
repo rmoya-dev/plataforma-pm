@@ -1,10 +1,11 @@
-import { Equal, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
+import { Equal, Flag, PartyPopper, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ajustarParametro, trazosQueCambian, valoresIniciales } from '../../../../content/tipos.ts';
 import type { EcuacionLineal, Laboratorio, Medidor, Valores } from '../../../../content/tipos.ts';
 import { Formula } from '../Formula.tsx';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+import { ApuestasCaso } from './ApuestaCaso.tsx';
 import { Deslizador } from './Deslizador.tsx';
 import { Despeje } from './Despeje.tsx';
 import { Barras, Rectangulo } from './Figuras.tsx';
@@ -24,7 +25,9 @@ export function LaboratorioFase({
   const modos = [
     ...(despejes ? [{ id: 'despeja' as const, texto: 'Despeja', Icono: Equal }] : []),
     { id: 'explora' as const, texto: 'Explora', Icono: SlidersHorizontal },
-    ...(laboratorio.predicciones ? [{ id: 'predice' as const, texto: 'Predice', Icono: Target }] : []),
+    ...(laboratorio.apuestas || laboratorio.predicciones
+      ? [{ id: 'predice' as const, texto: 'Predice', Icono: Target }]
+      : []),
   ];
   return (
     <section className="laboratorio" aria-label="Laboratorio">
@@ -40,6 +43,8 @@ export function LaboratorioFase({
       )}
       {modo === 'despeja' && despejes ? (
         <Despeje ecuaciones={despejes} />
+      ) : modo === 'predice' && laboratorio.apuestas ? (
+        <ApuestasCaso laboratorio={laboratorio} />
       ) : modo === 'predice' ? (
         <PrediccionFase laboratorio={laboratorio} />
       ) : (
@@ -71,8 +76,25 @@ function Explorar({ laboratorio }: { laboratorio: Laboratorio }) {
     if (l && a) setValores((v) => ({ ...v, ...ajustarParametro(parametros, { [l.clave]: largo, [a.clave]: ancho }) }));
   }
 
+  const { caso } = laboratorio;
+  const lograda = caso?.cumple(valores) ?? false;
+
   return (
     <>
+      {caso && (
+        <div className="caso">
+          <p className="caso-titulo">El caso</p>
+          <p>
+            <Texto>{caso.situacion}</Texto>
+          </p>
+          <p className="meta">
+            <Flag />
+            <span>
+              <strong>Tu meta:</strong> <Texto>{caso.meta}</Texto>
+            </span>
+          </p>
+        </div>
+      )}
       {rectangulo && <p className="nota nota-junta">Arrastra la esquina o usa los controles.</p>}
       {tiradores.length > 0 && (
         <p className="nota nota-junta">
@@ -100,6 +122,19 @@ function Explorar({ laboratorio }: { laboratorio: Laboratorio }) {
         />
       ))}
       {medidores && <Medidores medidores={medidores} />}
+      {/* Junto a los controles: en el celular, el caso ya quedó arriba. */}
+      {caso && (
+        <div role="status">
+          {lograda && (
+            <p className="meta meta-lograda">
+              <PartyPopper />
+              <span>
+                <strong>¡Lo lograste!</strong> <Texto>{caso.logro}</Texto>
+              </span>
+            </p>
+          )}
+        </div>
+      )}
       <p className="lectura" aria-live="polite">
         <Texto>{laboratorio.lectura(valores)}</Texto>
       </p>

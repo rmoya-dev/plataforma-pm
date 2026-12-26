@@ -1,0 +1,197 @@
+/* Certificación: curiosidad, casos del laboratorio, teoría con un color por función y práctica opcional.
+   Cada bloque lleva su nombre o su ícono: el color nunca es la única señal. */
+
+/* Pregunta que abre el tema */
+.curiosidad {
+  border-color: var(--oro);
+  border-top: 5px solid var(--oro);
+}
+.curiosidad h3 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+.curiosidad-antetitulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--asintota);
+  font-weight: 700;
+}
+.curiosidad-respuesta {
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--pista-suave);
+}
+.curiosidad-respuesta > p,
+.caso > p,
+.bloque > p {
+  margin: 0 0 0.35rem;
+}
+.curiosidad-respuesta > :last-child,
+.caso > :last-child {
+  margin-bottom: 0;
+}
+
+/* Laboratorio: de qué caso se parte y qué hay que lograr */
+.caso {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-left: 4px solid var(--trazo-2);
+  border-radius: 4px 10px 10px 4px;
+  background: color-mix(in srgb, var(--trazo-2) 9%, var(--superficie));
+}
+.caso-titulo {
+  color: var(--trazo-2);
+  font-weight: 700;
+}
+.meta {
+  display: flex;
+  gap: 0.6rem;
+}
+.meta > svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--trazo-2);
+}
+.meta-lograda {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ok);
+  border-radius: 10px;
+  background: var(--ok-suave);
+}
+.meta-lograda > svg,
+.prediccion-acierto {
+  color: var(--ok);
+}
+.prediccion-total > svg {
+  vertical-align: -0.2em;
+}
+
+/* Teoría: morado para la fórmula, azul verdoso para la idea clave y ámbar para el error frecuente */
+.bloque {
+  margin: 0.9rem 0;
+  padding: 0.75rem;
+  border-radius: 10px;
+}
+.bloque-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.bloque-formula {
+  border-left: 4px solid var(--acento);
+  background: var(--acento-suave);
+}
+.bloque-formula .bloque-titulo {
+  color: var(--acento);
+}
+.bloque-formula div + div {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--borde);
+}
+.bloque-formula div.formula {
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 1.15rem;
+}
+.bloque-formula .katex-display {
+  margin: 0.35rem 0;
+}
+.bloque-formula div > p {
+  margin: 0;
+  text-align: center;
+}
+.aviso.idea {
+  border: 1px solid var(--trazo-2);
+  border-left-width: 4px;
+  background: color-mix(in srgb, var(--trazo-2) 9%, var(--superficie));
+}
+.idea > svg,
+.idea > strong {
+  color: var(--trazo-2);
+}
+.ampliar {
+  margin-top: 0.75rem;
+}
+.ampliar summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--acento);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ampliar summary::before {
+  content: '+';
+  flex: none;
+  width: 1.4rem;
+  border-radius: 50%;
+  background: var(--acento-suave);
+  text-align: center;
+  line-height: 1.4rem;
+}
+.ampliar[open] summary::before {
+  content: '−';
+}
+
+/* Término que se toca para ampliar, y su tarjeta flotante */
+.termino {
+  display: inline;
+  padding: 0.2em 0;
+  border: 0;
+  border-bottom: 2px dotted var(--acento);
+  background: none;
+  color: var(--acento);
+  font: inherit;
+  font-weight: 700;
+  word-spacing: inherit;
+  cursor: pointer;
+}
+.termino:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.termino-tarjeta {
+  position: fixed;
+  inset: auto 0 1rem;
+  width: min(26rem, calc(100vw - 2rem));
+  margin-inline: auto;
+  padding: 0.5rem 1rem 1rem;
+  border: 2px solid var(--acento);
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 400;
+  text-align: left;
+  box-shadow: 0 12px 40px rgb(43 4 80 / 40%);
+}
+.termino-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--acento);
+}
+.termino-cabeza strong::first-letter {
+  text-transform: uppercase;
+}
+.termino-cabeza .boton {
+  border-color: transparent;
+}
+
+.practica h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+}
+.curiosidad > .acciones,
+.practica > .boton {
+  margin-top: 0.75rem;
+}
