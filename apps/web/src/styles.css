@@ -366,6 +366,11 @@ h3 {
   vertical-align: middle;
 }
 
+.insignia-falta {
+  color: var(--error);
+  border-color: var(--error);
+}
+
 .fila-campos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -1374,6 +1379,18 @@ form > .boton {
   grid-column: 1 / -1;
 }
 
+.fila-clase {
+  display: grid;
+  gap: 0.15rem 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+.acciones-clase {
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
 .temas-docente {
   margin-top: 1rem;
 }
@@ -1761,6 +1778,49 @@ form > .boton {
   margin-top: 1rem;
 }
 
+/* Banco: lista a un lado y ejercicio al otro. En una columna se ve uno a la vez. */
+.banco-filas {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--borde);
+}
+.banco-fila {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.banco-fila:hover {
+  background: var(--superficie-suave);
+}
+.banco-fila:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: -3px;
+}
+.banco-detalle {
+  min-width: 0;
+}
+.banco-detalle h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 59.99rem) {
+  .banco:not(.banco-abierto) .banco-detalle,
+  .banco-abierto .banco-lista {
+    display: none;
+  }
+  .banco-volver {
+    margin-top: 1rem;
+  }
+}
+
 /* Inicio del estudiante */
 .menu-estudiante {
   margin-top: 1rem;
@@ -2144,6 +2204,13 @@ form > .boton {
   .fila-persona {
     grid-column: auto;
   }
+  .modos-cuatro .modos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .fila-clase {
+    grid-template-columns: minmax(0, 1.3fr) minmax(6rem, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
+    align-items: center;
+  }
 }
 
 @media (min-width: 60rem) {
@@ -2152,6 +2219,9 @@ form > .boton {
   }
   .rejilla {
     grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+  .rejilla-clase {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .rejilla-ancha {
     grid-template-columns: 1fr 1fr;
@@ -2209,6 +2279,26 @@ form > .boton {
   .barra-dias,
   .barra-botones {
     grid-template-columns: 1fr;
+  }
+  .banco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .banco-volver {
+    display: none;
+  }
+  .banco-fila[aria-current='true'] {
+    background: var(--acento-suave);
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+  .banco-detalle {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 0 0.25rem 1rem;
   }
   .cuestionario {
     display: grid;
