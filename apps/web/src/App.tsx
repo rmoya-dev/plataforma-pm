@@ -4,6 +4,7 @@ import { LogOut, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { elegirApariencia, useApariencia } from './apariencia.ts';
 import { cargarPerfil, darConsentimiento, elegirCarrera, misSecciones, type Perfil, type Seccion } from './datos.ts';
+import { registrarUso } from './docentes.ts';
 import { AvisoPrivacidad } from './pantallas/AvisoPrivacidad.tsx';
 import { ElegirCarrera } from './pantallas/ElegirCarrera.tsx';
 import { InicioEstudiante } from './pantallas/InicioEstudiante.tsx';
@@ -166,6 +167,11 @@ function ConSesion({ sb, sesion, onSalir }: { sb: SupabaseClient; sesion: Sessio
       vivo = false;
     };
   }, [sb, id, version]);
+
+  const ensena = carga.tipo === 'listo' && carga.perfil.rol !== 'estudiante' && !!carga.perfil.consentimiento_en;
+  useEffect(() => {
+    if (ensena) void registrarUso(sb);
+  }, [sb, ensena]);
 
   if (carga.tipo === 'cargando') return <p className="tarjeta">Cargando…</p>;
   if (carga.tipo === 'error')

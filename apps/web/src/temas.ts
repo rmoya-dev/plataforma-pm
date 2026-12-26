@@ -64,6 +64,19 @@ export function fechaCorta(iso: string): string {
   return new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' });
 }
 
+export function textoEstado(a: Apertura | undefined, ahora: Date): string {
+  switch (estadoApertura(a, ahora)) {
+    case 'cerrada':
+      return 'Cerrado';
+    case 'programada':
+      return `Se abre el ${fechaCorta(a?.abre_en ?? '')}`;
+    case 'terminada':
+      return `Cerró el ${fechaCorta(a?.cierra_en ?? '')}`;
+    case 'abierta':
+      return a?.cierra_en ? `Abierto hasta el ${fechaCorta(a.cierra_en)}` : 'Abierto sin fecha de cierre';
+  }
+}
+
 export function porUnidad(temas: readonly Tema[]): [number, Tema[]][] {
   const grupos = new Map<number, Tema[]>();
   for (const t of temas) grupos.set(t.unidad, [...(grupos.get(t.unidad) ?? []), t]);

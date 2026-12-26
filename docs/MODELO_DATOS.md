@@ -24,7 +24,7 @@ Como el correo contiene el **DNI**, tratarlo como un identificador personal (Ley
 
 | Rol | Quién | Cómo se asigna |
 |---|---|---|
-| `administrador` | Flor al inicio | Por migración/semilla en cada ambiente (no desde la interfaz) |
+| `administrador` | Flor al inicio | El primero, por SQL en cada ambiente; los demás los nombra un administrador desde **Docentes** |
 | `docente` | Docentes del curso | La administradora los da de alta por correo |
 | `estudiante` | Todo el que entra con una cuenta del dominio | Por defecto en el primer inicio de sesión |
 
@@ -44,7 +44,7 @@ Además, la **función** `ranking_nombres(seccion)` devuelve solo `estudiante_id
 
 ### Cómo se nombra a la administradora en cada ambiente
 
-El rol `administrador` no se puede asignar desde la interfaz. Después de que la responsable inicie sesión por primera vez en un ambiente (staging o producción), se ejecuta una vez en el editor SQL de ese proyecto de Supabase:
+El primer administrador de un ambiente no se puede nombrar desde la interfaz. Después de que la responsable inicie sesión por primera vez en un ambiente (staging o producción), se ejecuta una vez en el editor SQL de ese proyecto de Supabase:
 
 ```sql
 update public.perfiles set rol = 'administrador' where correo = '<correo institucional de la responsable>';
@@ -53,8 +53,7 @@ update public.perfiles set rol = 'administrador' where correo = '<correo institu
 Desde entonces, la administradora gestiona todo desde la pestaña **Docentes** de su panel (esquema v4):
 
 - `autorizar_docente(correo)`: si la persona ya tiene cuenta, pasa a docente; si no, queda en `docentes_autorizados` y recibe el rol en su primer ingreso. Si el correo tiene forma de DNI, la pantalla pide confirmación.
-- `quitar_docente(correo)`: le devuelve el rol de estudiante (o borra la invitación). No se permite mientras tenga secciones.
-- `listar_docentes()`: docentes activos y pendientes, con su número de secciones.
+- Desde el esquema v14, `cerrar_acceso(correo)` reemplaza a `quitar_docente`, y `seguimiento_docentes()` a `listar_docentes` (ver «Roles con vigencia»).
 
 En la pestaña **Periodos** crea periodos y marca cuál está activo (`activar_periodo`; la base de datos admite uno solo). En local, la semilla ya crea `admin@ejemplo.test`.
 
@@ -169,6 +168,22 @@ Nadie escribe `avances` directamente: lo hace `registrar_avance(seccion, certifi
 Todo pasa por funciones. El docente usa `abrir_sala`, `avanzar_sala`, `cerrar_pregunta` y `terminar_sala`; el estudiante, `entrar_sala` y `responder_relampago`. `ver_sala(seccion)` arma lo que cada quien puede ver: la solución y el ranking aparecen solo con la pregunta cerrada. El canal privado `seccion:<id>` avisa que algo cambió, sin contenido.
 
 Desde el esquema v15 (ADR-0017): `sumar_tiempo` agrega 30 segundos a la pregunta abierta; `entrar_sala` propone el nombre del ranking si la persona no tiene uno; y `resumen_sala(sala)`, solo con la sala terminada, entrega las preguntas jugadas con su solución, cuántos acertaron y lo que respondió quien consulta. No incluye datos de otras personas.
+
+### Roles con vigencia y seguimiento a docentes (esquema v14, ADR-0016)
+
+| Tabla | Contenido | Quién la lee |
+|---|---|---|
+| `historial_cargos` | Desde cuándo y hasta cuándo alguien fue docente o administrador. Lo llena un disparador con cada cambio de rol | Nadie directamente |
+| `responsables` | Responsable de asignatura por periodo, uno a la vez. Va por correo porque puede nombrarse antes de su primer ingreso | Nadie directamente |
+| `uso_docentes` | Último día en que un docente abrió la plataforma | Nadie directamente |
+
+- `asignar_responsable(correo, periodo)` y `quitar_responsable(periodo)`: solo la administradora. Nombrar a alguien reemplaza al anterior.
+- `cerrar_acceso(correo)`: solo la administradora. Conserva secciones e historial; no se permite con secciones de un periodo sin terminar.
+- `es_responsable()`: si la persona tiene un encargo cuyo periodo no ha terminado. Le permite usar `autorizar_docente` y editar el banco base.
+- `seguimiento_docentes()`: fichas de los docentes con totales por sección. El responsable recibe solo las secciones de sus periodos, sin historial.
+- `registrar_uso()`: anota el día de hoy, solo si la persona enseña y aceptó el aviso.
+
+`dicta_seccion`, `es_mi_estudiante` y los permisos de `secciones` también miran el rol: quien perdió el acceso de docente ya no ve sus antiguas secciones.
 
 ## 6. Pruebas de aceptación de H1 (pgTAP y Playwright)
 

@@ -6,8 +6,7 @@ import type { Actividad, Tema } from '../temas.ts';
 import { Certificacion } from './Certificacion.tsx';
 import { Constancias } from './Constancias.tsx';
 import { EjerciciosTema } from './EjerciciosTema.tsx';
-import { MiAvance } from './MiAvance.tsx';
-import { MisEntregas } from './MisEntregas.tsx';
+import { MisNotas } from './MisNotas.tsx';
 import { SalaEstudiante } from './SalaEstudiante.tsx';
 import { TemasEstudiante } from './TemasEstudiante.tsx';
 
@@ -122,15 +121,8 @@ function SeccionEstudiante({
   onConstancias: () => void;
   onAbrir: (tema: Tema, actividad: Actividad, ejercicio?: number) => void;
 }) {
-  const [unidades, setUnidades] = useState<ReadonlySet<number> | null>(null);
   if (pestana === 'constancias') return <Constancias sb={sb} seccionId={s.id} estudianteId={estudianteId} />;
-  if (pestana === 'notas')
-    return (
-      <div className="inicio-estudiante">
-        <MiAvance sb={sb} seccionId={s.id} abiertas={unidades} />
-        <MisEntregas sb={sb} seccionId={s.id} estudianteId={estudianteId} />
-      </div>
-    );
+  if (pestana === 'notas') return <MisNotas sb={sb} seccionId={s.id} estudianteId={estudianteId} />;
   return (
     <TemasEstudiante
       sb={sb}
@@ -139,7 +131,6 @@ function SeccionEstudiante({
       estudianteId={estudianteId}
       onAbrir={onAbrir}
       onConstancias={onConstancias}
-      onUnidades={setUnidades}
     />
   );
 }

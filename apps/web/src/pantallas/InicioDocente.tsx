@@ -107,7 +107,13 @@ export function InicioDocente({
     <>
       <section className="tarjeta" aria-labelledby="titulo-docente">
         <h2 id="titulo-docente">Hola, {nombreCorto(perfil)}</h2>
-        <p className="nota nota-junta">{perfil.rol === 'administrador' ? 'Administradora' : 'Docente'}</p>
+        <p className="nota nota-junta">
+          {perfil.rol === 'administrador'
+            ? 'Administradora'
+            : perfil.responsable
+              ? 'Docente y responsable de asignatura'
+              : 'Docente'}
+        </p>
         {error && (
           <p className="error" role="alert">
             {error}

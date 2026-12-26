@@ -18,6 +18,8 @@ import { VistaEjercicio } from './VistaEjercicio.tsx';
 
 export function FormularioEjercicio({
   ejercicio,
+  inicial,
+  soloCorregir = false,
   temas,
   temaInicial,
   esAdmin,
@@ -25,34 +27,40 @@ export function FormularioEjercicio({
   onCancelar,
 }: {
   ejercicio: Ejercicio | null;
+  /** Con qué empieza un ejercicio nuevo: una copia o uno pegado. */
+  inicial?: ContenidoEjercicio | undefined;
+  /** El ejercicio pegado todavía no va al banco: aquí solo se corrige. */
+  soloCorregir?: boolean;
   temas: Tema[];
   temaInicial: number;
   esAdmin: boolean;
   onGuardar: (datos: ContenidoEjercicio, enBase: boolean) => Promise<void>;
   onCancelar: () => void;
 }) {
-  const [datos, setDatos] = useState<ContenidoEjercicio>(() =>
-    ejercicio
-      ? {
-          tema: ejercicio.tema,
-          carrera: ejercicio.carrera,
-          dificultad: ejercicio.dificultad,
-          titulo: ejercicio.titulo,
-          referencia: ejercicio.referencia,
-          enunciado: ejercicio.enunciado,
-          preguntas: ejercicio.preguntas,
-          clave: ejercicio.clave,
-        }
-      : {
-          tema: temaInicial,
-          carrera: null,
-          dificultad: 'basico',
-          titulo: '',
-          referencia: '',
-          enunciado: '',
-          preguntas: [],
-          clave: CLAVE_VACIA,
-        },
+  const [datos, setDatos] = useState<ContenidoEjercicio>(
+    () =>
+      inicial ??
+      (ejercicio
+        ? {
+            tema: ejercicio.tema,
+            carrera: ejercicio.carrera,
+            dificultad: ejercicio.dificultad,
+            titulo: ejercicio.titulo,
+            referencia: ejercicio.referencia,
+            enunciado: ejercicio.enunciado,
+            preguntas: ejercicio.preguntas,
+            clave: ejercicio.clave,
+          }
+        : {
+            tema: temaInicial,
+            carrera: null,
+            dificultad: 'basico',
+            titulo: '',
+            referencia: '',
+            enunciado: '',
+            preguntas: [],
+            clave: CLAVE_VACIA,
+          }),
   );
   const [enBase, setEnBase] = useState(false);
   const [cambiado, setCambiado] = useState(false);
@@ -71,6 +79,7 @@ export function FormularioEjercicio({
   async function enviar(e: FormEvent) {
     e.preventDefault();
     const faltas = erroresDeEjercicio(datos);
+    if (datos.tema === 0) faltas.unshift('Elige el tema.');
     setErrores(faltas);
     if (faltas.length > 0) return;
     setGuardando(true);
@@ -88,7 +97,9 @@ export function FormularioEjercicio({
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-formulario">
-      <h2 id="titulo-formulario">{ejercicio ? 'Editar ejercicio' : 'Agregar ejercicio'}</h2>
+      <h2 id="titulo-formulario">
+        {soloCorregir ? 'Corregir ejercicio' : ejercicio ? 'Editar ejercicio' : 'Agregar ejercicio'}
+      </h2>
       {delBancoBase && !esAdmin && (
         <p className="nota">Es un ejercicio del banco base. Al guardar se crea tu versión, solo para tus secciones.</p>
       )}
@@ -104,6 +115,7 @@ export function FormularioEjercicio({
               value={datos.tema}
               onChange={(e) => cambiar({ tema: Number(e.target.value) })}
             >
+              {datos.tema === 0 && <option value={0}>Elige un tema</option>}
               {temas.map((t) => (
                 <option key={t.numero} value={t.numero}>
                   {t.numero}. {t.titulo}
@@ -237,7 +249,7 @@ export function FormularioEjercicio({
         )}
         <div className="acciones acciones-formulario">
           <button type="submit" className="boton boton-principal" disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar ejercicio'}
+            {guardando ? 'Guardando…' : soloCorregir ? 'Listo' : 'Guardar ejercicio'}
           </button>
           <button type="button" className="boton" disabled={guardando} onClick={cancelar}>
             Cancelar

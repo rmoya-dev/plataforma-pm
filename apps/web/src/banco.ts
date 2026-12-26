@@ -38,11 +38,13 @@ export interface Destino {
   base?: boolean;
 }
 
-export async function guardarEjercicio(sb: SupabaseClient, e: ContenidoEjercicio, destino: Destino): Promise<void> {
-  const { error } = await sb.rpc('guardar_ejercicio', { p: { ...e, ...destino } });
+/** Devuelve el identificador del ejercicio guardado. */
+export async function guardarEjercicio(sb: SupabaseClient, e: ContenidoEjercicio, destino: Destino): Promise<string> {
+  const { data, error } = await sb.rpc('guardar_ejercicio', { p: { ...e, ...destino } });
   if (error?.code === '23505')
     throw new Error('Ya tienes una versión de este ejercicio. Vuelve a la lista para ver los cambios más recientes.');
   falla(error);
+  return data as string;
 }
 
 /** Guarda todos o ninguno. */

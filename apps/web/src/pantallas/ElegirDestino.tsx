@@ -1,4 +1,4 @@
-/** Solo la administradora elige: sus secciones o el banco base, que comparten todos los docentes. */
+/** Solo eligen la administradora y el responsable de asignatura: sus secciones o el banco base, que comparten todos los docentes. */
 export function ElegirDestino({ enBase, onCambio }: { enBase: boolean; onCambio: (enBase: boolean) => void }) {
   return (
     <fieldset className="opciones">

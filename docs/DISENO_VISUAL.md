@@ -43,6 +43,8 @@ Los valores están al inicio de `apps/web/src/styles.css`. Ningún otro archivo 
 - [x] Menú del docente con íconos: rejilla en el celular y una fila en pantallas anchas
 - [x] Inicio del estudiante: saludo, una acción principal por tema y marca de «Completada»
 - [x] «Predice y comprueba» en 15 laboratorios de 12 temas (25/12/2026)
+- [x] «Notas» del docente: unidades como botones, resumen, filtros y tabla, que en el celular se ve como tarjetas (25/12/2026)
+- [x] «Mis notas» del estudiante: una unidad a la vez, con la nota, el avance por ejercicio, el cálculo y sus entregas (25/12/2026)
 - [ ] La responsable revisa el diseño en su celular
 - [x] Inicio del docente: ruta de cuatro pasos (crear la sección, agregar estudiantes, abrir temas, revisar entregas) que marca el que toca (25/12/2026)
 - [x] «Nueva sección» plegada cuando ya hay secciones

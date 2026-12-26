@@ -4,7 +4,7 @@ Lista única de lo que la responsable debe revisar o decidir. Lo que se aprueba 
 
 ## 1. Contenido de las 14 certificaciones
 
-Se revisa en la plataforma, en «Certificaciones»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
+Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
 
 | Revisado | Tema | Origen | Qué mirar con más cuidado |
 |---|---|---|---|
@@ -48,10 +48,12 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 ## 3. Ejercicios del Tutor PM
 
 - [ ] Los 18 ejercicios del tema 5 formulados para la plataforma; después se cargan con «Pegar varios». No están en el repositorio, porque el banco no se publica.
+- [ ] El prompt de «Crear con ayuda de IA» (`apps/web/src/prompt.ts`): probarlo con la IA que usen los docentes y ajustar sus reglas, por ejemplo de 2 a 4 preguntas por ejercicio.
 
 ## 4. Decisiones pendientes
 
 - [ ] Diseño visual: verlo en el celular y confirmar la ADR-0015 (colores, letras e íconos).
+- [ ] Responsable de asignatura y seguimiento a docentes: confirmar la ADR-0016 y el texto agregado al aviso de privacidad (datos de los docentes).
 - [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).
 - [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.

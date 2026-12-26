@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   aceptarAvisoSiAparece,
   borrarDocente,
@@ -27,6 +27,37 @@ Título: Pegado dos
 Escenario: Otro caso ficticio
 Preguntas: a) Única`;
 
+const RESPUESTA_IA = `Claro, aquí tienes:
+
+**Tema:** 8. Modelado
+**Carrera:** Derecho
+**Dificultad:** Intermedio
+**Título:** Creado uno
+**Enunciado:** Caso ficticio con \\(N = 100 \\cdot 2^x\\)
+**Preguntas:**
+a) Primera
+**Ecuación:** \\[x = 3\\]
+
+---
+
+**Tema:** 8
+**Título:** Creado dos
+**Enunciado:** Otro caso ficticio
+**Preguntas:**
+a) Única`;
+
+async function abrirEjercicio(page: Page, titulo: string) {
+  await page.locator('.banco-lista').getByRole('button', { name: titulo }).click();
+  await expect(page.getByRole('article').getByRole('heading', { name: titulo })).toBeVisible();
+}
+
+/** En celular el ejercicio ocupa el lugar de la lista; en computadora están los dos a la vista. */
+async function volverALista(page: Page) {
+  const volver = page.getByRole('button', { name: 'Volver a la lista' });
+  if (await volver.isVisible()) await volver.click();
+  await expect(page.locator('.banco-lista')).toBeVisible();
+}
+
 test.describe('banco de ejercicios (H5)', () => {
   test.skip(!HAY_SERVIDOR && !process.env.CI, 'Necesita Supabase local y E2E_SUPABASE_SECRET_KEY en .env');
 
@@ -47,26 +78,40 @@ test.describe('banco de ejercicios (H5)', () => {
       const visibles = page.getByRole('list', { name: 'Ejercicios visibles' });
       const ocultos = page.getByRole('list', { name: 'Ejercicios ocultos' });
 
-      // Pegar: primero con un error, que no guarda nada; luego corregido.
+      // Pegar: uno está listo y al otro le falta corregir un dato.
       await page.getByRole('button', { name: 'Pegar varios' }).click();
       const area = page.getByLabel('Ejercicios', { exact: true });
       await area.fill(PEGADO.replace('Carrera: Ambas', 'Carrera: Medicina'));
       await page.getByRole('button', { name: 'Revisar' }).click();
-      await expect(page.getByText('Ejercicio 2 («Pegado dos»): Carrera no válida')).toBeVisible();
-      await expect(page.getByRole('button', { name: /^Guardar/ })).toHaveCount(0);
-      await area.fill(PEGADO);
-      await page.getByRole('button', { name: 'Revisar' }).click();
+      const porRevisar = page.getByRole('list', { name: 'Ejercicios por revisar' });
+      await expect(porRevisar).toContainText('Carrera no válida: «Medicina».');
       await revisarPagina(page);
-      await page.getByRole('button', { name: 'Guardar 2 ejercicios' }).click();
+      await page.getByRole('button', { name: 'Guardar 1 ejercicio' }).click();
+      await expect(page.getByText('Se guardó 1 ejercicio.')).toBeVisible();
+      await expect(porRevisar).not.toContainText('Pegado uno');
+      await page.getByRole('button', { name: 'Corregir Pegado dos' }).click();
+      await page.getByRole('button', { name: 'Listo', exact: true }).click();
+      await page.getByRole('button', { name: 'Guardar 1 ejercicio' }).click();
       await expect(page.getByText('Se guardaron 2 ejercicios.')).toBeVisible();
       await page.getByLabel('Tema', { exact: true }).selectOption('14');
       await expect(visibles).toContainText('Pegado uno');
-      await visibles.getByText('Pegado uno').click();
-      // El banco puede tener más ejercicios: se mira solo el recién pegado.
-      const pegado = visibles.getByRole('listitem').filter({ hasText: 'Pegado uno' });
-      await expect(pegado.locator('.katex').first()).toBeVisible();
-      await expect(pegado.getByText('Clave de respuestas (solo la ves tú)')).toBeVisible();
       await revisarPagina(page);
+      await abrirEjercicio(page, 'Pegado uno');
+      const detalle = page.getByRole('article');
+      await expect(detalle.locator('.katex').first()).toBeVisible();
+      await expect(detalle.getByText('Clave de respuestas (solo la ves tú)')).toBeVisible();
+      await revisarPagina(page);
+      await volverALista(page);
+
+      // El buscador avisa si lo que se busca está en otro tema.
+      await page.getByLabel('Buscar').fill(titulo.toUpperCase());
+      await expect(visibles.getByRole('listitem')).toHaveCount(1);
+      await page.getByLabel('Tema', { exact: true }).selectOption('1');
+      await expect(page.getByText('No encontramos ejercicios con esa búsqueda.')).toBeVisible();
+      await page.getByRole('button', { name: 'Ver 1 más en otros temas' }).click();
+      await expect(visibles).toContainText(titulo);
+      await page.getByLabel('Buscar').fill('');
+      await page.getByLabel('Tema', { exact: true }).selectOption('14');
 
       // El filtro por carrera muestra lo que ve cada una.
       await page.getByLabel('Lo que ve').selectOption('psicologia');
@@ -86,33 +131,87 @@ test.describe('banco de ejercicios (H5)', () => {
       await expect(page.getByText('¿Dónde se guarda?')).toHaveCount(0);
       await revisarPagina(page);
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
+      await expect(detalle.getByRole('heading', { name: 'Agregado a mano' })).toBeVisible();
+
+      // Duplicar crea otro ejercicio y conserva el primero.
+      await detalle.getByRole('button', { name: 'Duplicar' }).click();
+      await expect(page.getByLabel('Título')).toHaveValue('Agregado a mano (copia)');
+      await page.getByLabel('Título').fill('Variante');
+      await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
+      await expect(detalle.getByRole('heading', { name: 'Variante' })).toBeVisible();
+      await volverALista(page);
+      await expect(visibles).toContainText('Variante');
       await expect(visibles).toContainText('Agregado a mano');
 
       // Editar uno del banco base crea la versión propia.
-      await page.getByRole('button', { name: `Editar ${titulo}` }).click();
+      await abrirEjercicio(page, titulo);
+      await detalle.getByRole('button', { name: 'Editar' }).click();
       await page.getByLabel('Título').fill(`${titulo} mío`);
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
-      const mia = visibles.getByRole('listitem').filter({ hasText: `${titulo} mío` });
-      await expect(mia).toContainText('Tu versión');
+      await expect(detalle).toContainText(`${titulo} mío`);
+      await expect(detalle).toContainText('Tu versión');
       const [original] = (await servidor(`/rest/v1/ejercicios?id=eq.${base?.id}`)) as { titulo: string }[];
       expect(original?.titulo).toBe(titulo);
 
       // Ocultar y restaurar.
-      await page.getByRole('button', { name: `Ocultar ${titulo} mío` }).click();
+      await detalle.getByRole('button', { name: 'Ocultar' }).click();
+      await expect(detalle).toContainText('· Oculto');
+      await volverALista(page);
       await expect(ocultos).toContainText(`${titulo} mío`);
       await expect(visibles).not.toContainText(titulo);
-      await page.getByRole('button', { name: `Restaurar ${titulo} mío` }).click();
-      await expect(mia).toBeVisible();
+      await abrirEjercicio(page, `${titulo} mío`);
+      await detalle.getByRole('button', { name: 'Restaurar' }).click();
+      await expect(detalle.getByRole('button', { name: 'Ocultar' })).toBeVisible();
 
       // Volver al original.
       page.once('dialog', (d) => void d.accept());
-      await page.getByRole('button', { name: `Volver al original de ${titulo} mío` }).click();
-      await expect(visibles.getByRole('listitem').filter({ hasText: titulo })).toContainText('Banco base');
-      await expect(visibles).not.toContainText(`${titulo} mío`);
+      await detalle.getByRole('button', { name: 'Volver al original' }).click();
+      await expect(detalle).toContainText('Banco base');
+      await expect(detalle).not.toContainText(`${titulo} mío`);
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
       if (base) await servidor(`/rest/v1/ejercicios?id=eq.${base.id}`, { method: 'DELETE' });
+    }
+  });
+
+  test('la docente copia el prompt, pega la respuesta de la IA y guarda', async ({ page, context }) => {
+    const errores = vigilarErrores(page);
+    const docente = await crearDocente();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    try {
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.getByRole('button', { name: 'Ejercicios', exact: true }).click();
+      await page.getByRole('button', { name: 'Crear con ayuda de IA' }).click();
+      await page.getByLabel('Tema', { exact: true }).selectOption('8');
+      await page.getByLabel('Carrera', { exact: true }).selectOption('derecho');
+      await page.getByLabel('Cantidad').selectOption('2');
+      await page.getByRole('button', { name: 'Copiar prompt' }).click();
+      await expect(page.getByText('Copiado.')).toBeVisible();
+      const copiado = await page.evaluate(() => navigator.clipboard.readText());
+      expect(copiado).toContain('- Tema: 8. ');
+      expect(copiado).toContain('- Cantidad: 2');
+      await page.getByText('Ver el prompt').click();
+      await expect(page.getByLabel('Prompt para la IA')).toHaveValue(copiado.replaceAll('\r\n', '\n'));
+      await revisarPagina(page);
+
+      // Respuesta con las costumbres de una IA: saludo, negritas, «---» y otros delimitadores.
+      await page.getByLabel('Respuesta de la IA').fill(RESPUESTA_IA);
+      await page.getByRole('button', { name: 'Revisar' }).click();
+      const porRevisar = page.getByRole('list', { name: 'Ejercicios por revisar' });
+      await expect(porRevisar.getByRole('listitem').filter({ hasText: 'Listo' })).toHaveCount(2);
+      await porRevisar.getByText('Creado uno').click();
+      await expect(porRevisar.locator('.katex').first()).toBeVisible();
+      await revisarPagina(page);
+      await page.getByRole('button', { name: 'Quitar Creado dos' }).click();
+      await page.getByRole('button', { name: 'Guardar 1 ejercicio' }).click();
+      const visibles = page.getByRole('list', { name: 'Ejercicios visibles' });
+      await expect(visibles).toContainText('Creado uno');
+      await expect(visibles).not.toContainText('Creado dos');
+      expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
     }
   });
 
@@ -130,20 +229,18 @@ test.describe('banco de ejercicios (H5)', () => {
       await page.getByLabel('Preguntas (una por línea)').fill('a) Una');
       await page.getByRole('radio', { name: 'En el banco base, para todos los docentes' }).check();
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
-      const fila = page
-        .getByRole('list', { name: 'Ejercicios visibles' })
-        .getByRole('listitem')
-        .filter({ hasText: titulo });
-      await expect(fila).toContainText('Banco base');
+      const detalle = page.getByRole('article');
+      await expect(detalle).toContainText(titulo);
+      await expect(detalle).toContainText('Banco base');
 
       // Al editar un ejercicio base, por defecto solo cambia en sus secciones.
-      await page.getByRole('button', { name: `Editar ${titulo}` }).click();
+      await detalle.getByRole('button', { name: 'Editar' }).click();
       await expect(page.getByRole('radio', { name: 'Solo en mis secciones' })).toBeChecked();
       await page.getByRole('radio', { name: 'En el banco base, para todos los docentes' }).check();
       await page.getByLabel('Título').fill(`${titulo} corregido`);
       await page.getByRole('button', { name: 'Guardar ejercicio' }).click();
-      await expect(fila).toContainText('corregido');
-      await expect(fila).toContainText('Banco base');
+      await expect(detalle).toContainText('corregido');
+      await expect(detalle).toContainText('Banco base');
       expect(errores).toEqual([]);
     } finally {
       await servidor(`/rest/v1/ejercicios?titulo=like.${encodeURIComponent(`${titulo}*`)}`, { method: 'DELETE' });
