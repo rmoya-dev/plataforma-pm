@@ -17,6 +17,8 @@ export interface Perfil {
   rol: Rol;
   carrera: Carrera | null;
   consentimiento_en: string | null;
+  /** Docente con el encargo de responsable de asignatura en un periodo que no ha terminado. */
+  responsable: boolean;
 }
 
 export interface Periodo {
@@ -49,7 +51,12 @@ export async function cargarPerfil(sb: SupabaseClient, id: string): Promise<Perf
     .eq('id', id)
     .maybeSingle();
   falla(error);
-  return data as Perfil | null;
+  if (!data) return null;
+  const perfil = data as Omit<Perfil, 'responsable'>;
+  if (perfil.rol !== 'docente') return { ...perfil, responsable: false };
+  const encargo = await sb.rpc('es_responsable');
+  falla(encargo.error);
+  return { ...perfil, responsable: encargo.data === true };
 }
 
 export async function darConsentimiento(sb: SupabaseClient, id: string): Promise<void> {
@@ -215,35 +222,6 @@ export async function crearPeriodo(
 
 export async function activarPeriodo(sb: SupabaseClient, id: string): Promise<void> {
   const { error } = await sb.rpc('activar_periodo', { p_periodo: id });
-  falla(error);
-}
-
-export interface DocenteListado {
-  correo: string;
-  nombre: string;
-  estado: 'activo' | 'pendiente';
-  secciones: number;
-}
-
-export async function listarDocentes(sb: SupabaseClient): Promise<DocenteListado[]> {
-  const { data, error } = await sb.rpc('listar_docentes');
-  falla(error);
-  return (data ?? []) as DocenteListado[];
-}
-
-export type ResultadoAutorizacion = 'asignado' | 'invitado' | 'ya_era_docente';
-
-export async function autorizarDocente(sb: SupabaseClient, correo: string): Promise<ResultadoAutorizacion> {
-  const { data, error } = await sb.rpc('autorizar_docente', { p_correo: correo });
-  if (error?.message === 'dominio_no_permitido') throw new Error('Solo se pueden autorizar correos institucionales.');
-  falla(error);
-  return data as ResultadoAutorizacion;
-}
-
-export async function quitarDocente(sb: SupabaseClient, correo: string): Promise<void> {
-  const { error } = await sb.rpc('quitar_docente', { p_correo: correo });
-  if (error?.message === 'tiene_secciones')
-    throw new Error('No se puede quitar: todavía tiene secciones. Reasígnalas o bórralas primero.');
   falla(error);
 }
 

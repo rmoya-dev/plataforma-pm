@@ -15,7 +15,7 @@ import {
 test.describe('administración (H1)', () => {
   test.skip(!HAY_SERVIDOR && !process.env.CI, 'Necesita Supabase local y E2E_SUPABASE_SECRET_KEY en .env');
 
-  test('la administradora crea un periodo y agrega y quita a un docente', async ({ page }) => {
+  test('la administradora crea un periodo y agrega y anula a un docente', async ({ page }) => {
     const errores = vigilarErrores(page);
     const admin = await crearDocente('administrador');
     const periodo = `P-${Date.now().toString(36)}`;
@@ -50,7 +50,7 @@ test.describe('administración (H1)', () => {
       await revisarPagina(page);
 
       page.once('dialog', (d) => void d.accept());
-      await fila.getByRole('button', { name: 'Quitar' }).click();
+      await fila.getByRole('button', { name: 'Anular invitación' }).click();
       await expect(fila).toHaveCount(0);
 
       // Sus propias secciones siguen en la primera pestaña.
@@ -63,6 +63,89 @@ test.describe('administración (H1)', () => {
       await servidor(`/rest/v1/docentes_autorizados?correo=eq.${encodeURIComponent(nuevoDocente)}`, {
         method: 'DELETE',
       });
+    }
+  });
+
+  test('nombra a un responsable, que ve el seguimiento; luego cierra su acceso', async ({ page }) => {
+    test.slow(); // tres ingresos por correo
+    const errores = vigilarErrores(page);
+    const admin = await crearDocente('administrador');
+    const docente = await crearDocente();
+    const responsable = await crearDocente();
+    const nombre = `R-${correoNuevo('p').slice(2, 16)}`;
+    const [periodo] = (await servidor('/rest/v1/periodos', {
+      method: 'POST',
+      body: JSON.stringify({ nombre, inicio: '2033-03-01', fin: '2033-07-31' }),
+    })) as { id: string }[];
+    const enCurso = `Curso ${nombre}`;
+    await servidor('/rest/v1/secciones', {
+      method: 'POST',
+      body: JSON.stringify({ periodo_id: periodo?.id, docente_id: docente.id, nombre: enCurso }),
+    });
+    const lista = page.getByRole('list', { name: 'Docentes', exact: true });
+    const ficha = (correo: string) => lista.locator(':scope > li').filter({ hasText: correo });
+    // Espera la portada: recargar antes interrumpe el cierre de sesión.
+    const salir = async () => {
+      await page.getByRole('button', { name: 'Salir' }).click();
+      await expect(page.getByRole('heading', { name: 'Ingresa con tu correo institucional' })).toBeVisible();
+    };
+    try {
+      await ingresar(page, admin.correo);
+      await aceptarAvisoSiAparece(page);
+      const nav = page.getByRole('navigation', { name: 'Administración' });
+      await nav.getByRole('button', { name: 'Docentes' }).click();
+      await expect(ficha(admin.correo)).toContainText('Último uso: hoy');
+      await ficha(responsable.correo).getByRole('button', { name: 'Cambiar rol' }).click();
+      await expect(page.getByLabel('Correo del docente')).toHaveValue(responsable.correo);
+      await page.getByLabel('Rol', { exact: true }).selectOption('responsable');
+      await page.getByLabel('Periodo a cargo').selectOption(periodo?.id ?? '');
+      await revisarPagina(page);
+      await page.getByRole('button', { name: 'Nombrar responsable' }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'desde ahora es responsable' })).toBeVisible();
+      await expect(ficha(responsable.correo)).toContainText(`Responsable de ${nombre}`);
+
+      // Con una sección en curso no se puede cerrar el acceso.
+      page.once('dialog', (d) => void d.accept());
+      await ficha(docente.correo).getByRole('button', { name: 'Cerrar acceso' }).click();
+      await expect(page.getByRole('alert')).toContainText('un periodo que no ha terminado');
+      expect(errores.filter((e) => !e.includes('409'))).toEqual([]);
+      errores.length = 0;
+      await salir();
+
+      // El responsable: sin «Periodos», sin roles y con los totales de su periodo.
+      await ingresar(page, responsable.correo);
+      await aceptarAvisoSiAparece(page);
+      await expect(page.getByText('Docente y responsable de asignatura')).toBeVisible();
+      const menu = page.getByRole('navigation', { name: 'Panel docente' });
+      await expect(menu.getByRole('button', { name: 'Periodos' })).toHaveCount(0);
+      await menu.getByRole('button', { name: 'Docentes' }).click();
+      await expect(ficha(docente.correo)).toContainText(enCurso);
+      await expect(ficha(docente.correo)).toContainText('Sin estudiantes');
+      await expect(ficha(docente.correo)).not.toContainText('terminado');
+      await expect(page.getByLabel('Rol', { exact: true })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Cerrar acceso' })).toHaveCount(0);
+      await revisarPagina(page);
+      await salir();
+
+      // Al cerrar el acceso, pasa a la lista de cerrados y conserva su historial.
+      await ingresar(page, admin.correo);
+      await nav.getByRole('button', { name: 'Docentes' }).click();
+      page.once('dialog', (d) => void d.accept());
+      await ficha(responsable.correo).getByRole('button', { name: 'Cerrar acceso' }).click();
+      await expect(ficha(responsable.correo)).toHaveCount(0);
+      await page.getByText(/^Accesos cerrados/).click();
+      const cerrado = page
+        .getByRole('list', { name: 'Accesos cerrados' })
+        .locator(':scope > li')
+        .filter({ hasText: responsable.correo });
+      await cerrado.getByText('Historial de cargos').click();
+      await expect(cerrado).toContainText(`Responsable de asignatura (${nombre})`);
+      await expect(cerrado.getByRole('button', { name: 'Reabrir acceso' })).toBeVisible();
+      await revisarPagina(page);
+      expect(errores).toEqual([]);
+    } finally {
+      for (const d of [admin, docente, responsable]) await borrarDocente(d);
+      await servidor(`/rest/v1/periodos?id=eq.${periodo?.id}`, { method: 'DELETE' });
     }
   });
 

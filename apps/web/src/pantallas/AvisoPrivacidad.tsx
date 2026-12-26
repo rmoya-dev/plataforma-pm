@@ -30,7 +30,11 @@ export function AvisoPrivacidad({ onAceptar, onSalir }: { onAceptar: () => Promi
         <li>tu nombre y tu correo institucional, que vienen de tu cuenta de la Universidad;</li>
         <li>si eres estudiante, tu carrera, para mostrarte los ejercicios que te corresponden y formar equipos;</li>
         <li>si eres estudiante, tu avance, tus respuestas y las fotos de los ejercicios que entregues;</li>
-        <li>si eres docente, tus secciones, tus ejercicios y las calificaciones que registres.</li>
+        <li>
+          si eres docente, tus secciones, tus ejercicios, las calificaciones que registres, tus cargos en la plataforma
+          y el último día en que la usaste; los ven la administradora y, salvo el historial de cargos, el responsable de
+          asignatura.
+        </li>
       </ul>
       <p>
         Los datos de un estudiante los ven su docente y la administradora de la plataforma. Sus compañeros solo ven su

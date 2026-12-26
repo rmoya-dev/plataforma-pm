@@ -51,7 +51,8 @@ export function Banco({ sb, perfil }: { sb: SupabaseClient; perfil: Perfil }) {
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [version, setVersion] = useState(0);
-  const esAdmin = perfil.rol === 'administrador';
+  // Quien puede escribir en el banco base.
+  const esAdmin = perfil.rol === 'administrador' || perfil.responsable;
 
   useEffect(() => {
     let vivo = true;

@@ -23,9 +23,11 @@
 
 **Para qué usamos tus datos.** La plataforma apoya el curso de Pensamiento Matemático: te muestra los temas y ejercicios de tu sección, recibe tus entregas y permite que tu docente las califique. El responsable de tus datos es **[RESPONSABLE]**.
 
-**Qué guardamos.** De todos: nombre, correo institucional y la fecha en que se aceptó el aviso. De los estudiantes: carrera, sección, avance, respuestas y las fotos de los ejercicios entregados, con su nota y comentario. De los docentes: secciones, ejercicios propios y las calificaciones que registran. El correo puede contener tu número de DNI, por eso nunca lo mostramos a tus compañeros. No pedimos teléfono, dirección ni ubicación. Las fotos se procesan en tu dispositivo antes de enviarse, lo que elimina los datos ocultos de la cámara.
+**Qué guardamos.** De todos: nombre, correo institucional y la fecha en que se aceptó el aviso. De los estudiantes: carrera, sección, avance, respuestas y las fotos de los ejercicios entregados, con su nota y comentario. De los docentes: secciones, ejercicios propios, las calificaciones que registran, los cargos que tuvieron en la plataforma con sus fechas y el último día en que la usaron (solo el día, no la hora ni el tiempo de uso). El correo puede contener tu número de DNI, por eso nunca lo mostramos a tus compañeros. No pedimos teléfono, dirección ni ubicación. Las fotos se procesan en tu dispositivo antes de enviarse, lo que elimina los datos ocultos de la cámara.
 
 **Quién los ve.** Tu docente y la administradora de la plataforma. Tus compañeros solo ven tu nombre y la inicial de tu apellido en las actividades en grupo. No vendemos tus datos ni los usamos para publicidad.
+
+Los datos de un docente los ve la administradora. El responsable de asignatura del periodo ve su nombre, correo, último día de uso y totales por sección, como cuántos temas abrió o cuántas entregas faltan calificar; no ve notas ni nombres de estudiantes de otros docentes. Sirve para acompañar el curso, no para evaluar al docente.
 
 **Dónde están.** En Supabase, un servicio en la nube con servidores fuera del Perú. El ingreso usa tu cuenta de Google institucional y la página se publica con Cloudflare.
 

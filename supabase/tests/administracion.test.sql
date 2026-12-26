@@ -1,6 +1,6 @@
 -- Pruebas de administración (H1). Usan la semilla ficticia de supabase/seed.sql.
 begin;
-select plan(14);
+select plan(13);
 
 \set admin   '''a0000000-0000-4000-8000-000000000001'''
 \set doc1    '''d0000000-0000-4000-8000-000000000001'''
@@ -41,6 +41,8 @@ select throws_ok(
 reset role;
 
 -- ---------------------------------------------------------------- Docentes
+-- El periodo de la semilla ya terminó: aquí se necesita uno en curso.
+update public.periodos set fin = public.hoy() + 30 where id = :periodo;
 select pg_temp.como(:admin);
 set local role authenticated;
 
@@ -51,16 +53,11 @@ select throws_ok(
   $$ select public.autorizar_docente('alguien@gmail.com') $$,
   '22023', 'dominio_no_permitido', 'solo se autorizan correos institucionales'
 );
-select results_eq(
-  $$ select correo, estado from public.listar_docentes() where correo like 'nueva.docente%' or correo like 't0000006%' order by 1 $$,
-  $$ values ('nueva.docente@ejemplo.test', 'pendiente'), ('t0000006@ejemplo.test', 'activo') $$,
-  'la lista muestra docentes activos y pendientes'
-);
 select throws_ok(
-  $$ select public.quitar_docente('docente.uno@ejemplo.test') $$,
-  '23503', 'tiene_secciones', 'no se quita a un docente que todavía tiene secciones'
+  $$ select public.cerrar_acceso('docente.uno@ejemplo.test') $$,
+  '23503', 'tiene_secciones', 'no se quita a un docente con secciones de un periodo sin terminar'
 );
-select lives_ok($$ select public.quitar_docente('t0000006@ejemplo.test') $$, 'se quita el rol a un docente sin secciones');
+select lives_ok($$ select public.cerrar_acceso('t0000006@ejemplo.test') $$, 'se quita el rol a un docente sin secciones');
 reset role;
 
 select is(

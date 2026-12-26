@@ -2357,3 +2357,18 @@ form > .boton {
     transition: none;
   }
 }
+
+/* Seguimiento a docentes */
+.dato-cargo {
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 700;
+}
+.filas-juntas {
+  margin-top: 0.4rem;
+}
+.fila-seguimiento {
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
