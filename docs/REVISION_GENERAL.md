@@ -4,9 +4,11 @@ Se revisó la plataforma con todo el trabajo reunido (esquema v18): pruebas, có
 
 ## 1. Pruebas
 
+Resultados sobre el código final, con las correcciones de la sección 2.
+
 | Comprobación | Resultado |
 |---|---|
-| Unitarias | 451 en verde, antes de las correcciones de la sección 2 |
+| Unitarias | 452 en verde |
 | Base de datos, con las 18 migraciones aplicadas desde cero | 310 en verde |
 | Revertir y volver a aplicar las v16, v17 y v18 | Correcto |
 | Pantalla: 320, 390 y 1200 px, en claro y oscuro | 265 en verde, 0 fallos, 5 omitidas a propósito |
