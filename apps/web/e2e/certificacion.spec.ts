@@ -7,6 +7,7 @@ import {
   borrarDocente,
   correoNuevo,
   crearDocente,
+  desplegarTema,
   HAY_SERVIDOR,
   ingresar,
   matricular,
@@ -145,6 +146,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         .getByRole('button')
         .filter({ hasText: /Guardar|Continuar|Confirmar/ })
         .click();
+      await desplegarTema(page, 8);
       await page.getByRole('button', { name: /^Empezar certificación/ }).click();
       await expect(marcador(page)).toContainText('0 de 9 retos');
       await expect(page.getByRole('button', { name: '2. Grafica' })).toBeDisabled();
@@ -211,6 +213,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
           .forEach((k) => localStorage.removeItem(k));
       });
       await page.reload();
+      await desplegarTema(page, 8);
       await page.getByRole('button', { name: /^Continuar certificación/ }).click();
       await expect(marcador(page)).toContainText('3 de 9 retos');
       await expect(page.getByRole('button', { name: 'Reto 1', exact: true })).toBeVisible();
@@ -266,7 +269,13 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await revisarPagina(page);
       await expect(page.getByText('Avance guardado.')).toBeVisible();
       await page.getByRole('button', { name: 'Volver', exact: true }).click();
-      await expect(page.getByRole('button', { name: /^Repasar certificación/ })).toBeVisible();
+      // Terminada, ya no aparece como algo por hacer.
+      await expect(page.getByRole('heading', { name: 'Estás al día' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Unidad 3, al día' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^(Empezar|Continuar) certificación/ })).toHaveCount(0);
+      await desplegarTema(page, 8, 'Completo');
+      await expect(page.getByRole('button', { name: /^Ver de nuevo la certificación/ })).toBeVisible();
+      await revisarPagina(page);
 
       // Aunque la docente quite el tema, la constancia sigue en el inicio.
       await servidor(`/rest/v1/aperturas?seccion_id=eq.${seccion.id}`, { method: 'DELETE' });

@@ -140,6 +140,8 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
   - [x] Envío definitivo de tareas (esquema v13); la docente puede permitir cambiar una foto
   - [x] Inicio del estudiante en tres pestañas, con «Lo siguiente»
   - [x] Calificar agrupado por estudiante o por ejercicio, con notas rápidas
+  - [x] Inicio del estudiante más corto y con color: una unidad a la vez, cada tema en una línea (verde «Completo», ámbar «Pendiente» con lo que falta, gris «Cerrado») que se despliega al tocarla; lo terminado ya no pide «Repasar». Color también en «Mis notas» y «Constancias» (26/12/2026)
+  - [ ] La responsable revisa el inicio nuevo en Android y en iPhone
 - [ ] La responsable aprueba el tema 1 como modelo; después se escribe la ayuda por reto de los otros 13 temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)

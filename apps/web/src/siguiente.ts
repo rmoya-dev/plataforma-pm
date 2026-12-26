@@ -33,3 +33,35 @@ export function siguientePaso(temas: readonly TemaAbierto[]): Paso | null {
   // `sort` conserva el orden de los que empatan.
   return pasos.sort((a, b) => (cuando(a) === cuando(b) ? 0 : cuando(a) - cuando(b)))[0] ?? null;
 }
+
+export interface TemaPublicado {
+  certificacion: { abierta: boolean; completa: boolean } | null;
+  /** Con las tareas cerradas no llegan sus ejercicios: `estados` va vacío. */
+  tareas: { abierta: boolean; estados: readonly EstadoEjercicio[] } | null;
+}
+/** `neutro`: no hay nada que hacer, pero tampoco se puede decir que se completó. */
+export interface ResumenTema {
+  estado: 'pendiente' | 'completo' | 'neutro';
+  texto: string;
+}
+
+/** Un tema en una línea: si está completo o qué falta. */
+export function resumenTema({ certificacion: c, tareas: t }: TemaPublicado): ResumenTema {
+  const cuantos = (e: EstadoEjercicio) => (t?.abierta ? t.estados.filter((x) => x === e).length : 0);
+  const porHacer = cuantos('pendiente');
+  const porConfirmar = cuantos('entregado');
+  const faltan = [
+    c?.abierta && !c.completa && 'certificación',
+    porHacer > 0 && `${porHacer} ${porHacer === 1 ? 'tarea' : 'tareas'}`,
+    porConfirmar > 0 && `confirmar ${porConfirmar} ${porConfirmar === 1 ? 'envío' : 'envíos'}`,
+  ].filter((x) => x !== false && x !== undefined);
+  if (faltan.length > 0) {
+    const ultimo = faltan.pop() ?? '';
+    return { estado: 'pendiente', texto: `Pendiente: ${faltan.length ? `${faltan.join(', ')} y ` : ''}${ultimo}` };
+  }
+  if (!c?.abierta && !t?.abierta) return { estado: 'neutro', texto: 'Cerrado' };
+  if (!c && t?.estados.length === 0) return { estado: 'neutro', texto: 'Aún sin ejercicios' };
+  // Una parte cerró sin que se sepa si se terminó: no se da por completo.
+  if ((c && !c.completa) || (t && !t.abierta)) return { estado: 'neutro', texto: 'Sin pendientes' };
+  return { estado: 'completo', texto: 'Completo' };
+}

@@ -14,6 +14,7 @@
   --error: #a83b2e;
   --pista-suave: #fbf0dc;
   --pista-borde: #a86a12;
+  --estado-pendiente: #8a5205;
   --asintota: #a8660c;
   --sobre-acento: #ffffff;
   --trazo-2: #0e7490;
@@ -45,6 +46,7 @@
   --error: #ff9683;
   --pista-suave: #3a2c15;
   --pista-borde: #efb85e;
+  --estado-pendiente: #efb85e;
   --asintota: #efb85e;
   --trazo-2: #5cc8e0;
   --trazo-3: #5fd394;
@@ -1508,9 +1510,6 @@ form > .boton {
 }
 
 /* Estudiante: temas, tareas y avance */
-.tema-titulo {
-  font-size: 1.05rem;
-}
 .actividades {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -1531,9 +1530,6 @@ form > .boton {
 }
 .actividad-titulo {
   font-weight: 700;
-}
-.temas-cerrados {
-  margin-top: 1rem;
 }
 
 .casillas {
@@ -1810,14 +1806,172 @@ form > .boton {
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
   align-items: center;
-  justify-content: space-between;
   border-color: var(--acento);
+  background: var(--acento-suave);
+}
+.siguiente-texto {
+  flex: 1 1 11rem;
 }
 .siguiente h2 {
   margin: 0;
 }
 .siguiente p {
   margin: 0.2rem 0 0;
+}
+.siguiente .disco {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+.siguiente.al-dia {
+  border-color: var(--ok);
+  background: var(--ok-suave);
+}
+.siguiente.al-dia .disco {
+  background: var(--ok);
+}
+
+/* Estados: verde lo completo, ámbar lo pendiente, gris lo demás. Siempre con ícono o texto. */
+.disco {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--superficie-suave);
+  color: var(--tinta-suave);
+}
+.disco-completo {
+  background: var(--ok-suave);
+  color: var(--ok);
+}
+.disco-pendiente {
+  background: var(--pista-suave);
+  color: var(--pista-borde);
+}
+.disco-oro {
+  background: var(--oro);
+  color: var(--sobre-oro);
+}
+.tono-ok,
+.tono-completo {
+  color: var(--ok);
+}
+.tono-pendiente {
+  color: var(--estado-pendiente);
+}
+.tono-neutro {
+  color: var(--tinta-suave);
+}
+
+/* Fila de una línea que se despliega al tocarla. */
+.desplegable {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 0 0.75rem;
+}
+.desplegable[open] {
+  border-color: var(--acento);
+  padding-bottom: 0.75rem;
+}
+.desplegable > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  list-style: none;
+}
+.desplegable > summary::-webkit-details-marker {
+  display: none;
+}
+.desplegable-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.desplegable-texto .lista-titulo {
+  color: var(--tinta);
+  font-size: 1rem;
+}
+.desplegable-flecha {
+  color: var(--tinta-suave);
+}
+.desplegable[open] .desplegable-flecha {
+  transform: rotate(180deg);
+}
+
+.pastilla {
+  display: table;
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pastilla-ok {
+  background: var(--ok-suave);
+  color: var(--ok);
+}
+.pastilla-espera {
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.pastilla-pendiente {
+  background: var(--pista-suave);
+  color: var(--estado-pendiente);
+}
+.cuenta-tramos > span,
+.botones-unidad strong {
+  white-space: nowrap;
+}
+.botones-unidad [class^='tono-'] {
+  font-size: 0.85rem;
+}
+.actividad .acciones .boton {
+  padding-inline: 0.65rem;
+}
+@media (max-width: 44.99rem) {
+  .siguiente > .boton {
+    width: 100%;
+  }
+}
+.panel-nota {
+  margin: 0.75rem 0;
+  padding: 0.9rem;
+  border-radius: 12px;
+  background: var(--acento-suave);
+}
+.panel-nota .nota-grande {
+  margin-top: 0;
+}
+.panel-nota .nota-grande strong {
+  color: var(--acento);
+}
+.panel-nota .cuenta-nota {
+  margin-bottom: 0;
+  background: var(--superficie);
+}
+.punto {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.3em;
+  border: 1px solid var(--borde-control);
+  border-radius: 50%;
+}
+.punto.tramo-entregado {
+  border-color: var(--acento);
+  background: var(--acento);
+}
+.punto.tramo-calificado {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.panel-nota .tramo-entregado {
+  background: var(--acento);
 }
 .casilla-confirmado {
   background: var(--acento-suave);

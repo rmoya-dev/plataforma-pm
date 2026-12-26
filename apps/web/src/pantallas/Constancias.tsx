@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Award, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   archivoDeConstancia,
@@ -73,11 +74,17 @@ export function Constancias({
 function Fila({ constancia: c }: { constancia: Constancia }) {
   const [abierta, setAbierta] = useState(false);
   return (
-    <li className="lista-item">
-      <details onToggle={(e) => setAbierta(e.currentTarget.open)}>
+    <li>
+      <details className="desplegable" onToggle={(e) => setAbierta(e.currentTarget.open)}>
         <summary>
-          <span className="lista-titulo">Constancia: {c.titulo}</span>
-          <span className="nota bloque">Completada el {fechaLarga(c.completado_en)}</span>
+          <span className="disco disco-oro">
+            <Award />
+          </span>
+          <span className="desplegable-texto">
+            <span className="lista-titulo">Constancia: {c.titulo}</span>
+            <span className="nota">Completada el {fechaLarga(c.completado_en)}</span>
+          </span>
+          <ChevronDown className="desplegable-flecha" />
         </summary>
         {abierta &&
           (c.nombre ? (
