@@ -14,6 +14,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Dibujo } from '../../../../content/tipos.ts';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+import { CampoNumero } from './CampoNumero.tsx';
 
 /** Lo intentado en un paso. Vive fuera del reto: salir y volver a entrar no borra la espera. */
 export interface Intento {
@@ -197,14 +198,11 @@ function PasoReto({
               {paso.etiquetaCampo}
             </label>
             <div className="acciones">
-              <input
+              <CampoNumero
                 id={`paso-${paso.clave}`}
-                className="campo campo-nota"
-                inputMode="decimal"
-                autoComplete="off"
-                value={texto}
-                onChange={(e) => {
-                  setTexto(e.target.value);
+                valor={texto}
+                onCambio={(t) => {
+                  setTexto(t);
                   setAviso(null);
                 }}
               />

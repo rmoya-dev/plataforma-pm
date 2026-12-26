@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ClavePaso, Paso } from './contenido.ts';
 import { CLAVE_EJEMPLO, EJEMPLO } from './ejemplo.fixture.ts';
 import { evaluarPaso, pausaTrasFallo } from './evaluar.ts';
-import { leerNumero } from './numeros.ts';
+import { cambiarSigno, leerNumero } from './numeros.ts';
 
 function buscar(reto: string): [Paso, ClavePaso] {
   const paso = EJEMPLO.fases.flatMap((f) => f.retos).find((r) => r.clave === reto)?.pasos[0];
@@ -21,6 +21,8 @@ describe('leerNumero', () => {
     ['23\u00a0594', 23594],
     ['5 %', 5],
     ['−2.5', -2.5],
+    ['-S/ 50 000', -50000],
+    ['S/ -50 000', -50000],
     ['.5', 0.5],
     ['0', 0],
   ])('lee «%s»', (texto, valor) => expect(leerNumero(texto)).toBe(valor));
@@ -28,6 +30,20 @@ describe('leerNumero', () => {
   it.each(['', '  ', 'abc', '1.2.3', '1,2,3', '-', '0x10', 'Infinity', '3 años'])('rechaza «%s»', (texto) =>
     expect(leerNumero(texto)).toBeNull(),
   );
+});
+
+describe('cambiarSigno', () => {
+  it.each([
+    ['', '-'],
+    ['-', ''],
+    ['0.5', '-0.5'],
+    ['-0.5', '0.5'],
+    ['−2', '2'],
+    ['+2', '-2'],
+    ['S/ 50', 'S/ -50'],
+    ['S/ -50', 'S/ 50'],
+    ['-S/ 50', 'S/ 50'],
+  ])('«%s» pasa a «%s»', (antes, despues) => expect(cambiarSigno(antes)).toBe(despues));
 });
 
 describe('evaluarPaso', () => {
