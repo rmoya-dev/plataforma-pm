@@ -32,6 +32,22 @@ const resolver: Record<string, (relato: string, enunciado: string) => number> = 
     const [precio = 0, vida = 0] = numeros(r);
     return precio * (1 - (numeros(e)[0] ?? 0) / vida);
   },
+  'Ganancia sobre el costo': (r) => {
+    const [costo = 0, g = 0] = numeros(r);
+    return costo * (1 + g / 100);
+  },
+  '¿Cuántos eran antes?': (r) => {
+    const [p = 0, ahora = 0] = numeros(r);
+    return ahora / (1 - p / 100);
+  },
+  '¿Qué porcentaje subió?': (r) => {
+    const [antes = 0, ahora = 0] = numeros(r);
+    return (ahora / antes - 1) * 100;
+  },
+  '¿Cuánto costó cuando era nuevo?': (r) => {
+    const [vida = 0, t = 0, hoy = 0] = numeros(r);
+    return hoy / (1 - t / vida);
+  },
 };
 
 /** Expresión en LaTeX → su valor para un `x` dado. */

@@ -1,15 +1,8 @@
 import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { Curiosidad as Pregunta } from '../../../../content/tipos.ts';
+import { guardarTexto, leerTexto } from '../enDispositivo.ts';
 import { Texto } from '../Texto.tsx';
-
-function leer(clave: string | null): string | null {
-  try {
-    return clave && localStorage.getItem(clave);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Pregunta que abre el tema. El estudiante apuesta sin calcular y descubre la respuesta al completar la certificación.
@@ -19,13 +12,18 @@ export function Curiosidad({
   curiosidad,
   claveLocal,
   terminada,
+  guiado = false,
+  enCurso = false,
 }: {
   curiosidad: Pregunta;
   /** Dónde se recuerda la apuesta. Vacía en la vista del docente. */
   claveLocal: string | null;
   terminada: boolean;
+  /** Se contrae después de apostar y al pasar del primer reto. */
+  guiado?: boolean;
+  enCurso?: boolean;
 }) {
-  const [apuesta, setApuesta] = useState(() => leer(claveLocal));
+  const [apuesta, setApuesta] = useState(() => leerTexto(claveLocal));
   const [mostrada, setMostrada] = useState(false);
   const elegida = curiosidad.opciones.find((o) => o.clave === apuesta);
   const correcta = curiosidad.opciones.find((o) => o.clave === curiosidad.correcta);
@@ -33,18 +31,11 @@ export function Curiosidad({
 
   function apostar(clave: string) {
     setApuesta(clave);
-    try {
-      if (claveLocal) localStorage.setItem(claveLocal, clave);
-    } catch {
-      /* sin almacenamiento local: la apuesta dura mientras la página esté abierta */
-    }
+    guardarTexto(claveLocal, clave);
   }
 
-  return (
-    <section className="tarjeta curiosidad" aria-labelledby="titulo-curiosidad">
-      <p className="curiosidad-antetitulo">
-        <Sparkles /> {terminada ? '¿Te acuerdas de esta pregunta?' : 'Antes de empezar, ¿qué crees?'}
-      </p>
+  const cuerpo = (
+    <>
       <h3 id="titulo-curiosidad">
         <Texto>{curiosidad.pregunta}</Texto>
       </h3>
@@ -90,6 +81,33 @@ export function Curiosidad({
           )}
         </div>
       )}
+    </>
+  );
+  // Abierta estorba al trabajar: contraída sigue diciendo qué apostó, para comparar al final.
+  if (guiado && !revelar && (elegida || enCurso))
+    return (
+      <details className="tarjeta curiosidad curiosidad-plegada">
+        <summary>
+          <Sparkles />
+          <span role="status">
+            Pregunta inicial.
+            {elegida && (
+              <>
+                {' '}
+                Tu apuesta: <strong>{elegida.texto}</strong>.{claveLocal && ' Lo descubrirás al final.'}
+              </>
+            )}
+          </span>
+        </summary>
+        {cuerpo}
+      </details>
+    );
+  return (
+    <section className="tarjeta curiosidad" aria-labelledby="titulo-curiosidad">
+      <p className="curiosidad-antetitulo">
+        <Sparkles /> {terminada ? '¿Te acuerdas de esta pregunta?' : 'Antes de empezar, ¿qué crees?'}
+      </p>
+      {cuerpo}
     </section>
   );
 }

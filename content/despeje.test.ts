@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { describir, enTex, operar, resuelta } from './despeje.ts';
+import { acerca, describir, enTex, operar, resuelta, solucion } from './despeje.ts';
 
 const inicio = { a: 4, b: -3, c: 2, d: 9 };
 
@@ -33,4 +33,14 @@ it('escribe negativos, decimales y ceros, y no divide entre cero', () => {
   expect(describir({ hacer: 'restar', numero: 1, conX: true })).toBe('Restar $x$');
   expect(describir({ hacer: 'sumar', numero: -1, conX: true })).toBe('Sumar $-x$');
   expect(describir({ hacer: 'dividir', numero: 40 })).toBe('Dividir entre $40$');
+});
+
+it('distingue el paso que ayuda del que solo mantiene la igualdad', () => {
+  const e = { a: 5, b: -8, c: 2, d: 7 };
+  const tras = (o: Parameters<typeof operar>[1], de = e) => operar(de, o) ?? de;
+  expect(acerca(e, tras({ hacer: 'sumar', numero: 7, conX: false }))).toBe(false);
+  expect(acerca(e, tras({ hacer: 'sumar', numero: 2, conX: true }))).toBe(false);
+  expect(acerca(e, tras({ hacer: 'sumar', numero: 8, conX: false }))).toBe(true);
+  expect(acerca(e, tras({ hacer: 'restar', numero: 2, conX: true }))).toBe(true);
+  expect(solucion(e)).toBe(5);
 });

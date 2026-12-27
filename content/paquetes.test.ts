@@ -122,6 +122,9 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
     expect(Object.keys(laboratorios).length).toBeGreaterThan(0);
     expect(contenido.fases.map((f) => f.clave)).toEqual(expect.arrayContaining(Object.keys(laboratorios)));
     expect(retos.map((r) => r.clave)).toEqual(expect.arrayContaining(Object.keys(laboratoriosReto)));
+    // El título identifica las predicciones ya hechas.
+    const distintos = new Set([...Object.values(laboratorios), ...Object.values(laboratoriosReto)]);
+    expect(new Set([...distintos].map((l) => l.titulo)).size).toBe(distintos.size);
     for (const [fase, l] of Object.entries({ ...laboratorios, ...laboratoriosReto })) {
       const formas = new Set<string>();
       for (const v of combinaciones(l)) {
@@ -259,7 +262,13 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
       const { situacion, meta, logro, cumple } = l.caso;
       expect([situacion, meta, logro].flatMap(crudo)).toEqual([]);
       expect(cumple(valoresIniciales(l)), l.titulo).toBe(false);
-      expect(combinacionesExactas(l).some(cumple), l.titulo).toBe(true);
+      const inicio = valoresIniciales(l);
+      const { mueve } = l.caso;
+      expect(l.parametros.map((q) => q.clave)).toEqual(expect.arrayContaining([...(mueve ?? [])]));
+      const alcanzables = combinacionesExactas(l).filter((v) =>
+        Object.keys(v).every((k) => !mueve || mueve.includes(k) || v[k] === inicio[k]),
+      );
+      expect(alcanzables.some(cumple), l.titulo).toBe(true);
     }
   });
 
@@ -279,6 +288,33 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
         const d = l.dibujo?.({ ...valoresIniciales(l), ...a.valores });
         if (d) revisarDibujo(d);
       }
+  });
+
+  it('el recorrido guiado explica cada error y sus ejemplos para completar traen números', () => {
+    if (!paquete.guiado) return;
+    expect(paquete.base).toHaveLength(3);
+    for (const b of paquete.base ?? []) expect([b.pregunta, b.siAcierta, b.siFalla].flatMap(crudo)).toEqual([]);
+    for (const reto of retos)
+      for (const paso of reto.pasos as readonly Paso[]) {
+        const c = respuestas.retos[reto.clave]?.pasos[paso.clave];
+        const donde = `${reto.clave}/${paso.clave}`;
+        if (paso.tipo === 'opciones' && c?.tipo === 'opciones')
+          expect(Object.keys(c.errores ?? {}).sort(), donde).toEqual(
+            paso.opciones
+              .map((o) => o.clave)
+              .filter((o) => o !== c.correcta)
+              .sort(),
+          );
+        if (c?.tipo === 'numero') expect(c.errores?.length, donde).toBeGreaterThan(0);
+        if (paso.tipo === 'clasificar' && c?.tipo === 'clasificar')
+          for (const e of paso.elementos)
+            expect(Object.keys(c.errores?.[e.clave] ?? {}), donde).toHaveLength(paso.categorias.length - 1);
+      }
+    for (const { ejemplo, pistas } of Object.values(apoyos ?? {})) {
+      expect([...(pistas ?? []), ...(ejemplo.completar ?? [])].flatMap(crudo)).toEqual([]);
+      for (const paso of ejemplo.completar ?? [])
+        for (const [, n] of paso.matchAll(/\{\{(.+?)\}\}/g)) expect(Number(n), paso).not.toBeNaN();
+    }
   });
 
   it('la práctica siempre sale bien escrita, con números razonables y sin alternativas repetidas', () => {

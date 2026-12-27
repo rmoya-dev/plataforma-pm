@@ -1,4 +1,5 @@
 import type { Certificacion, ClaveCertificacion, ClavePaso, Paso } from './contenido.ts';
+import { toleranciaDeError, toleranciaPorDecimales } from './numeros.ts';
 
 /**
  * Revisa que el contenido y su clave de respuestas estén completos y encajen.
@@ -76,6 +77,9 @@ function problemasDePaso(paso: Paso, clave: ClavePaso): string[] {
     if (!paso.opciones.some((o) => o.clave === clave.correcta)) {
       problemas.push(`la respuesta «${clave.correcta}» no es una alternativa`);
     }
+    for (const e of Object.keys(clave.errores ?? {}))
+      if (e === clave.correcta || !paso.opciones.some((o) => o.clave === e))
+        problemas.push(`el mensaje de error «${e}» no es de una alternativa incorrecta`);
     return problemas;
   }
   if (paso.tipo === 'numero' && clave.tipo === 'numero') {
@@ -83,6 +87,13 @@ function problemasDePaso(paso: Paso, clave: ClavePaso): string[] {
     if (!Number.isInteger(paso.decimales) || paso.decimales < 0) problemas.push('«decimales» debe ser un entero ≥ 0');
     if (!Number.isFinite(clave.valor)) problemas.push('la respuesta no es un número');
     if (clave.tolerancia !== undefined && !(clave.tolerancia >= 0)) problemas.push('la tolerancia debe ser ≥ 0');
+    // Un acierto redondeado nunca puede recibir un mensaje de error, ni un error recibir el de otro.
+    const holgura = clave.tolerancia ?? toleranciaPorDecimales(paso.decimales);
+    (clave.errores ?? []).forEach((e, i, lista) => {
+      if (Math.abs(e.valor - clave.valor) <= holgura) problemas.push(`el error ${e.valor} se acepta como correcto`);
+      if (lista.some((o, j) => j < i && Math.abs(o.valor - e.valor) <= toleranciaDeError(o.valor)))
+        problemas.push(`el error ${e.valor} se confunde con otro`);
+    });
     return problemas;
   }
   if (paso.tipo === 'clasificar' && clave.tipo === 'clasificar') {
@@ -95,6 +106,10 @@ function problemasDePaso(paso: Paso, clave: ClavePaso): string[] {
       }
     }
     for (const s of sobrantes(clave.correctas, paso.elementos)) problemas.push(`la clave sobra para «${s}»`);
+    for (const [e, porCategoria] of Object.entries(clave.errores ?? {}))
+      for (const c of Object.keys(porCategoria))
+        if (clave.correctas[e] === undefined || clave.correctas[e] === c || !paso.categorias.some((x) => x.clave === c))
+          problemas.push(`el mensaje de error «${e}/${c}» no es de una clasificación incorrecta`);
     return problemas;
   }
   return [`el paso es «${paso.tipo}» y su clave es «${clave.tipo}»`];

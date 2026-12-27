@@ -5,7 +5,15 @@ import type { GeneradorPractica } from '../../../../content/tipos.ts';
 import { RetoCertificacion, type Intentos } from './RetoCertificacion.tsx';
 
 /** Ejercicios opcionales con números nuevos cada vez, para quien termina la fase antes que el resto. */
-export function PracticaMas({ fase, generadores }: { fase: string; generadores: readonly GeneradorPractica[] }) {
+export function PracticaMas({
+  fase,
+  generadores,
+  guiado,
+}: {
+  fase: string;
+  generadores: readonly GeneradorPractica[];
+  guiado: boolean;
+}) {
   const [n, setN] = useState(0);
   const [practica, setPractica] = useState<ReturnType<typeof crearPractica> | null>(null);
   const [intentos] = useState<Intentos>(() => new Map());
@@ -40,6 +48,7 @@ export function PracticaMas({ fase, generadores }: { fase: string; generadores: 
             resuelto={false}
             intentos={intentos}
             conPausa={false}
+            guiado={guiado}
             onResuelto={() => setResueltos((r) => r + 1)}
           />
         </>

@@ -155,7 +155,17 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [ ] La responsable prueba el botón «+/−» en su celular Android
 - [ ] Teclas matemáticas propias (ln, log, potencia, fracción), cuando un reto pida escribir una expresión; hoy todas las respuestas escritas son números → `docs/DISENO_VISUAL.md`
 - [x] Tema 1 como modelo, segunda parte (26/12/2026): pregunta de curiosidad, laboratorios y predicciones a partir de un caso, teoría con un color por función, términos que se amplían y «Practica más» con números al azar
-- [ ] La responsable aprueba el tema 1 como modelo; después se escriben la ayuda, la curiosidad, los casos y la práctica de los otros 13 temas
+- [x] Tema 1, ajustes de la responsable (26/12/2026): la teoría es general y va primero; lo propio de cada caso (pago fijo, perímetro, impuesto, depreciación) está en la ayuda de su reto. Las predicciones terminan con un resumen, en todos los temas
+- [ ] Tema 3 con la estructura nueva: en pausa en la rama `feat/tema-3-ingreso-costo-utilidad` hasta que se apruebe el tema 1 (26/12/2026)
+- [x] Encargo de mejora pedagógica, etapa 0 del tema 1: matriz de cobertura, diferencias y plan (`docs/matriz-cobertura.md`, 26/12/2026)
+- [x] La responsable responde las dudas de la etapa 0 (26/12/2026)
+- [x] Piloto del tema 1 construido y probado en local (esquema v19, 26/12/2026): secuencia nueva, «Revisa tu base», ayuda que disminuye, un mensaje por cada error, laboratorios con predicción primero, cierre y cuatro tipos de práctica
+- [x] Puntos por rapidez opcionales en los retos en vivo de todos los temas (ADR-0020)
+- [x] Si la plataforma se actualizó con la pestaña abierta, ofrece «Actualizar» en vez de un error sin salida
+- [x] Recargar con una certificación abierta ya no hace retroceder la página
+- [ ] Integrar el piloto y aplicar el esquema v19 en el ensayo; antes, respaldo y revisar si hay salas jugadas del tema 1
+- [ ] Prueba del tema 1 con 3 a 5 estudiantes
+- [ ] La responsable aprueba el piloto del tema 1; después se llevan los cambios a los demás temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
@@ -172,7 +182,7 @@ Informe completo: `docs/REVISION_GENERAL.md`.
 - [x] El botón «Atrás» del celular regresa al inicio en vez de salir de la plataforma
 - [x] Listas del docente y «Mis notas» descuadradas por estilos con el mismo nombre, con una prueba que lo impide
 - [x] Calculadora tapada por la barra del reto en vivo, montos partidos en dos renglones y contraste de los avisos
-- [ ] Certificación en el celular: reducir la portada y la curiosidad después del primer reto, para llegar antes al reto
+- [ ] Certificación en el celular: reducir la portada y la curiosidad después del primer reto, para llegar antes al reto (hecho en el tema 1; falta el resto)
 - [ ] Eliminar los datos de un estudiante que lo pida y borrar los vencidos (depende de la política de retención)
 - [ ] Recordar la pestaña al recargar la página
 - [ ] Ambiente de producción, copias de seguridad con prueba de recuperación y aviso de errores

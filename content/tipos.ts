@@ -1,4 +1,4 @@
-import type { Certificacion, ClaveCertificacion } from '@pm/engine';
+import type { Certificacion, ClaveCertificacion, ErrorNumero } from '@pm/engine';
 
 /** Funciones que se pueden dibujar. Cada una se evalúa con `valorEn`. */
 export type Funcion =
@@ -17,6 +17,8 @@ export interface Trazo {
   funcion: Funcion;
   /** Nombre para la leyenda; hace falta cuando hay más de un trazo. */
   nombre?: string;
+  /** Hasta dónde se dibuja, si termina antes que la ventana. */
+  hasta?: number;
 }
 
 /** Lo que se dibuja y la ventana que se ve. */
@@ -31,6 +33,13 @@ export interface Dibujo {
   y: readonly [number, number];
   /** Qué mide cada eje, en palabras. */
   ejes?: { x: string; y: string };
+  /** Mide tiempo, dinero o cantidades: no hay valores negativos y cada eje lleva su nombre al lado. */
+  desdeCero?: boolean;
+}
+
+/** Altura de un trazo; no existe fuera de donde se dibuja. */
+export function alturaDe({ funcion, hasta = Infinity }: Trazo, x: number): number {
+  return x > hasta ? NaN : valorEn(funcion, x);
 }
 
 export function valorEn(f: Funcion, x: number): number {
@@ -65,15 +74,26 @@ export function curvaExponencial(
   };
 }
 
+/** Fórmula o ecuación en grande, con lo que dice en palabras. */
+export interface FormulaLeida {
+  tex: string;
+  lectura: string;
+}
+
+/** Explicación más larga, plegada, para quien quiere saber más. */
+export interface Ampliacion {
+  titulo: string;
+  parrafos: readonly string[];
+}
+
 export interface Teoria {
   titulo: string;
   parrafos: readonly string[];
   puntos: readonly string[];
   idea: string;
-  /** Fórmulas del tema en grande, con lo que dicen en palabras. */
-  formulas?: readonly { tex: string; lectura: string }[];
-  /** Explicaciones más largas, plegadas, para quien quiere saber más. */
-  ampliar?: readonly { titulo: string; parrafos: readonly string[] }[];
+  /** Expresiones generales del tema en grande. Lo propio de un caso va en la ayuda de su reto. */
+  formulas?: readonly FormulaLeida[];
+  ampliar?: readonly Ampliacion[];
 }
 
 /** Término → explicación breve. En la teoría y la ayuda se marcan con `[[término]]` o `[[como se lee|término]]`. */
@@ -99,6 +119,14 @@ export interface Curiosidad {
   revelacion: string;
 }
 
+/** Pregunta de repaso antes de empezar. Sin nota y sin XP: la explicación sale en el acto. */
+export interface PreguntaBase {
+  pregunta: string;
+  valor: number;
+  siAcierta: string;
+  siFalla: string;
+}
+
 /** Entero al azar entre dos límites, contando de `paso` en `paso`. */
 export type Azar = (minimo: number, maximo: number, paso?: number) => number;
 
@@ -109,7 +137,14 @@ export type GeneradorPractica = (azar: Azar) => {
   enunciado: string;
   respuesta:
     | { tipo: 'numero'; campo: string; valor: number; decimales?: number }
-    | { tipo: 'opciones'; correcta: string; otras: readonly string[] };
+    | {
+        tipo: 'opciones';
+        correcta: string;
+        otras: readonly string[];
+        /** Uno por cada una de las otras. */ mensajes?: readonly string[];
+      };
+  /** Errores frecuentes. Se descartan los que, con esos números, coinciden con la respuesta. */
+  errores?: readonly ErrorNumero[];
   pista: string;
   guia?: readonly string[];
   explicacion: string;
@@ -119,11 +154,18 @@ export type GeneradorPractica = (azar: Azar) => {
 export interface Apoyo {
   titulo: string;
   parrafos: readonly string[];
+  /** Relaciones propias de este caso, como el perímetro o un impuesto. */
+  formulas?: readonly FormulaLeida[];
+  ampliar?: readonly Ampliacion[];
   ejemplo: {
     situacion: string;
     /** Se muestran de uno en uno, para pensar el siguiente antes de verlo. */
     pasos: readonly string[];
+    /** El mismo ejemplo con espacios: `{{18}}` es un número que escribe el estudiante. */
+    completar?: readonly string[];
   };
+  /** Solo pistas, de una en una; el ejemplo queda detrás de un botón. */
+  pistas?: readonly string[];
   /** Error frecuente. No puede dar la respuesta del reto. */
   cuidado: string;
 }
@@ -132,8 +174,14 @@ export interface Apoyo {
 export interface Parametro {
   clave: string;
   nombre: string;
-  /** Símbolo en LaTeX, sin los `$`. */
+  /** Símbolo en LaTeX, sin los `$`. Vacío si basta con el nombre. */
   simbolo: string;
+  /** Cómo se lee el valor cuando no lleva símbolo, por ejemplo «S/ 300». */
+  escribir?: (valor: number) => string;
+  /** Límite que depende de los otros valores. */
+  maximoDe?: (v: Valores) => number;
+  /** Con signo: se elige con dos botones y el control mueve la cantidad. */
+  sentidos?: { mas: string; menos: string };
   minimo: number;
   maximo: number;
   paso: number;
@@ -198,7 +246,16 @@ export interface EcuacionLineal {
 export interface Laboratorio {
   titulo: string;
   /** Situación de la que parte la exploración, con una meta que se comprueba al mover los controles. */
-  caso?: { situacion: string; meta: string; cumple: (v: Valores) => boolean; logro: string };
+  caso?: {
+    situacion: string;
+    meta: string;
+    cumple: (v: Valores) => boolean;
+    logro: string;
+    /** Controles que se mueven hasta lograr la meta. Después se liberan todos. */
+    mueve?: readonly string[];
+  };
+  /** Solo predicciones: lo que se explora es la ecuación, paso a paso. */
+  sinExplorar?: boolean;
   /** Predicciones sobre el caso. Reemplazan a `predicciones`. */
   apuestas?: readonly ApuestaCaso[];
   parametros: readonly Parametro[];
@@ -219,6 +276,16 @@ export interface Laboratorio {
 
 export function valoresIniciales({ parametros }: Pick<Laboratorio, 'parametros'>): Valores {
   return Object.fromEntries(parametros.map((p) => [p.clave, p.inicial]));
+}
+
+/** Respeta los límites que dependen de otro control: no se usa un bien más años que su vida útil. */
+export function limitar(parametros: readonly Parametro[], v: Valores): Valores {
+  return Object.fromEntries(
+    Object.entries(v).map(([k, x]) => [
+      k,
+      Math.min(x, parametros.find((p) => p.clave === k)?.maximoDe?.(v) ?? Infinity),
+    ]),
+  );
 }
 
 /** Lleva cada valor al paso más cercano, dentro de sus límites. Descarta lo que no es un número. */
@@ -265,6 +332,15 @@ export interface PaqueteCertificacion {
   despejes?: Readonly<Record<string, readonly EcuacionLineal[]>>;
   curiosidad?: Curiosidad;
   glosario?: Glosario;
+  /**
+   * Recorrido guiado (encargo del 26/12/2026): el ejemplo antes de resolver, «Predice» antes de «Explora» y estilo nuevo.
+   * Es el piloto del tema 1; los demás temas lo activan cuando la responsable lo apruebe.
+   */
+  guiado?: boolean;
+  /** «Revisa tu base»: repaso antes del primer reto. */
+  base?: readonly PreguntaBase[];
+  /** Consigna de «Dilo con tus palabras», al completar los retos. */
+  cierre?: string;
   /** Clave de fase → ejercicios opcionales. */
   practica?: Readonly<Record<string, readonly GeneradorPractica[]>>;
 }

@@ -1,7 +1,7 @@
 -- Pruebas de los retos relámpago (H3). Usan la semilla ficticia de supabase/seed.sql.
 -- Dentro de una transacción now() no avanza: el reloj se simula moviendo las horas de la pregunta.
 begin;
-select plan(67);
+select plan(72);
 
 \set doc1  '''d0000000-0000-4000-8000-000000000001'''
 \set doc2  '''d0000000-0000-4000-8000-000000000002'''
@@ -60,7 +60,7 @@ reset role;
 select pg_temp.como(:doc1);
 set local role authenticated;
 select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 12::smallint)', :secA), '23514', null, 'el tiempo es 1, 1½, 2 o 3 minutos');
-select lives_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 90::smallint)', :secA), 'su docente abre la sala');
+select lives_ok(format('select public.abrir_sala(%L, 8::smallint, 1::smallint, 90::smallint, true)', :secA), 'su docente abre la sala, con puntos por rapidez');
 select throws_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 60::smallint)', :secA), '23505', 'ya_hay_sala', 'una a la vez por sección');
 select throws_ok('select secreto from public.salas', '42501', null, 'el secreto de la mezcla no se lee, ni siendo docente');
 reset role;
@@ -180,8 +180,27 @@ reset role;
 select pg_temp.como(:doc1);
 set local role authenticated;
 select lives_ok(format('select public.abrir_sala(%L, 8::smallint, 2::smallint, 60::smallint)', :secA), 'y se puede abrir otra');
-select public.terminar_sala(pg_temp.sala());
+select is(pg_temp.ver() ->> 'rapidez', 'false', 'si no se pide, no hay puntos por rapidez');
+select public.avanzar_sala(pg_temp.sala(), 0::smallint);
 reset role;
+select pg_temp.como(:ana);
+set local role authenticated;
+select pg_temp.pasan(50);
+select public.responder_relampago(pg_temp.sala(), 1::smallint, pg_temp.posicion(true));
+reset role;
+select pg_temp.como(:doc1);
+set local role authenticated;
+select public.cerrar_pregunta(pg_temp.sala(), 1::smallint);
+select is(pg_temp.ver() -> 'ranking' -> 0 ->> 'puntos', '10', 'a los 50 s de 60, el acierto vale 10');
+select public.terminar_sala(pg_temp.sala());
+select is(jsonb_array_length(public.resumen_sala((select id from public.salas where tema = 8 and ronda = 2)) -> 'preguntas'), 1, 'el repaso trae lo que se jugó');
+reset role;
+update public.relampago_preguntas set desde = now() + interval '1 minute' where tema = 8 and ronda = 2 and numero = 1;
+set local role authenticated;
+select is(public.resumen_sala((select id from public.salas where tema = 8 and ronda = 2)) -> 'preguntas', '[]'::jsonb, 'una pregunta agregada después no aparece en el repaso');
+reset role;
+select is((select retos[1:6] from public.certificaciones where clave = 'ecuaciones-lineales'),
+  array['investigador', 'terreno', 'porcentajes', 'horas', 'ancho', 'signo'], 'el tema 1 sigue la secuencia del piloto');
 select pg_temp.como(:ana);
 set local role authenticated;
 select throws_ok(format('select public.entrar_sala(%L)', pg_temp.sala()), '42501', 'sala_cerrada', 'a una sala terminada no se entra');

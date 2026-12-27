@@ -1,7 +1,8 @@
 import type { Board } from 'jsxgraph';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useApariencia } from './apariencia.ts';
-import { valorEn, type Dibujo, type Tirador, type Trazo } from '../../../content/tipos.ts';
+import { numero } from '../../../content/formato.ts';
+import { alturaDe, type Dibujo, type Tirador, type Trazo } from '../../../content/tipos.ts';
 
 const COLORES = ['--acento', '--trazo-2', '--trazo-3'] as const;
 
@@ -39,6 +40,8 @@ export function Grafica({
   const [x0, x1] = dibujo.x;
   const [y0, y1] = dibujo.y;
   const izquierda = bordeIzquierdo(x0, x1, y0, y1);
+  const { desdeCero = false } = dibujo;
+  const inicio = desdeCero ? 0 : izquierda;
 
   useEffect(() => {
     let vivo = true;
@@ -53,7 +56,21 @@ export function Grafica({
         const eje = {
           strokeColor: color('--tinta-suave'),
           highlight: false,
-          ticks: { strokeColor: color('--borde'), label: { strokeColor: color('--tinta-suave'), highlight: false } },
+          ticks: {
+            strokeColor: color('--borde'),
+            label: { strokeColor: color('--tinta-suave'), highlight: false, ...(desdeCero ? { fontSize: 14 } : {}) },
+            // No hay horas ni soles negativos: esos números del eje no se escriben.
+            ...(desdeCero
+              ? {
+                  minorTicks: 0,
+                  generateLabelText(tick: { usrCoords: number[] }, cero: { usrCoords: number[] }) {
+                    const [dx, dy] = [1, 2].map((i) => (tick.usrCoords[i] ?? 0) - (cero.usrCoords[i] ?? 0));
+                    const v = Math.abs(dx ?? 0) > Math.abs(dy ?? 0) ? (dx ?? 0) : (dy ?? 0);
+                    return v < 0 ? '' : numero(Number(v.toFixed(6)));
+                  },
+                }
+              : {}),
+          },
         };
         const b = JXG.JSXGraph.initBoard(nodo, {
           boundingbox: [izquierda, y1, x1, y0],
@@ -67,9 +84,9 @@ export function Grafica({
         });
         // «functiongraph» compila texto con eval, y la seguridad del sitio (public/_headers) lo bloquea.
         const curva = (f: (x: number) => number, estilo: Record<string, unknown>) =>
-          b.create('curve', [(x: number) => x, f, izquierda, x1], estilo);
-        for (const { funcion } of comparar.current)
-          curva((x) => valorEn(funcion, x), {
+          b.create('curve', [(x: number) => x, f, inicio, x1], estilo);
+        for (const trazo of comparar.current)
+          curva((x) => alturaDe(trazo, x), {
             strokeColor: color('--tinta-suave'),
             strokeOpacity: 0.55,
             strokeWidth: 2,
@@ -80,7 +97,7 @@ export function Grafica({
           curva(
             (x) => {
               const trazo = actual.current.trazos[i];
-              return trazo ? valorEn(trazo.funcion, x) : NaN;
+              return trazo ? alturaDe(trazo, x) : NaN;
             },
             { strokeColor: color(COLORES[i] ?? '--acento'), strokeWidth: 3, highlight: false },
           );
@@ -133,7 +150,7 @@ export function Grafica({
       quitar();
     };
     // Los colores se leen al crear la gráfica: al cambiar entre claro y oscuro se crea de nuevo.
-  }, [izquierda, x1, y0, y1, apariencia]);
+  }, [izquierda, inicio, desdeCero, x1, y0, y1, apariencia]);
 
   useEffect(() => {
     actual.current = dibujo;
@@ -154,6 +171,16 @@ export function Grafica({
         <div role="img" aria-label={descripcion}>
           <div ref={caja} className="grafica-lienzo" inert />
         </div>
+        {desdeCero && dibujo.ejes && (
+          <>
+            <span className="eje eje-y" style={{ left: `${(100 * -izquierda) / (x1 - izquierda)}%` }}>
+              {dibujo.ejes.y}
+            </span>
+            <span className="eje eje-x" style={{ bottom: `${(100 * -y0) / (y1 - y0)}%` }}>
+              {dibujo.ejes.x}
+            </span>
+          </>
+        )}
         {tiradores.map((t, i) => (
           <PuntoArrastrable
             key={i}
@@ -163,7 +190,7 @@ export function Grafica({
           />
         ))}
       </div>
-      {(conLeyenda || dibujo.ejes) && (
+      {(conLeyenda || (dibujo.ejes && !desdeCero)) && (
         <figcaption>
           {conLeyenda && (
             <ul className="leyenda">
@@ -175,11 +202,11 @@ export function Grafica({
                     </li>
                   ),
               )}
-              {inicial.length > 0 && <li className="leyenda-inicial">Al inicio</li>}
+              {inicial.length > 0 && <li className="leyenda-inicial">Antes del cambio</li>}
               {dibujo.nombreGuia && <li className="leyenda-asintota">{dibujo.nombreGuia}</li>}
             </ul>
           )}
-          {dibujo.ejes && (
+          {dibujo.ejes && !desdeCero && (
             <p className="nota">
               Horizontal: {dibujo.ejes.x}. Vertical: {dibujo.ejes.y}.
             </p>

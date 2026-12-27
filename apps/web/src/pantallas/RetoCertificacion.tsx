@@ -10,7 +10,9 @@ import {
   type Respuesta,
   type Tabla,
 } from '@pm/engine';
+import { Sigma } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { numero } from '../../../../content/formato.ts';
 import type { Dibujo } from '../../../../content/tipos.ts';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
@@ -33,6 +35,7 @@ export function RetoCertificacion({
   resuelto,
   intentos,
   conPausa,
+  guiado = false,
   onResuelto,
 }: {
   reto: Reto;
@@ -42,6 +45,7 @@ export function RetoCertificacion({
   intentos: Intentos;
   /** El docente la recorre sin esperas. */
   conPausa: boolean;
+  guiado?: boolean;
   onResuelto: () => void;
 }) {
   const [hechos, setHechos] = useState(resuelto ? reto.pasos.length : 0);
@@ -51,7 +55,7 @@ export function RetoCertificacion({
   return (
     <article className="reto" aria-labelledby={`reto-${reto.clave}`}>
       <h4 id={`reto-${reto.clave}`}>
-        El caso
+        {guiado ? 'Tu reto' : 'El caso'}
         {reto.jefe && <span className="insignia">Reto final</span>}
       </h4>
       <p>
@@ -79,6 +83,16 @@ export function RetoCertificacion({
           />
         );
       })}
+      {completo && clave.alFinal && (
+        <div className="cuadro cuadro-formula">
+          <p className="cuadro-titulo">
+            <Sigma /> Ahora, la fórmula
+          </p>
+          <p>
+            <Texto>{clave.alFinal}</Texto>
+          </p>
+        </div>
+      )}
       {completo && clave.dictamen && (
         <div className="aviso aviso-ok">
           <strong>Dictamen</strong>
@@ -143,7 +157,13 @@ function PasoReto({
     setHasta(intento.hasta);
     setMarcada(null);
     setErrores(r.errores);
-    setAviso(r.pista ? `Todavía no. Pista: ${r.pista}` : 'Todavía no. Revisa y vuelve a intentarlo.');
+    // Primero, qué pasó en ese error. La pista llega si con eso no bastó.
+    const pista = r.pista && !(r.mensajes && fallos === 0) ? `Pista: ${r.pista}` : null;
+    setAviso(
+      r.mensajes || pista
+        ? ['Todavía no.', ...(r.mensajes ?? []), ...(pista ? [pista] : [])].join(' ')
+        : 'Todavía no. Revisa y vuelve a intentarlo.',
+    );
   }
 
   function enviar(e: FormEvent) {
@@ -190,7 +210,7 @@ function PasoReto({
         clave.tipo === 'numero' &&
         (resuelto ? (
           <p>
-            {paso.etiquetaCampo}: <strong>{clave.valor.toFixed(paso.decimales)}</strong>
+            {paso.etiquetaCampo}: <strong>{numero(clave.valor, paso.decimales)}</strong>
           </p>
         ) : (
           <form onSubmit={enviar}>
@@ -267,7 +287,7 @@ function useEspera(hasta: number): number {
 function Comprobar({ espera, listo, onClick }: { espera: number; listo: boolean; onClick: () => void }) {
   return (
     <button type="button" className="boton boton-principal comprobar" disabled={!listo || espera > 0} onClick={onClick}>
-      {espera > 0 ? `Lee la pista · ${espera} s` : 'Comprobar'}
+      {espera > 0 ? `Lee el mensaje · ${espera} s` : 'Comprobar'}
     </button>
   );
 }

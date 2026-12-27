@@ -93,6 +93,7 @@ test.describe('retos relámpago en vivo (H3)', () => {
       await page.getByRole('button', { name: 'En vivo', exact: true }).click();
       await expect(page.getByLabel('Tiempo por pregunta')).toHaveValue('90');
       await page.getByLabel('Tema', { exact: true }).selectOption('8');
+      await page.getByRole('checkbox', { name: 'Dar puntos por rapidez' }).check();
       await page.getByRole('button', { name: 'Abrir la sala' }).click();
       await expect(page.getByText('0 de 3 estudiantes en la sala.')).toBeVisible();
 

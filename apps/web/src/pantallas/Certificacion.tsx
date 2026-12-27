@@ -14,6 +14,7 @@ import {
   BookOpen,
   Calculator,
   Check,
+  ChevronRight,
   Compass,
   FlaskConical,
   Lock,
@@ -26,14 +27,18 @@ import { useEffect, useRef, useState } from 'react';
 import type { PaqueteCertificacion } from '../../../../content/tipos.ts';
 import { certificacionDeTema, guardarLocal, leerLocal, sincronizar, type Guardado } from '../certificaciones.ts';
 import { usePresencia } from '../presencia.ts';
+import { guardarPredichas, leerPredichas, type Predicha } from '../predicciones.ts';
 import type { Tema } from '../temas.ts';
 import { AyudaReto, TeoriaFase } from './AyudaReto.tsx';
 import { Calculadora } from './Calculadora.tsx';
 import { Constancias } from './Constancias.tsx';
 import { Curiosidad } from './Curiosidad.tsx';
+import { DiloConTusPalabras } from './DiloConTusPalabras.tsx';
+import { ErrorCarga } from './ErrorCarga.tsx';
 import { LaboratorioFase } from './LaboratorioFase.tsx';
 import { PracticaMas } from './PracticaMas.tsx';
 import { RetoCertificacion, type Intentos } from './RetoCertificacion.tsx';
+import { RevisaTuBase } from './RevisaTuBase.tsx';
 import { GlosarioActual } from './Terminos.tsx';
 
 /** Certificación corta de un tema. Sin `guardado` es la vista del docente: todo abierto y nada se guarda. */
@@ -74,9 +79,7 @@ export function Certificacion({
         </button>
       </div>
       {error ? (
-        <p className="tarjeta error" role="alert">
-          No pudimos cargar la certificación. Revisa tu conexión y vuelve a abrirla.
-        </p>
+        <ErrorCarga />
       ) : !paquete ? (
         <p className="tarjeta">Cargando la certificación…</p>
       ) : (
@@ -105,7 +108,7 @@ type Parte = (typeof PARTES)[number]['id'];
 type EstadoGuardado = 'guardando' | 'guardado' | 'pendiente';
 
 function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guardado: Guardado | null }) {
-  const { contenido, respuestas } = paquete;
+  const { contenido, respuestas, guiado = false } = paquete;
   const [avance, setAvance] = useState<Avance>(() => (guardado ? leerLocal(guardado, contenido) : {}));
   const [estado, setEstado] = useState<EstadoGuardado>('guardando');
   /** El servidor ya sabe que el estudiante entró. */
@@ -121,6 +124,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   /** Lo último que se abrió de la ayuda: es lo que queda junto al reto en pantallas anchas. */
   const [ayuda, setAyuda] = useState<Exclude<Parte, 'reto'>>('aprende');
   const [intentos] = useState<Intentos>(() => new Map());
+  const clavePredichas = guardado && `pm-predicciones:${guardado.estudianteId}:${contenido.clave}`;
+  const [predichas, setPredichas] = useState(() => leerPredichas(clavePredichas));
   const ultimo = useRef(avance);
   const zonaReto = useRef<HTMLDivElement>(null);
 
@@ -173,6 +178,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   const propio = paquete.laboratoriosReto?.[reto.clave];
   const laboratorio = propio ?? paquete.laboratorios[fase.clave];
   const despejes = paquete.despejes?.[reto.clave];
+  // Un mismo laboratorio puede servir a varios retos: sus predicciones se hacen una sola vez.
+  const claveLab = laboratorio?.titulo ?? '';
   const apoyo = paquete.apoyos?.[reto.clave];
   const teoria = paquete.teoria[fase.clave];
   const practica = paquete.practica?.[fase.clave];
@@ -186,6 +193,10 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   const faseSiguiente = siguiente && siguiente.fase !== fase.clave ? contenido.fases[numeroFase + 1] : undefined;
   const puedeSeguir = resuelto || libre;
   const partes = PARTES.filter((p) => p.id !== 'laboratorio' || laboratorio);
+  // Mira el ejemplo, resuelve y, si quieres más, el laboratorio.
+  if (guiado) partes.sort((a, b) => Number(a.id === 'laboratorio') - Number(b.id === 'laboratorio'));
+  const enUltimo = posicion === orden.length - 1;
+  const claveDe = (que: string) => guardado && `pm-${que}:${guardado.estudianteId}:${contenido.clave}`;
   const visible = partes.some((p) => p.id === ayuda) ? ayuda : 'aprende';
 
   function resolver(claveFase: string, clave: string) {
@@ -213,6 +224,12 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
     }
   }
 
+  function anotarPredichas(hechas: readonly Predicha[]) {
+    const nuevas = { ...predichas, [claveLab]: hechas };
+    setPredichas(nuevas);
+    guardarPredichas(clavePredichas, nuevas);
+  }
+
   function verParte(p: Parte) {
     setParte(p);
     if (p !== 'reto') setAyuda(p);
@@ -231,12 +248,22 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
     zonaReto.current?.scrollIntoView({ block: 'start' });
   }
 
+  const curiosidad = paquete.curiosidad && (
+    <Curiosidad
+      curiosidad={paquete.curiosidad}
+      claveLocal={claveDe('apuesta')}
+      terminada={terminada}
+      guiado={guiado}
+      enCurso={posicion > 0}
+    />
+  );
+
   return (
-    <section className="recorrido" aria-labelledby="titulo-certificacion">
-      <div className="portada">
+    <section className={`recorrido ${guiado ? 'guiado' : ''}`} aria-labelledby="titulo-certificacion">
+      <div className={`portada ${guiado && posicion > 0 ? 'portada-franja' : ''}`}>
         <p className="portada-antetitulo">Certificación</p>
         <h2 id="titulo-certificacion">{contenido.titulo}</h2>
-        <p>
+        <p className="portada-nota">
           {libre
             ? 'Vista del docente: todo está abierto y tus respuestas no se guardan.'
             : 'Sin nota: puedes equivocarte y volver a intentar.'}
@@ -288,12 +315,9 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         />
       )}
 
-      {paquete.curiosidad && (
-        <Curiosidad
-          curiosidad={paquete.curiosidad}
-          claveLocal={guardado && `pm-apuesta:${guardado.estudianteId}:${contenido.clave}`}
-          terminada={terminada}
-        />
+      {!(guiado && terminada && enUltimo) && curiosidad}
+      {paquete.base && !terminada && posicion === 0 && (
+        <RevisaTuBase preguntas={paquete.base} claveLocal={claveDe('base')} />
       )}
 
       <nav className="camino" aria-label="Fases">
@@ -346,6 +370,20 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
             </button>
           ))}
         </nav>
+        {guiado && (
+          <ol className="ruta-reto" aria-label="Cómo avanzar en este reto">
+            {[
+              apoyo?.pistas ? 'Piensa con las pistas' : 'Mira el ejemplo',
+              'Resuelve tu reto',
+              '¿Quieres más? Laboratorio o práctica',
+            ].map((t, i) => (
+              <li key={t}>
+                {i > 0 && <ChevronRight />}
+                {i + 1}. {t}
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
       {/* Juntos: la barra acompaña al desplazar solo mientras se ve el reto, no sobre la práctica. */}
@@ -372,8 +410,11 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
             </div>
             {visible === 'aprende' && (
               <GlosarioActual value={paquete.glosario ?? {}}>
-                {apoyo && <AyudaReto key={reto.clave} apoyo={apoyo} />}
-                {teoria && <TeoriaFase key={`teoria-${fase.clave}`} teoria={teoria} abierta={!apoyo} />}
+                {/* Primero lo general del tema; al pasar al segundo reto de la fase, lo abierto es la ayuda del caso. */}
+                {teoria && (
+                  <TeoriaFase key={`teoria-${fase.clave}`} teoria={teoria} abierta={!apoyo || numeroReto === 0} />
+                )}
+                {apoyo && <AyudaReto key={reto.clave} apoyo={apoyo} abierta={guiado || numeroReto > 0} />}
               </GlosarioActual>
             )}
             {visible === 'laboratorio' && laboratorio && (
@@ -381,6 +422,9 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
                 key={propio || despejes ? reto.clave : fase.clave}
                 laboratorio={laboratorio}
                 despejes={despejes}
+                guiado={guiado}
+                hechas={predichas[claveLab] ?? []}
+                onHechas={anotarPredichas}
               />
             )}
             <div className="solo-angosto">
@@ -404,6 +448,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
               resuelto={resuelto}
               intentos={intentos}
               conPausa={!libre}
+              guiado={guiado}
               onResuelto={() => resolver(fase.clave, reto.clave)}
             />
             <nav className="reto-pie" aria-label="Avanzar">
@@ -415,7 +460,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
               {siguiente && (
                 <button
                   type="button"
-                  className="boton boton-principal"
+                  className={`boton ${guiado && !resuelto ? '' : 'boton-principal'}`}
                   disabled={!puedeSeguir}
                   aria-describedby={puedeSeguir ? undefined : 'por-que-no'}
                   onClick={() => ir(siguiente.fase, siguiente.reto)}
@@ -433,8 +478,14 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
           </div>
         </div>
       </div>
+      {guiado && enUltimo && (terminada || libre) && (
+        <>
+          {terminada && curiosidad}
+          {paquete.cierre && <DiloConTusPalabras consigna={paquete.cierre} claveLocal={claveDe('cierre')} />}
+        </>
+      )}
       {practica && (libre || fase.retos.every((r) => estados[r.clave] === 'resuelto')) && (
-        <PracticaMas key={fase.clave} fase={fase.etiqueta} generadores={practica} />
+        <PracticaMas key={fase.clave} fase={fase.etiqueta} generadores={practica} guiado={guiado} />
       )}
       <Calculadora flotante conPasar />
     </section>

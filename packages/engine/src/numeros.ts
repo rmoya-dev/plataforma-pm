@@ -24,3 +24,8 @@ export function cambiarSigno(texto: string): string {
 export function toleranciaPorDecimales(decimales: number): number {
   return 0.5 * 10 ** -decimales + 1e-9;
 }
+
+/** Un resultado equivocado se reconoce aunque venga redondeado de otra forma. */
+export function toleranciaDeError(valor: number): number {
+  return Math.max(0.05, Math.abs(valor) * 0.002);
+}

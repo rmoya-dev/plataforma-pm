@@ -27,7 +27,8 @@ Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docent
 - [ ] La pregunta de curiosidad y los nueve términos del glosario (`content/ecuaciones-lineales/ampliacion.ts`).
 - [ ] Siete casos de laboratorio, cada uno con una meta y dos predicciones (`laboratorios.ts`). Los personajes y montos son inventados para el ejercicio.
 - [ ] Nueve tipos de ejercicio de «Practica más», con números al azar (`practica.ts`).
-- [ ] La teoría ampliada de las tres fases (`index.ts`).
+- [ ] La teoría de las tres fases (`index.ts`), reescrita el 26/12/2026: general, con la forma $ax+b=c$ y ejemplos de edades, números, medidas y pagos.
+- [ ] Las relaciones de cada caso (pago, perímetro, impuesto, ganancia y depreciación), que pasaron a la ayuda de su reto (`apoyos.ts`).
 
 ### Tema 1: ayuda por reto (modelo para los demás)
 - [ ] Nueve ayudas escritas por el desarrollo, con ejemplo resuelto y error frecuente (`content/ecuaciones-lineales/apoyos.ts`). Revisar nivel, tono y ejemplos antes de extenderlo.
@@ -39,7 +40,7 @@ Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docent
 - [ ] Tema 8, «practicante»: pasó de «Sí» o «No» a cuatro alternativas con su razón.
 
 ### Predice y comprueba
-- [ ] Los valores de las 30 predicciones (dos por laboratorio, en todos los temas menos el 6 y el 7) los propuso el desarrollo con los controles que ya existían. Se ven con el botón «Predice» de cada laboratorio.
+- [ ] Los valores de las predicciones con puntos (dos por laboratorio, en todos los temas menos el 1, el 6 y el 7) los propuso el desarrollo con los controles que ya existían. Se ven con el botón «Predice» de cada laboratorio.
 
 ## 2. Retos en vivo: 60 rondas y 300 preguntas
 
@@ -51,9 +52,17 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 | [ ] | 9, 10, 11 y 13 | 26 rondas de la versión anterior; las 130 pistas son nuevas |
 | [ ] | 1 a 7, 12 y 14 | 27 rondas nuevas, 3 por tema: preguntas, alternativas, explicaciones y pistas |
 
+### Piloto del tema 1 (26/12/2026)
+
+- [ ] Recorrerlo como estudiante, en el celular, desde la pregunta inicial hasta el cierre.
+- [ ] Los mensajes de cada error (`respuestas.ts`): vienen del encargo; solo el de S/ 12 500 en el peritaje es propuesta del desarrollo.
+- [ ] Cuatro tipos nuevos en «Practica más»: ganancia sobre el costo, total de partida, variación en porcentaje y precio original de un bien (`practica.ts`).
+- [ ] Prueba con 3 a 5 estudiantes, antes de extenderlo.
+
 ## 3. Ejercicios del Tutor PM
 
 - [ ] Los 18 ejercicios del tema 5 formulados para la plataforma; después se cargan con «Pegar varios». No están en el repositorio, porque el banco no se publica.
+- [ ] Tres casos nuevos del tema 1 (ahorro para Derecho y para Psicología, y variación en porcentaje), para cargar con «Pegar varios». Tampoco están en el repositorio.
 - [ ] El prompt de «Crear con ayuda de IA» (`apps/web/src/prompt.ts`): probarlo con la IA que usen los docentes y ajustar sus reglas, por ejemplo de 2 a 4 preguntas por ejercicio.
 
 ## 4. Decisiones pendientes
@@ -65,10 +74,11 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 - [ ] Pantallas renovadas del docente y del estudiante: probarlas en computadora y celular, en claro y oscuro (`docs/DISENO_VISUAL.md`, sección 3).
 - [ ] Innovaciones propuestas en `docs/DISENO_VISUAL.md`, sección 4: elegir las siguientes. «Predice y comprueba» ya está construida.
 - [ ] Chat de ayuda, ficha de estudio y aviso por correo: por definir en conversación. No se construyó nada.
-- [ ] Puntos por rapidez de los retos en vivo: siguen en 6 más hasta 4, repartidos en todo el tiempo elegido (D17, ADR-0017). Se revisa al pulir.
+- [x] Puntos por rapidez de los retos en vivo: opcionales, apagados al inicio (26/12/2026, ADR-0020).
 - [ ] Requisitos omitidos (`docs/REVISION_GENERAL.md`, sección 5): ¿siguen en pie las insignias, la racha y las reflexiones? ¿Se cambia «insertar en Google Sites» por un enlace?
 - [ ] «Mis notas»: ¿se muestra el promedio junto a la nota ajustada, con el mismo tamaño?
-- [ ] Certificación en el celular: ¿se reducen la portada y la curiosidad después del primer reto?
+- [ ] Certificación en el celular: la portada y la curiosidad ya se reducen en el tema 1; ¿se aplica a los demás?
+- [ ] Lo que se propone llevar del tema 1 a los demás: el nombre «Comprende», el orden Predice y después Explora, y el estilo.
 - [ ] Quién atiende a un estudiante que pide ver o eliminar sus datos, y en qué plazo.
 - [ ] Plazo para conservar las fotos de las entregas.
 - [ ] Plan de Supabase para producción.

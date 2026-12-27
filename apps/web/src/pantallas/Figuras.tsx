@@ -1,5 +1,6 @@
-import { useMemo, type PointerEvent } from 'react';
-import { soles } from '../../../../content/formato.ts';
+import { Footprints } from 'lucide-react';
+import { useMemo, useState, type PointerEvent } from 'react';
+import { dinero } from '../../../../content/formato.ts';
 import type { Barra, Laboratorio, Valores } from '../../../../content/tipos.ts';
 
 /** Todas las combinaciones de extremos de los controles. */
@@ -34,7 +35,7 @@ export function Barras({ laboratorio, valores }: { laboratorio: Laboratorio; val
           <span className="barras-leyenda">
             {b.partes.map((p) => (
               <span key={p.nombre} className={`barras-dato barras-dato-${p.tono}`}>
-                {p.nombre}: <strong>{soles(p.valor)}</strong>
+                {p.nombre}: <strong>{dinero(p.valor)}</strong>
               </span>
             ))}
           </span>
@@ -46,16 +47,27 @@ export function Barras({ laboratorio, valores }: { laboratorio: Laboratorio; val
 
 const MARGEN = 14;
 
-/** Rectángulo a escala. Con `onMover`, se arrastra la esquina. */
+/** Rectángulo a escala. Con `onMover`, se arrastra la esquina; con `recorrible`, se da la vuelta lado por lado. */
 export function Rectangulo({
   largo,
   ancho,
   onMover,
+  recorrible = false,
 }: {
   largo: number;
   ancho: number;
   onMover?: (largo: number, ancho: number) => void;
+  recorrible?: boolean;
 }) {
+  const [lados, setLados] = useState(0);
+  const medidas = [largo, ancho, largo, ancho].slice(0, lados);
+  const vertices = [
+    [0, 0],
+    [largo, 0],
+    [largo, ancho],
+    [0, ancho],
+    [0, 0],
+  ] as const;
   function mover(e: PointerEvent<SVGCircleElement>) {
     if (!onMover || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const caja = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
@@ -63,7 +75,7 @@ export function Rectangulo({
     const escala = (100 + 2 * MARGEN) / caja.width;
     onMover((e.clientX - caja.left) * escala - MARGEN, (e.clientY - caja.top) * escala - MARGEN);
   }
-  return (
+  const figura = (
     <svg
       className="rectangulo"
       viewBox={`${-MARGEN} ${-MARGEN} ${100 + 2 * MARGEN} ${100 + 2 * MARGEN}`}
@@ -71,6 +83,7 @@ export function Rectangulo({
       aria-label={`Terreno de ${largo} m de largo y ${ancho} m de ancho`}
     >
       <rect width={largo} height={ancho} className="rectangulo-area" />
+      {lados > 0 && <polyline points={vertices.slice(0, lados + 1).join(' ')} className="rectangulo-lados" />}
       <text x={largo / 2} y={-3} textAnchor="middle">
         {largo} m
       </text>
@@ -91,5 +104,24 @@ export function Rectangulo({
         </>
       )}
     </svg>
+  );
+  if (!recorrible) return figura;
+  return (
+    <>
+      {figura}
+      <div className="acciones recorrido-perimetro">
+        <button type="button" className="boton" onClick={() => setLados((n) => (n === 4 ? 0 : n + 1))}>
+          <Footprints /> {lados === 0 ? 'Recorrer el perímetro' : lados === 4 ? 'Borrar el recorrido' : 'Otro lado'}
+        </button>
+        <span role="status">
+          {lados > 0 && (
+            <>
+              {medidas.join(' + ')}
+              {lados > 1 && ` = ${medidas.reduce((a, b) => a + b)}`} m{lados === 4 && ': la vuelta completa'}
+            </>
+          )}
+        </span>
+      </div>
+    </>
   );
 }

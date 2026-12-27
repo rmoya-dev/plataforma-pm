@@ -150,7 +150,9 @@ function Control({ sb, seccion, rondas }: { sb: SupabaseClient; seccion: Seccion
           rondas={rondas}
           otra={sala !== null}
           ocupado={ocupado}
-          onAbrir={(r, segundos) => void hacer(() => abrirSala(sb, seccion.id, r.tema, r.ronda, segundos))}
+          onAbrir={(r, segundos, rapidez) =>
+            void hacer(() => abrirSala(sb, seccion.id, r.tema, r.ronda, segundos, rapidez))
+          }
         />
       </>
     );
@@ -360,12 +362,13 @@ function AbrirSala({
   rondas: Ronda[];
   otra: boolean;
   ocupado: boolean;
-  onAbrir: (r: Ronda, segundos: number) => void;
+  onAbrir: (r: Ronda, segundos: number, rapidez: boolean) => void;
 }) {
   const temas = [...new Set(rondas.map((r) => r.tema))];
   const [tema, setTema] = useState(temas[0] ?? 0);
   const [numero, setNumero] = useState(1);
   const [segundos, setSegundos] = useState<number>(SEGUNDOS_INICIALES);
+  const [rapidez, setRapidez] = useState(false);
   const delTema = rondas.filter((r) => r.tema === tema);
   const ronda = delTema.find((r) => r.ronda === numero) ?? delTema[0];
   if (!ronda) return <p>Todavía no hay rondas preparadas.</p>;
@@ -428,14 +431,21 @@ function AbrirSala({
           </select>
         </div>
       </div>
+      <label className="casilla">
+        <input type="checkbox" checked={rapidez} onChange={(e) => setRapidez(e.target.checked)} />
+        <span>Dar puntos por rapidez</span>
+      </label>
       <p className="nota">
-        Cada acierto vale 6 puntos y hasta 4 más por rapidez dentro del tiempo que elijas. No lleva nota.
+        {rapidez
+          ? 'Cada acierto vale 6 puntos y hasta 4 más por responder pronto.'
+          : 'Cada acierto vale 10 puntos. El tiempo solo desempata.'}{' '}
+        No lleva nota.
       </p>
       <button
         type="button"
         className="boton boton-principal boton-ancho"
         disabled={ocupado}
-        onClick={() => onAbrir(ronda, segundos)}
+        onClick={() => onAbrir(ronda, segundos, rapidez)}
       >
         {ocupado ? 'Abriendo…' : 'Abrir la sala'}
       </button>

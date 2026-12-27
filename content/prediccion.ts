@@ -85,6 +85,7 @@ export function prepararPrediccion(l: Laboratorio, caso: number): Prediccion | n
       ...(real.guias ? { guias: real.guias.map(() => ({ y: NaN })) } : {}),
       ...(real.puntos ? { puntos: real.puntos.map(() => [NaN, NaN] as const) } : {}),
       ...(real.ejes ? { ejes: real.ejes } : {}),
+      ...(real.desdeCero ? { desdeCero: true } : {}),
     },
     real: { ...real, trazos: real.trazos.map((t) => ({ ...t, nombre: t.nombre ?? 'Curva real' })) },
   };

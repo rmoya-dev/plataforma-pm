@@ -101,11 +101,31 @@ Los componentes siguen siendo propios (ADR-0015); no se agregó ninguna librerí
 La responsable la eligió el 25/12/2026. En el laboratorio, el botón «Predice» plantea un cambio (por ejemplo, la tasa pasa de 5 a 12). El estudiante sube o baja tres puntos por donde cree que pasará la curva y recién entonces la ve, con un comentario por punto.
 
 - Se acepta como «muy cerca» un error de hasta el 8 % de la altura visible: importa la forma, no el cálculo exacto.
-- No da XP, no se guarda y no usa el servidor.
+- No da XP ni usa el servidor. Lo respondido se recuerda en el dispositivo del estudiante, no en la vista del docente.
+- Tiene final (26/12/2026): indica «Predicción 1 de 2», cierra con los aciertos y marca «Predice» como terminado. Repetir es opcional.
 - Los puntos también se mueven con controles, para teclado y lector de pantalla.
 - Hay dos predicciones por laboratorio. No está en los temas 6 y 7, porque ahí ninguna curva cambia.
 
-En el tema 1, «Predice» parte de un caso y se responde eligiendo; la figura aparece después (26/12/2026). Los otros temas cambian cuando la responsable apruebe el modelo.
+En el tema 1, «Predice» parte de un caso y se responde eligiendo; la figura aparece después (26/12/2026). Mover puntos se conserva donde importa la forma de la curva.
+
+La línea punteada gris de las gráficas se llama «Antes del cambio».
+
+### Teoría general y ayuda del caso
+En «Aprende» hay dos bloques, en este orden:
+
+1. **Teoría:** lo que sirve para cualquier problema del tema. No se apoya en un solo tipo de caso. Se abre en el primer reto de cada fase.
+2. **Para este reto:** lo propio del caso, con su relación en símbolos, un ejemplo resuelto y el error frecuente. Se abre desde el segundo reto.
+
+### Piloto del tema 1: certificación guiada (26/12/2026)
+Se activa con `guiado` en el contenido del tema. Hasta que la responsable lo apruebe, solo lo usa el tema 1.
+
+- **Orden:** pregunta inicial, «Revisa tu base», teoría, ejemplo y reto. La portada, la pregunta y la teoría se reducen después del primer reto.
+- **La ayuda disminuye:** ejemplo resuelto, después ejemplo para completar y, en el reto final, solo pistas.
+- **Errores:** primero un mensaje sobre lo que pasó; la pista llega al segundo intento.
+- **Laboratorio:** primero «Predice», después «Explora» con una meta. Hasta lograrla solo se mueven los controles necesarios. En el celular la gráfica sigue a la vista mientras se mueven.
+- **Un botón principal por pantalla**; lo opcional va en botones secundarios.
+- **Cierre «Dilo con tus palabras»:** sin nota. El texto se queda en el dispositivo.
+- Contraste mínimo de 4.5 y botones de 44 px, medidos a 360, 768 y 1 366 px.
 
 ### Propuestas
 Ninguna de estas está aprobada ni construida. Las que se aprueben pasan al backlog, con ADR si amplían el alcance.

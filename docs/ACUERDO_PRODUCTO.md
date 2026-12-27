@@ -165,7 +165,7 @@ La responsable pidió construir de una vez las certificaciones cortas y los reto
 - Cada certificación tiene entre 6 y 10 retos, elegidos de las anteriores donde las hay.
 - Los temas 1, 2, 3, 12 y 14 se escriben a partir de la guía del curso. Es una excepción a la regla de no inventar contenido, como la del tema 5.
 - Los cambios se integran cuando todas las comprobaciones están en verde. Se consulta antes si algo cuesta dinero, borra datos, cambia accesos o involucra a estudiantes reales.
-- El puntaje por rapidez no cambia por ahora (D17).
+- Los puntos por rapidez de los retos en vivo son opcionales: empiezan apagados y el docente los activa al abrir la sala (26/12/2026, ADR-0020).
 - El chat de ayuda, la ficha de estudio y el aviso por correo no están definidos: se conversan antes de construirlos.
 - Todo lo pendiente de revisión está en una sola lista: `docs/POR_REVISAR.md`.
 
