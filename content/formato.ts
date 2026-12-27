@@ -9,6 +9,9 @@ function agrupar(x: number, decimales: number, espacio: string): string {
 /** Para escribir dentro de `$…$`. */
 export const num = (x: number, decimales = 0): string => agrupar(x, decimales, '\\,');
 
+/** Número en texto corriente, con los miles separados. */
+export const numero = (x: number, decimales = 0): string => agrupar(x, decimales, '\u00a0');
+
 /** Soles en texto corriente. El espacio no permite cortar la línea. */
 export const soles = (x: number, decimales = 2): string => `S/\u00a0${agrupar(x, decimales, '\u00a0')}`;
 
@@ -18,3 +21,6 @@ export const conSigno = (x: number, resto = '', decimales = 0): string => {
   const n = num(Math.abs(x), decimales);
   return `${x < 0 ? '-' : '+'}${resto && Number(n) === 1 ? '' : n}${resto}`;
 };
+
+/** Soles sin céntimos si son exactos. */
+export const dinero = (x: number): string => soles(x, Number.isInteger(Number(x.toFixed(2))) ? 0 : 2);

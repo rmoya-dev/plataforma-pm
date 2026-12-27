@@ -38,6 +38,8 @@ export interface Sala {
   estado: 'espera' | 'en_curso' | 'terminada';
   titulo: string;
   segundos: number;
+  /** Si el docente la activó, responder pronto da hasta 4 de los 10 puntos. */
+  rapidez: boolean;
   total: number;
   participantes: number;
   entre: boolean;
@@ -78,8 +80,21 @@ async function llamar(sb: SupabaseClient, funcion: string, datos: Record<string,
   return r.data;
 }
 
-export const abrirSala = (sb: SupabaseClient, seccionId: string, tema: number, ronda: number, segundos: number) =>
-  llamar(sb, 'abrir_sala', { p_seccion: seccionId, p_tema: tema, p_ronda: ronda, p_segundos: segundos });
+export const abrirSala = (
+  sb: SupabaseClient,
+  seccionId: string,
+  tema: number,
+  ronda: number,
+  segundos: number,
+  rapidez: boolean,
+) =>
+  llamar(sb, 'abrir_sala', {
+    p_seccion: seccionId,
+    p_tema: tema,
+    p_ronda: ronda,
+    p_segundos: segundos,
+    p_rapidez: rapidez,
+  });
 export const avanzarSala = (sb: SupabaseClient, salaId: string, desde: number) =>
   llamar(sb, 'avanzar_sala', { p_sala: salaId, p_desde: desde });
 export const cerrarPregunta = (sb: SupabaseClient, salaId: string, pregunta: number) =>

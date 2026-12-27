@@ -22,6 +22,16 @@ export function resuelta({ a, b, c, d }: EcuacionLineal): boolean {
   return (a === 1 && b === 0 && c === 0) || (c === 1 && d === 0 && a === 0);
 }
 
+/** Lo que falta para que la incógnita quede sola, en el lado que esté más cerca. */
+const falta = ({ a, b, c, d }: EcuacionLineal): number =>
+  Math.min(Number(c !== 0) + Number(b !== 0) + Number(a !== 1), Number(a !== 0) + Number(d !== 0) + Number(c !== 1));
+
+/** El paso es válido y además deja la incógnita más sola. */
+export const acerca = (antes: EcuacionLineal, despues: EcuacionLineal): boolean => falta(despues) < falta(antes);
+
+/** Valor de la incógnita en una ecuación ya resuelta. */
+export const solucion = ({ a, b, c, d }: EcuacionLineal): number => limpio((d - b) / (a - c));
+
 /** Con dos decimales a lo más; si hace falta redondear, el estudiante puede deshacer. */
 const escribir = (x: number) => (Number.isInteger(x) ? 0 : Math.abs(x * 10 - Math.round(x * 10)) < 1e-6 ? 1 : 2);
 

@@ -12,17 +12,35 @@ import {
 import { Formula } from '../Formula.tsx';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+import { anotar, type Predicha } from '../predicciones.ts';
 import { Deslizador } from './Deslizador.tsx';
+import { FinPredicciones } from './FinPredicciones.tsx';
 
 const alInicio = (p: Prediccion | null): Valores => valoresIniciales({ parametros: p?.puntos ?? [] });
 
-/** Predice y comprueba: el estudiante marca por dónde pasará la curva y recién después la ve. No da XP ni se guarda. */
-export function PrediccionFase({ laboratorio }: { laboratorio: Laboratorio }) {
-  const [caso, setCaso] = useState(0);
+/** Predice y comprueba: el estudiante marca por dónde pasará la curva y recién después la ve. No da XP. */
+export function PrediccionFase({
+  laboratorio,
+  hechas,
+  onHechas,
+}: {
+  laboratorio: Laboratorio;
+  hechas: readonly Predicha[];
+  onHechas: (hechas: readonly Predicha[]) => void;
+}) {
+  const total = laboratorio.predicciones?.length ?? 0;
+  const [caso, setCaso] = useState(hechas.length);
   const prediccion = useMemo(() => prepararPrediccion(laboratorio, caso), [laboratorio, caso]);
   const [alturas, setAlturas] = useState<Valores>(() => alInicio(prediccion));
   const [comprobado, setComprobado] = useState(false);
-  if (!prediccion) return null;
+
+  function abrir(n: number) {
+    setCaso(n);
+    setAlturas(alInicio(prepararPrediccion(laboratorio, n)));
+    setComprobado(false);
+  }
+
+  if (!prediccion) return <FinPredicciones hechas={hechas.slice(0, total)} onRepetir={() => abrir(0)} />;
 
   const { puntos, cambios, valores, trazo } = prediccion;
   const inicio = valoresIniciales(laboratorio);
@@ -38,15 +56,16 @@ export function PrediccionFase({ laboratorio }: { laboratorio: Laboratorio }) {
     mover: (_, y) => ({ [p.clave]: y }),
   }));
 
-  function otra() {
-    const siguiente = (caso + 1) % (laboratorio.predicciones?.length ?? 1);
-    setCaso(siguiente);
-    setAlturas(alInicio(prepararPrediccion(laboratorio, siguiente)));
-    setComprobado(false);
+  function comprobar() {
+    setComprobado(true);
+    onHechas(anotar(hechas, caso, { acierto: cerca === resultados.length }));
   }
 
   return (
     <>
+      <p className="nota nota-junta">
+        Predicción {caso + 1} de {total}
+      </p>
       <ul className="cambios" aria-label="Qué cambia">
         {cambios.map((p) => {
           const escribir = (v: Valores) => `$${p.simbolo}=${num(v[p.clave] ?? p.inicial, p.decimales)}$`;
@@ -109,11 +128,11 @@ export function PrediccionFase({ laboratorio }: { laboratorio: Laboratorio }) {
       <button
         type="button"
         className={`boton ${comprobado ? '' : 'boton-principal'}`}
-        onClick={comprobado ? otra : () => setComprobado(true)}
+        onClick={comprobado ? () => abrir(caso + 1) : comprobar}
       >
         {comprobado ? (
           <>
-            Otra predicción <ArrowRight />
+            {caso + 1 < total ? 'Siguiente predicción' : 'Terminar'} <ArrowRight />
           </>
         ) : (
           <>

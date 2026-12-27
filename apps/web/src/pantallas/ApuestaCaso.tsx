@@ -1,31 +1,106 @@
 import { ArrowRight, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { mezclar } from '@pm/engine';
-import { trazosQueCambian, valoresIniciales, type Laboratorio } from '../../../../content/tipos.ts';
+import {
+  trazosQueCambian,
+  valoresIniciales,
+  type ApuestaCaso as Apuesta,
+  type Laboratorio,
+} from '../../../../content/tipos.ts';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
+import { anotar, type Predicha } from '../predicciones.ts';
 import { Barras, Rectangulo } from './Figuras.tsx';
+import { FinPredicciones } from './FinPredicciones.tsx';
 
-/** «Predice» a partir de un caso: se elige qué pasará y recién entonces se ve la figura. No da XP ni se guarda. */
-export function ApuestasCaso({ laboratorio }: { laboratorio: Laboratorio }) {
+/** «Predice» a partir de un caso: se elige qué pasará y recién entonces se ve la figura. No da XP. */
+export function ApuestasCaso({
+  laboratorio,
+  hechas,
+  onHechas,
+}: {
+  laboratorio: Laboratorio;
+  hechas: readonly Predicha[];
+  onHechas: (hechas: readonly Predicha[]) => void;
+}) {
   const casos = laboratorio.apuestas ?? [];
-  const [n, setN] = useState(0);
-  return <ApuestaCaso key={n} laboratorio={laboratorio} caso={n % casos.length} onOtra={() => setN(n + 1)} />;
+  // Al volver al laboratorio sigue en la que falta, o en el cierre si ya terminó.
+  const [n, setN] = useState(hechas.length);
+  const apuesta = casos[n];
+  if (!apuesta)
+    return (
+      <FinPredicciones hechas={hechas.slice(0, casos.length)} onRepetir={() => setN(0)}>
+        <ul className="prediccion-puntos">
+          {casos.map((a, i) => {
+            const texto = (clave?: string) => a.opciones.find((o) => o.clave === clave)?.texto ?? '';
+            const { acierto = false, elegida } = hechas[i] ?? {};
+            return (
+              <li key={a.pregunta + a.situacion} className={acierto ? 'prediccion-cerca' : undefined}>
+                {acierto ? <Check /> : <X />}
+                <span>
+                  <Texto>{a.pregunta}</Texto>{' '}
+                  <strong>
+                    <Texto>{texto(a.correcta)}</Texto>
+                  </strong>
+                  {!acierto && elegida && (
+                    <>
+                      . Tu predicción: <Texto>{texto(elegida)}</Texto>
+                    </>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </FinPredicciones>
+    );
+  return (
+    <ApuestaCaso
+      key={n}
+      laboratorio={laboratorio}
+      apuesta={apuesta}
+      numero={n + 1}
+      total={casos.length}
+      onComprobar={(p) => onHechas(anotar(hechas, n, p))}
+      onSeguir={() => setN(n + 1)}
+    />
+  );
 }
 
-function ApuestaCaso({ laboratorio, caso, onOtra }: { laboratorio: Laboratorio; caso: number; onOtra: () => void }) {
-  const apuesta = laboratorio.apuestas?.[caso];
-  const [opciones] = useState(() => mezclar(apuesta?.opciones ?? []));
+function ApuestaCaso({
+  laboratorio,
+  apuesta,
+  numero,
+  total,
+  onComprobar,
+  onSeguir,
+}: {
+  laboratorio: Laboratorio;
+  apuesta: Apuesta;
+  numero: number;
+  total: number;
+  onComprobar: (p: Predicha) => void;
+  onSeguir: () => void;
+}) {
+  const [opciones] = useState(() => mezclar(apuesta.opciones));
   const [elegida, setElegida] = useState<string | null>(null);
   const [comprobada, setComprobada] = useState(false);
-  if (!apuesta) return null;
   const valores = { ...valoresIniciales(laboratorio), ...apuesta.valores };
   const dibujo = laboratorio.dibujo?.(valores);
   const rectangulo = laboratorio.rectangulo?.(valores);
   const acerto = elegida === apuesta.correcta;
 
+  function comprobar() {
+    if (!elegida) return;
+    setComprobada(true);
+    onComprobar({ acierto: acerto, elegida });
+  }
+
   return (
     <>
+      <p className="nota nota-junta">
+        Predicción {numero} de {total}
+      </p>
       <div className="caso">
         <p className="caso-titulo">¿Qué pasaría si…?</p>
         <p>
@@ -78,11 +153,11 @@ function ApuestaCaso({ laboratorio, caso, onOtra }: { laboratorio: Laboratorio; 
         type="button"
         className={`boton ${comprobada ? '' : 'boton-principal'}`}
         disabled={!elegida}
-        onClick={comprobada ? onOtra : () => setComprobada(true)}
+        onClick={comprobada ? onSeguir : comprobar}
       >
         {comprobada ? (
           <>
-            Otra predicción <ArrowRight />
+            {numero < total ? 'Siguiente predicción' : 'Terminar'} <ArrowRight />
           </>
         ) : (
           <>

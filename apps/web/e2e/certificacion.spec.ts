@@ -101,9 +101,9 @@ async function predecir(page: Page, laboratorio: Laboratorio) {
     await expect(zona.getByText(`${p.puntos.length} de ${p.puntos.length} puntos muy cerca`)).toBeVisible();
     await revisarCurvas(page, '.laboratorio', p.real);
     await revisarPagina(page);
-    await zona.getByRole('button', { name: 'Otra predicción' }).click();
+    await zona.getByRole('button', { name: /^(Siguiente predicción|Terminar)$/ }).click();
   }
-  await zona.getByRole('button', { name: 'Explora' }).click();
+  await terminarPredicciones(page);
 }
 /** Curvas con recorrido, de cualquiera de los colores de trazo. */
 function contarCurvas(page: Page, zona: string) {
@@ -115,6 +115,26 @@ function contarCurvas(page: Page, zona: string) {
     ).length;
   });
 }
+/** Las fórmulas en grande se ven enteras, sin tener que deslizarlas. */
+async function revisarFormulas(page: Page) {
+  const cortadas = await page
+    .locator('.cuadro-formula .formula')
+    .evaluateAll((f) => f.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+  expect(cortadas, 'fórmulas cortadas').toEqual([]);
+}
+/** Al final hay un cierre, no la primera predicción otra vez; se conserva al cambiar de modo y se puede repetir. */
+async function terminarPredicciones(page: Page, otro = 'Explora') {
+  const zona = page.getByRole('region', { name: 'Laboratorio' });
+  await expect(zona.getByText('Terminaste las predicciones')).toBeVisible();
+  await expect(zona.getByRole('button', { name: 'Comprobar predicción' })).toHaveCount(0);
+  await revisarPagina(page);
+  await zona.getByRole('button', { name: otro, exact: true }).click();
+  await zona.getByRole('button', { name: /^Predice ?, terminado$/ }).click();
+  await expect(zona.getByText('Terminaste las predicciones')).toBeVisible();
+  await zona.getByRole('button', { name: 'Repetir las predicciones' }).click();
+  await expect(zona.getByText(/^Predicción 1 de /)).toBeVisible();
+  await zona.getByRole('button', { name: otro, exact: true }).click();
+}
 /** Predicciones a partir de un caso: la figura y la explicación aparecen solo al comprobar. */
 async function apostar(page: Page, laboratorio: Laboratorio) {
   const zona = page.getByRole('region', { name: 'Laboratorio' });
@@ -124,18 +144,21 @@ async function apostar(page: Page, laboratorio: Laboratorio) {
     await expect(comprobar).toBeDisabled();
     await expect(zona.locator('.grafica-lienzo, .barras, .rectangulo')).toHaveCount(0);
     const elegida = a.opciones.find((o) => (o.clave === a.correcta) === (i === 0));
-    await zona
-      .getByRole('group', { name: 'Tu predicción' })
-      .getByRole('button', { name: elegida?.texto.replace(/\s/g, ' ') ?? '', exact: true })
-      .click();
+    const texto = elegida?.texto.replace(/\s/g, ' ') ?? '';
+    const alternativas = zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button');
+    await (
+      texto.startsWith('$')
+        ? alternativas.filter({ has: page.locator('annotation', { hasText: texto.slice(1, -1) }) })
+        : zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button', { name: texto, exact: true })
+    ).click();
     await comprobar.click();
     await expect(zona.getByText(i === 0 ? '¡Lo predijiste!' : 'No era esa.')).toBeVisible();
     await expect(zona.locator('.grafica-lienzo svg, .barras, .rectangulo')).toHaveCount(1);
     await expect(zona.locator('.alternativa-correcta')).toHaveCount(1);
     await revisarPagina(page);
-    await zona.getByRole('button', { name: 'Otra predicción' }).click();
+    await zona.getByRole('button', { name: /^(Siguiente predicción|Terminar)$/ }).click();
   }
-  await zona.getByRole('button', { name: 'Explora' }).click();
+  await terminarPredicciones(page, laboratorio.sinExplorar ? 'Despeja' : 'Explora');
 }
 async function numero(page: Page, campo: string, valor: string) {
   await page.getByRole('textbox', { name: campo }).fill(valor);
@@ -201,11 +224,11 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await responder(page, /^Decrece/);
       await expect(page.getByRole('alert')).toContainText('Pista');
       await alternativa(page, /^Crece/).click();
-      await expect(page.getByRole('button', { name: /^Lee la pista/ })).toBeDisabled();
+      await expect(page.getByRole('button', { name: /^Lee el mensaje/ })).toBeDisabled();
       // Cambiar de fase y volver no borra la espera.
       await page.getByRole('button', { name: '1. Explora' }).click();
       await verParte(page, 'Tu reto');
-      await expect(page.getByRole('button', { name: /^Lee la pista/ })).toBeDisabled();
+      await expect(page.getByRole('button', { name: /^Lee el mensaje/ })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Comprobar' })).toBeVisible({ timeout: 15_000 });
       await responder(page, /^Crece/);
       await expect(marcador(page)).toContainText('1 de 9 retos · 10 de 165 XP');
@@ -355,31 +378,62 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         .first()
         .click();
 
-      await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
+      await page.getByRole('button', { name: 'Reto 2', exact: true }).click();
       await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Explora', exact: true }).click();
+      // El perímetro se recorre lado por lado.
+      for (const boton of ['Recorrer el perímetro', 'Otro lado', 'Otro lado', 'Otro lado'])
+        await page.getByRole('button', { name: boton }).click();
+      await expect(page.getByText('80 + 45 + 80 + 45 = 250 m: la vuelta completa')).toBeVisible();
       await arrastrar(page, page.locator('.rectangulo-toque'), -40, 30);
       expect(Number(await page.getByRole('slider', { name: /Largo/ }).inputValue())).toBeLessThan(80);
       expect(Number(await page.getByRole('slider', { name: /Ancho/ }).inputValue())).toBeGreaterThan(45);
 
       await page.getByRole('button', { name: '2. Resuelve' }).click();
-      await page.getByRole('button', { name: 'Reto 2', exact: true }).click();
+      await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
       await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Despeja', exact: true }).click();
       const aplicar = async (que: string, cuanto: string, conX = false) => {
         await page.getByRole('button', { name: que, exact: true }).click();
         await page.getByLabel('Número para los dos lados').fill(cuanto);
         if (conX) await page.getByLabel('Con la incógnita').check();
         await page.getByRole('button', { name: 'Aplicar' }).click();
       };
+      // Un paso válido que no ayuda se avisa sin borrarlo.
+      await aplicar('Sumar', '7');
+      await expect(page.getByRole('alert')).toContainText('La igualdad sigue siendo cierta');
+      await page.getByRole('button', { name: 'Deshacer' }).click();
       await aplicar('Restar', '2', true);
       await aplicar('Sumar', '3');
       await aplicar('Dividir', '2');
       await expect(page.getByText('¡Quedó sola!')).toBeVisible();
+      const comprobacion = page.locator('.comprobacion');
+      await comprobacion.getByLabel('Valor del lado izquierdo').fill('20');
+      await comprobacion.getByLabel('Valor del lado derecho').fill('21');
+      await comprobacion.getByRole('button', { name: 'Comprobar' }).click();
+      await expect(comprobacion).toContainText('Revisa el lado izquierdo');
+      await comprobacion.getByLabel('Valor del lado izquierdo').fill('21');
+      await comprobacion.getByRole('button', { name: 'Comprobar' }).click();
+      await expect(comprobacion).toContainText('es la solución');
       await revisarPagina(page);
 
       await page.getByRole('button', { name: '3. Aplica' }).click();
       await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Explora', exact: true }).click();
       await page.getByRole('slider', { name: /Valor sin impuesto/ }).fill('1000');
-      await expect(page.getByRole('list', { name: 'Comparación' })).toContainText('S/ 180.00');
+      await expect(page.getByRole('list', { name: 'Comparación' })).toContainText('S/ 180');
+      await page.getByRole('slider', { name: /Valor sin impuesto/ }).fill('700');
+      await expect(page.getByText('¡Lo lograste!')).toBeVisible();
+
+      // Los años de uso no pasan de la vida útil.
+      await page.getByRole('button', { name: 'Reto 3', exact: true }).click();
+      await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Explora', exact: true }).click();
+      await expect(page.getByRole('slider')).toHaveCount(1);
+      await page.getByRole('slider', { name: /Años de uso/ }).fill('6');
+      await expect(page.getByText('¡Lo lograste!')).toBeVisible();
+      await page.getByRole('slider', { name: /Vida útil/ }).fill('5');
+      await expect(page.getByRole('slider', { name: /Años de uso/ })).toHaveValue('5');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -423,32 +477,72 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await inicio.getByRole('button').click();
 
       // Curiosidad: se apuesta, se recuerda y la respuesta espera al final.
-      const curiosidad = page.getByRole('region', { name: /^Unos honorarios de/ });
-      await curiosidad.getByRole('button', { name: /igual que al inicio/ }).click();
-      await expect(curiosidad).toContainText('Lo descubrirás al completar los retos');
-      await expect(curiosidad).not.toContainText('960');
+      const curiosidad = page.getByRole('region', { name: /^Una abogada cobra/ });
+      await curiosidad.getByRole('button', { name: 'Cuestan lo mismo' }).click();
+      await expect(curiosidad).toHaveCount(0);
+      await expect(page.getByText(/Tu apuesta: Cuestan lo mismo\.\s+Lo descubrirás al final/)).toBeVisible();
+      await expect(page.getByText('270')).toHaveCount(0);
+
+      // Revisa tu base: la explicación sale en el acto y no cambia los XP.
+      const base = page.getByRole('region', { name: 'Revisa tu base' });
+      for (const [respuesta, dice] of [
+        ['7', 'Para repasar:'],
+        ['0,18', 'Correcto.'],
+        ['470', 'Correcto.'],
+      ] as const) {
+        await base.getByRole('textbox').fill(respuesta);
+        await base.getByRole('button', { name: 'Comprobar' }).click();
+        await expect(base).toContainText(dice);
+        await revisarPagina(page);
+        await base.getByRole('button', { name: /^(Siguiente pregunta|Terminar)$/ }).click();
+      }
+      await expect(base).toContainText('Acertaste 2 de 3');
+      await expect(marcador(page)).toContainText('0 de 165 XP');
       await expect(page.getByText('Avance guardado.')).toBeVisible();
       await expect(page.getByRole('heading', { name: /^Practica más/ })).toHaveCount(0);
 
-      // Teoría: el término se amplía en una tarjeta flotante y se cierra con Esc.
-      await page.getByText('Teoría: Una letra para lo que no sabes').click();
+      // Primero la teoría general y después el ejemplo del caso, los dos abiertos.
+      await expect(page.getByText('Forma general:')).toBeVisible();
+      await expect(page.getByText('Para este reto: Un pago con parte fija')).toBeVisible();
+      await expect(page.getByText('sale de pensar cómo se cobra')).toBeVisible();
+      // El término se amplía en una tarjeta flotante y se cierra con Esc.
       await page.getByRole('button', { name: 'incógnita', exact: true }).click();
       const tarjeta = page.getByRole('dialog', { name: 'incógnita' });
       await expect(tarjeta).toContainText('Es el dato que todavía no conoces');
       await revisarPagina(page);
       await page.keyboard.press('Escape');
       await expect(tarjeta).toBeHidden();
-      await page.getByText('¿Por qué subir 20 % es multiplicar por 1.20?').click();
-      await expect(page.getByText('La cantidad completa es el')).toBeVisible();
+      await page.getByText('Problemas distintos, una misma forma').click();
+      await expect(page.getByText('Edades:')).toBeVisible();
       await revisarPagina(page);
 
       // Laboratorio: la meta se cumple al mover el control.
       await verParte(page, 'Laboratorio');
       const zona = page.getByRole('region', { name: 'Laboratorio' });
-      await expect(zona).toContainText('Una psicóloga cobra');
+      await expect(zona).toContainText('la psicóloga cobraba');
+      for (const boton of ['Siguiente predicción', 'Terminar']) {
+        await zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button').first().click();
+        await zona.getByRole('button', { name: 'Comprobar predicción' }).click();
+        await zona.getByRole('button', { name: boton }).click();
+      }
+      await expect(zona).toContainText('Terminaste las predicciones');
+      await zona.getByRole('button', { name: 'Ahora, explora' }).click();
       await expect(zona).toContainText('Tu meta:');
+      // Hasta lograr la meta solo se mueven las horas.
+      await expect(zona.getByRole('slider')).toHaveCount(1);
       await zona.getByRole('slider', { name: /Horas/ }).fill('15');
       await expect(zona).toContainText('¡Lo lograste!');
+      await expect(zona.getByRole('slider')).toHaveCount(3);
+      await revisarPagina(page);
+
+      // Cada error dice qué pasó; la pista llega si con eso no bastó.
+      await verParte(page, 'Tu reto');
+      const paso = page.locator('.paso').first();
+      const equivocada = paso.getByRole('button').filter({ has: page.locator('annotation', { hasText: '560x' }) });
+      await equivocada.click();
+      await paso.getByRole('button', { name: 'Comprobar' }).click();
+      await expect(paso.getByRole('alert')).toContainText('Así los 500 se cobran en cada hora');
+      await expect(paso.getByRole('alert')).not.toContainText('Pista');
       await revisarPagina(page);
 
       // Al completar los retos de otra visita, se descubre la respuesta y se abre la práctica.
@@ -463,8 +557,11 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await page.reload();
       await desplegarTema(page, 1, 'Completo');
       await page.getByRole('button', { name: /^Ver de nuevo la certificación/ }).click();
-      await expect(curiosidad).toContainText('Se cobran S/ 960');
-      await expect(curiosidad).toContainText('Tu apuesta: S/ 1 000');
+      await expect(curiosidad).toContainText('Sorprende, ¿verdad? La de S/ 90 por hora.');
+      await verParte(page, 'Laboratorio');
+      await zona.getByRole('button', { name: /^Predice ?, terminado$/ }).click();
+      await expect(zona).toContainText('Terminaste las predicciones');
+      await expect(curiosidad).toContainText('Tu apuesta: Cuestan lo mismo');
       const practica = page.getByRole('region', { name: /^Practica más/ });
       await practica.getByRole('button', { name: 'Empezar a practicar' }).click();
       for (let n = 0; n < 3; n++) {
@@ -480,8 +577,48 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
         await practica.getByRole('button', { name: 'Otro ejercicio' }).click();
       }
       await expect(practica).toContainText('Llevas 3 resueltos');
+
+      // Cierre: lo escrito se queda en este dispositivo.
+      await page.getByRole('button', { name: /^3\. Aplica/ }).click();
+      await page.getByRole('button', { name: /^Reto 3/ }).click();
+      await page.getByLabel(/^Un compañero no entiende/).fill('Quito lo que suma y después divido.');
+      await revisarPagina(page);
+      await page.reload();
+      await desplegarTema(page, 1, 'Completo');
+      await page.getByRole('button', { name: /^Ver de nuevo la certificación/ }).click();
+      await page.getByRole('button', { name: /^3\. Aplica/ }).click();
+      await page.getByRole('button', { name: /^Reto 3/ }).click();
+      await expect(page.getByLabel(/^Un compañero no entiende/)).toHaveValue('Quito lo que suma y después divido.');
       await expect(marcador(page)).toContainText('9 de 9 retos');
       expect(errores).toEqual([]);
+    } finally {
+      await borrarDocente(docente);
+    }
+  });
+
+  test('si el tema no carga, se ofrece actualizar en vez de un error sin salida', async ({ page }) => {
+    const docente = await crearDocente();
+    const programa = '**/content/ecuaciones-lineales/index.ts*';
+    try {
+      await ingresar(page, docente.correo);
+      await aceptarAvisoSiAparece(page);
+      await page.route(programa, (r) => r.abort());
+      const abrir = async () => {
+        await page.getByRole('button', { name: 'Clase', exact: true }).click();
+        await desplegarUnidades(page);
+        await page
+          .getByRole('list', { name: 'Certificaciones' })
+          .getByRole('button', { name: /^Proyectar/ })
+          .first()
+          .click();
+      };
+      await abrir();
+      await expect(page.getByRole('alert')).toContainText('Tu avance está guardado');
+      await revisarPagina(page);
+      await page.unroute(programa);
+      await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
+      await abrir();
+      await expect(marcador(page)).toContainText('0 de 9 retos');
     } finally {
       await borrarDocente(docente);
     }
@@ -548,7 +685,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(resultado).toHaveText('=150');
       await tocar('Pasar a mi respuesta');
       await expect(calculadora).toBeHidden();
-      await expect(page.getByRole('textbox', { name: 'Ancho (m)' })).toHaveValue('150');
+      await expect(page.getByRole('textbox', { name: 'Horas' })).toHaveValue('150');
       expect(errores).toEqual([]);
     } finally {
       await borrarDocente(docente);
@@ -562,7 +699,8 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       test.setTimeout(90_000);
       const errores = vigilarErrores(page);
       const docente = await crearDocente();
-      const { contenido, respuestas, graficas, laboratorios, laboratoriosReto, apoyos, despejes } = await c.cargar();
+      const { contenido, respuestas, graficas, laboratorios, laboratoriosReto, apoyos, despejes, guiado } =
+        await c.cargar();
       try {
         await ingresar(page, docente.correo);
         await aceptarAvisoSiAparece(page);
@@ -579,10 +717,13 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
           if (laboratorio) {
             await verParte(page, 'Laboratorio');
             await expect(page.getByRole('region', { name: 'Laboratorio' })).toBeVisible();
-            if (despejes?.[primero]) await page.getByRole('button', { name: 'Explora', exact: true }).click();
-            const dibujo = laboratorio.dibujo?.(valoresIniciales(laboratorio));
-            if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
-            await arrastrarPuntos(page);
+            if (!laboratorio.sinExplorar) {
+              if (guiado || despejes?.[primero])
+                await page.getByRole('button', { name: 'Explora', exact: true }).click();
+              const dibujo = laboratorio.dibujo?.(valoresIniciales(laboratorio));
+              if (dibujo) await revisarCurvas(page, '.laboratorio', dibujo);
+              await arrastrarPuntos(page);
+            }
             if (laboratorio.predicciones) await predecir(page, laboratorio);
             if (laboratorio.apuestas) await apostar(page, laboratorio);
           }
@@ -591,9 +732,23 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
             const apoyo = apoyos?.[reto.clave];
             if (apoyo) {
               await verParte(page, 'Aprende');
-              for (let n = 0; n < apoyo.ejemplo.pasos.length; n++)
-                await page.getByRole('button', { name: /^Ver el (primer )?paso/ }).click();
-              await expect(page.locator('.ejemplo-pasos li')).toHaveCount(apoyo.ejemplo.pasos.length);
+              if (j === 0 && !guiado) await page.getByText(/^Para este reto:/).click();
+              for (const n of (apoyo.pistas ?? []).keys())
+                await page.getByRole('button', { name: n === 0 ? 'Ver una pista' : 'Ver otra pista' }).click();
+              if (apoyo.pistas) await page.getByRole('button', { name: 'Necesito ver el ejemplo' }).click();
+              const { pasos: delEjemplo, completar } = apoyo.ejemplo;
+              if (completar) {
+                const huecos = [...completar.join(' ').matchAll(/\{\{(.+?)\}\}/g)];
+                for (const [n, h] of huecos.entries())
+                  await page.getByRole('textbox', { name: `Espacio ${n + 1} de` }).fill(h[1] ?? '');
+                await page.getByRole('button', { name: 'Comprobar el ejemplo' }).click();
+                await expect(page.getByText('¡Ejemplo completo!')).toBeVisible();
+              } else {
+                for (let n = 0; n < delEjemplo.length; n++)
+                  await page.getByRole('button', { name: /^Ver el (primer )?paso/ }).click();
+                await expect(page.locator('.ejemplo .ejemplo-pasos li')).toHaveCount(delEjemplo.length);
+              }
+              await revisarFormulas(page);
               await revisarPagina(page);
               if (laboratoriosReto?.[reto.clave] || despejes?.[reto.clave]) {
                 await verParte(page, 'Laboratorio');

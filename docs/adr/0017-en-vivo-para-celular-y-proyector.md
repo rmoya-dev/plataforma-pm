@@ -14,7 +14,7 @@ En la primera prueba como estudiante, la responsable observó que elegir nombre 
 3. **Para entrar:** código QR en la proyección y «Copiar enlace para el chat». Ambos llevan a la página de inicio, donde aparece el aviso de la sala. El QR se dibuja en el dispositivo con `qrcode-generator` (MIT, sin dependencias), que se descarga solo al proyectar.
 4. **Nombre automático:** al entrar se propone el primer nombre y la inicial del primer apellido. En la espera se ve «Apareces como María Q.» con el botón «Cambiar», que solo ofrece las palabras de su propio nombre.
 5. **Tiempos:** 1, 1½, 2 o 3 minutos, con 1½ como valor inicial. El docente puede sumar 30 segundos a la pregunta abierta, hasta 2 minutos más. La primera pregunta espera 10 segundos, para quien vuelve desde la videollamada; las demás, 4.
-6. **Puntos por rapidez** (hasta 4) repartidos en todo el tiempo elegido, no solo en el primer minuto. El tiempo agregado no da puntos por rapidez.
+6. **Puntos por rapidez** (hasta 4; opcionales desde la ADR-0020) repartidos en todo el tiempo elegido, no solo en el primer minuto. El tiempo agregado no da puntos por rapidez.
 7. **Al terminar,** cada estudiante repasa lo que falló y el docente ve la pregunta más difícil. Sale de `resumen_sala`, que solo responde con la sala terminada.
 
 ## Alternativas consideradas

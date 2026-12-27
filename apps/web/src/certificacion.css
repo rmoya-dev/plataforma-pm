@@ -99,6 +99,11 @@
   overflow-y: hidden;
   font-size: 1.15rem;
 }
+@media (max-width: 359px) {
+  .cuadro-formula div.formula {
+    font-size: 1rem;
+  }
+}
 .cuadro-formula .katex-display {
   margin: 0.35rem 0;
 }
@@ -114,6 +119,12 @@
 .idea > svg,
 .idea > strong {
   color: var(--trazo-2);
+}
+/* La teoría general y la ayuda del reto son dos bloques distintos */
+.teoria + .teoria {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--borde);
 }
 .ampliar {
   margin-top: 0.75rem;
@@ -194,4 +205,194 @@
 .curiosidad > .acciones,
 .practica > .boton {
   margin-top: 0.75rem;
+}
+
+/* Sus nombres van junto a los ejes, no en una línea aparte */
+.eje {
+  position: absolute;
+  padding: 0 0.3rem;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.eje-x {
+  right: 0;
+}
+.eje-y {
+  top: 0;
+}
+.rectangulo-lados {
+  fill: none;
+  stroke: var(--trazo-2);
+  stroke-width: 3.5;
+}
+.recorrido-perimetro {
+  justify-content: center;
+}
+.comprobacion-lados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.comprobacion-lados .etiqueta {
+  margin: 0 0 0.25rem;
+}
+.despues {
+  margin-top: 0.75rem;
+}
+
+/* Ejemplo para completar y pistas */
+.ejemplo-huecos li + li {
+  margin-top: 0.75rem;
+}
+.campo.hueco {
+  width: 4.5rem;
+  min-height: 44px;
+  margin: 0 0.25rem;
+  text-align: center;
+}
+.hueco-bien {
+  border-color: var(--ok);
+  background: var(--ok-suave);
+}
+.hueco-mal {
+  border: 2px solid var(--error);
+}
+
+/* Recorrido guiado: por ahora, solo el tema 1. Un color por función (docs/DISENO_VISUAL.md). */
+.curiosidad-plegada summary,
+.base h3,
+.con-icono {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.curiosidad-plegada summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+.curiosidad-plegada summary > svg {
+  flex: none;
+  color: var(--asintota);
+}
+.curiosidad-plegada[open] summary {
+  margin-bottom: 0.75rem;
+}
+.base > .boton,
+.base-saltar {
+  margin-top: 0.75rem;
+}
+.base-saltar > svg {
+  vertical-align: -0.2em;
+}
+.base-hecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.base-hecha p,
+.base-hecha .boton {
+  margin: 0;
+}
+.base-hecha svg {
+  vertical-align: -0.2em;
+  color: var(--ok);
+}
+.ruta-reto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.35rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tinta-suave);
+}
+.ruta-reto svg {
+  margin-right: 0.35rem;
+  vertical-align: -0.2em;
+}
+.guiado textarea.campo {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.guiado .portada-franja {
+  padding: 0.6rem 1rem 0.75rem;
+}
+.portada-franja h2 {
+  font-size: 1.05rem;
+}
+.portada-franja .portada-antetitulo,
+.portada-franja .portada-nota {
+  display: none;
+}
+.guiado .portada-franja progress {
+  margin-top: 0.4rem;
+}
+
+.guiado .tarjeta {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.guiado .nota,
+.guiado .ruta-reto,
+.guiado .leyenda,
+.guiado .barras-leyenda {
+  font-size: 0.9375rem;
+}
+.guiado .reto-cabecera h3 {
+  font-size: 1.375rem;
+}
+.guiado .teoria > summary,
+.guiado .reto > h4,
+.guiado .pregunta {
+  font-size: 1.125rem;
+}
+.guiado .cuadro-formula div > p {
+  text-align: left;
+}
+/* Ejemplo resuelto: fondo blanco, borde gris y etiqueta */
+.guiado .ejemplo,
+.guiado .pistas {
+  margin: 0.9rem 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--borde-control);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+.guiado .laboratorio .alternativas + .boton {
+  margin-top: 0.75rem;
+}
+.guiado .pistas .ejemplo {
+  margin-bottom: 0;
+}
+.guiado .pistas > :first-child {
+  margin-top: 0;
+}
+.guiado .ejemplo-titulo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--superficie-suave);
+  color: var(--tinta);
+  font-size: 0.9375rem;
+}
+.guiado .aviso-ok > svg {
+  color: var(--ok);
+  vertical-align: -0.2em;
+}
+
+/* En el celular, la gráfica sigue a la vista mientras se mueven sus controles. */
+@media (max-width: 59.99rem) and (min-height: 34rem) {
+  .guiado .laboratorio .grafica-marco:has(~ div > .deslizador) {
+    position: sticky;
+    top: 4rem;
+    z-index: 2;
+    padding-bottom: 0.25rem;
+    background: var(--superficie);
+  }
 }

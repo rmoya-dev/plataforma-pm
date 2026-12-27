@@ -1,24 +1,32 @@
-import { num, soles } from '../formato.ts';
+import { dinero, num, soles } from '../formato.ts';
 import type { Laboratorio } from '../tipos.ts';
+
+const enSoles = (v: number) => soles(v, 0);
+const enMetros = (v: number) => `${v}\u00a0m`;
+const enPorcentaje = (v: number) => `${v}\u00a0%`;
+const enAnios = (v: number) => (v === 1 ? '1 año' : `${v}\u00a0años`);
+/** Una cantidad que no es exacta se anuncia: «cerca de». */
+const aproximado = (v: number) => (Math.abs(Number(v.toFixed(2)) - v) < 1e-6 ? dinero(v) : `cerca de ${soles(v)}`);
 
 export const honorarios: Laboratorio = {
   titulo: 'monto fijo y pago por hora',
   caso: {
     situacion:
-      'Una psicóloga cobra S/ 300 por preparar un taller y S/ 40 por cada hora que lo dicta. Hoy dictó 5 horas.',
-    meta: 'sin cambiar su tarifa, halla cuántas horas debe dictar para cobrar S/ 900.',
+      'Una psicóloga cobra S/ 300 por preparar un taller y S/ 40 por cada hora que lo dicta. Hoy dictó 5 horas.',
+    meta: 'halla cuántas horas debe dictar para cobrar S/ 900.',
+    mueve: ['x'],
     cumple: ({ b, m, x }) => b === 300 && m === 40 && x === 15,
     logro: 'Con 15 horas cobra $300+40\\cdot15=900$ soles.',
   },
   apuestas: [
     {
       situacion:
-        'Por un taller de 10 horas la psicóloga cobraba S/ 700. Ahora duplica su pago por hora, de S/ 40 a S/ 80. Los S/ 300 fijos no cambian.',
+        'Por un taller de 10 horas la psicóloga cobraba S/ 700. Ahora duplica su pago por hora, de S/ 40 a S/ 80. Los S/ 300 fijos no cambian.',
       pregunta: '¿Cuánto cobrará por esas 10 horas?',
       opciones: [
-        { clave: 'a', texto: 'S/ 1 400, el doble' },
-        { clave: 'b', texto: 'S/ 1 100' },
-        { clave: 'c', texto: 'S/ 740' },
+        { clave: 'a', texto: 'S/ 1 400, el doble' },
+        { clave: 'b', texto: 'S/ 1 100' },
+        { clave: 'c', texto: 'S/ 740' },
       ],
       correcta: 'b',
       valores: { m: 80, x: 10 },
@@ -26,10 +34,10 @@ export const honorarios: Laboratorio = {
         'Solo se duplica la parte de las horas, de 400 a 800 soles: $300+80\\cdot10=1\\,100$. En la gráfica, la recta empieza en el mismo punto y sube más rápido.',
     },
     {
-      situacion: 'Ahora sube solo el monto fijo, de S/ 300 a S/ 1 000. La hora sigue en S/ 40.',
+      situacion: 'Ahora sube solo el monto fijo, de S/ 300 a S/ 1 000. La hora sigue en S/ 40.',
       pregunta: '¿Quién paga más que antes?',
       opciones: [
-        { clave: 'a', texto: 'Todos pagan S/ 700 más' },
+        { clave: 'a', texto: 'Todos pagan S/ 700 más' },
         { clave: 'b', texto: 'Solo quien contrata muchas horas' },
         { clave: 'c', texto: 'Solo quien contrata pocas horas' },
       ],
@@ -40,16 +48,35 @@ export const honorarios: Laboratorio = {
     },
   ],
   parametros: [
-    { clave: 'b', nombre: 'Monto fijo', simbolo: 'b', minimo: 0, maximo: 1000, paso: 100, inicial: 300 },
-    { clave: 'm', nombre: 'Pago por hora', simbolo: 'm', minimo: 0, maximo: 100, paso: 10, inicial: 40 },
-    { clave: 'x', nombre: 'Horas', simbolo: 'x', minimo: 0, maximo: 20, paso: 1, inicial: 5 },
+    {
+      clave: 'b',
+      nombre: 'Monto fijo',
+      simbolo: '',
+      escribir: enSoles,
+      minimo: 0,
+      maximo: 1000,
+      paso: 100,
+      inicial: 300,
+    },
+    {
+      clave: 'm',
+      nombre: 'Pago por hora',
+      simbolo: '',
+      escribir: enSoles,
+      minimo: 0,
+      maximo: 100,
+      paso: 10,
+      inicial: 40,
+    },
+    { clave: 'x', nombre: 'Horas', simbolo: '', escribir: String, minimo: 0, maximo: 20, paso: 1, inicial: 5 },
   ],
   dibujo: ({ b = 0, m = 0, x = 0 }) => ({
     trazos: [{ funcion: { tipo: 'recta', m, b } }],
     puntos: [[x, m * x + b]],
-    x: [-2.5, 22],
+    x: [0, 22],
     y: [-300, 3200],
-    ejes: { x: 'horas', y: 'soles' },
+    ejes: { x: 'Horas', y: 'Soles' },
+    desdeCero: true,
   }),
   tiradores: ({ b = 0, m = 0, x = 0 }) => [
     { x: 0, y: b, eje: 'y', mover: (_, py) => ({ b: py }) },
@@ -59,19 +86,80 @@ export const honorarios: Laboratorio = {
     `$${num(b)}+${m}\\cdot${x}=${num(m * x + b)}$ soles. El monto fijo sube toda la recta; el pago por hora la inclina.`,
 };
 
+/** Solo predicción (reto 2.1): lo que se explora es la ecuación, en «Despeja». */
+export const horasExtra: Laboratorio = {
+  titulo: 'más horas, más pago',
+  sinExplorar: true,
+  apuestas: [
+    {
+      situacion: 'El investigador recibió S/ 2 000 en vez de S/ 1 400.',
+      pregunta: '¿Cuántas horas más trabajó?',
+      opciones: [
+        { clave: 'a', texto: '10 horas más' },
+        { clave: 'b', texto: '20 horas más' },
+        { clave: 'c', texto: '33 horas más' },
+      ],
+      correcta: 'a',
+      valores: { x: 25 },
+      explicacion:
+        'Son S/ 600 más y cada hora vale 60: $600\\div60=10$. El monto fijo ya estaba pagado, así que no cambia.',
+    },
+  ],
+  parametros: [
+    { clave: 'x', nombre: 'Horas', simbolo: '', escribir: String, minimo: 0, maximo: 30, paso: 1, inicial: 0 },
+  ],
+  dibujo: ({ x = 0 }) => ({
+    trazos: [{ funcion: { tipo: 'recta', m: 60, b: 500 } }],
+    guias: [{ y: 1400 }, { y: 2000 }],
+    nombreGuia: 'S/ 1 400 y S/ 2 000',
+    puntos: [[x, 60 * x + 500]],
+    x: [0, 32],
+    y: [-250, 2500],
+    ejes: { x: 'Horas', y: 'Soles' },
+    desdeCero: true,
+  }),
+  lectura: ({ x = 0 }) => `Con ${x} horas recibe $500+60\\cdot${x}=${num(500 + 60 * x)}$ soles.`,
+};
+
+/** Solo predicción (reto 2.2), con otro terreno para no adelantar la respuesta. */
+export const otroAncho: Laboratorio = {
+  titulo: 'crece el perímetro',
+  sinExplorar: true,
+  apuestas: [
+    {
+      situacion: 'Un terreno mide 80 m de largo y 45 m de ancho. Su perímetro aumenta 20 m y el largo no cambia.',
+      pregunta: '¿Cuánto aumenta el ancho?',
+      opciones: [
+        { clave: 'a', texto: '10 m' },
+        { clave: 'b', texto: '20 m' },
+        { clave: 'c', texto: '5 m' },
+      ],
+      correcta: 'a',
+      valores: { a: 55 },
+      explicacion: 'El aumento se reparte entre los dos anchos: $20\\div2=10$ m. El ancho pasa de 45 a 55 m.',
+    },
+  ],
+  parametros: [
+    { clave: 'l', nombre: 'Largo', simbolo: '', escribir: enMetros, minimo: 20, maximo: 100, paso: 5, inicial: 80 },
+    { clave: 'a', nombre: 'Ancho', simbolo: '', escribir: enMetros, minimo: 20, maximo: 100, paso: 5, inicial: 45 },
+  ],
+  rectangulo: ({ l = 0, a = 0 }) => ({ largo: l, ancho: a }),
+  lectura: ({ l = 0, a = 0 }) => `Perímetro: $2\\cdot${l}+2\\cdot${a}=${num(2 * l + 2 * a)}$\u00a0m.`,
+};
+
 export const balanza: Laboratorio = {
   titulo: '¿dónde cuesta lo mismo?',
   caso: {
     situacion:
-      'Un estudio jurídico manda copiar expedientes. En la imprenta A paga S/ 4 por expediente y le descuentan S/ 3 del total. En la B paga S/ 2 por expediente más S/ 9 fijos.',
-    meta: 'halla con cuántos expedientes da lo mismo ir a una u otra.',
+      'Un estudio jurídico manda copiar expedientes. La imprenta A cobra S/ 5 por expediente. La B cobra S/ 2 por expediente más S/ 18 fijos.',
+    meta: 'halla con cuántos expedientes pagas lo mismo.',
     cumple: ({ x }) => x === 6,
-    logro: 'Con 6 expedientes las dos cobran S/ 21. Ese valor resuelve $4x-3=2x+9$.',
+    logro: 'Con 6 expedientes las dos cobran S/ 30. Ese valor resuelve $5x=2x+18$.',
   },
   apuestas: [
     {
       situacion:
-        'El estudio debe copiar 3 expedientes. En A: S/ 4 cada uno, menos S/ 3. En B: S/ 2 cada uno, más S/ 9.',
+        'El estudio debe copiar 3 expedientes. La imprenta A cobra S/ 5 por cada uno. La B cobra S/ 2 por cada uno más S/ 18 fijos.',
       pregunta: '¿Dónde paga menos?',
       opciones: [
         { clave: 'a', texto: 'En la imprenta A' },
@@ -81,7 +169,7 @@ export const balanza: Laboratorio = {
       correcta: 'a',
       valores: { x: 3 },
       explicacion:
-        'En A paga $4\\cdot3-3=9$ soles y en B, $2\\cdot3+9=15$. Con pocos expedientes pesa más lo fijo de B.',
+        'En A paga $5\\cdot3=15$ soles y en B, $2\\cdot3+18=24$. Con pocos expedientes pesa más lo fijo de B.',
     },
     {
       situacion: 'Otro día debe copiar 10 expedientes, con los mismos precios.',
@@ -94,60 +182,65 @@ export const balanza: Laboratorio = {
       correcta: 'b',
       valores: { x: 10 },
       explicacion:
-        'En A paga $4\\cdot10-3=37$ soles y en B, $2\\cdot10+9=29$. Las rectas se cruzan en 6: desde ahí conviene B.',
+        'En A paga $5\\cdot10=50$ soles y en B, $2\\cdot10+18=38$. Entre 3 y 10 las rectas se cruzan. Explora en qué punto.',
     },
   ],
-  parametros: [{ clave: 'x', nombre: 'Expedientes', simbolo: 'x', minimo: 1, maximo: 12, paso: 1, inicial: 2 }],
+  parametros: [
+    { clave: 'x', nombre: 'Expedientes', simbolo: '', escribir: String, minimo: 1, maximo: 12, paso: 1, inicial: 2 },
+  ],
   dibujo: ({ x = 0 }) => ({
     trazos: [
-      { nombre: 'Imprenta A: 4x − 3', funcion: { tipo: 'recta', m: 4, b: -3 } },
-      { nombre: 'Imprenta B: 2x + 9', funcion: { tipo: 'recta', m: 2, b: 9 } },
+      { nombre: 'Imprenta A: 5x', funcion: { tipo: 'recta', m: 5, b: 0 } },
+      { nombre: 'Imprenta B: 2x + 18', funcion: { tipo: 'recta', m: 2, b: 18 } },
     ],
     puntos: [
-      [x, 4 * x - 3],
-      [x, 2 * x + 9],
+      [x, 5 * x],
+      [x, 2 * x + 18],
     ],
-    x: [-1.5, 13],
-    y: [-8, 48],
+    x: [0, 13],
+    y: [-7, 66],
+    ejes: { x: 'Expedientes', y: 'Soles' },
+    desdeCero: true,
   }),
-  tiradores: ({ x = 0 }) => [{ x: x, y: 4 * x - 3, eje: 'x', mover: (px) => ({ x: px }) }],
+  tiradores: ({ x = 0 }) => [{ x: x, y: 5 * x, eje: 'x', mover: (px) => ({ x: px }) }],
   lectura: ({ x = 0 }) => {
-    const a = 4 * x - 3;
-    const b = 2 * x + 9;
-    const inicio = `Con $x=${x}$: $4x-3=${a}$ y $2x+9=${b}$.`;
-    if (a === b) return `${inicio} ¡Cuestan lo mismo! Esa es la solución.`;
-    return `${inicio} ${a < b ? 'Conviene A. Para igualarlas, prueba con más expedientes.' : 'Conviene B. Para igualarlas, prueba con menos expedientes.'}`;
+    const a = 5 * x;
+    const b = 2 * x + 18;
+    const inicio = `Con ${x} ${x === 1 ? 'expediente' : 'expedientes'}, A cobra $5\\cdot${x}=${a}$ soles y B, $2\\cdot${x}+18=${b}$.`;
+    if (a === b) return `${inicio} Cuestan lo mismo: esa es la solución.`;
+    return `${inicio} ${a < b ? 'Conviene A. Para igualarlas, prueba con más.' : 'Conviene B. Para igualarlas, prueba con menos.'}`;
   },
 };
 
 export const porcentaje: Laboratorio = {
   titulo: 'subir y bajar un precio',
   caso: {
-    situacion: 'Una consulta legal cuesta S/ 200. El estudio quiere cambiar su tarifa y prueba varios porcentajes.',
-    meta: 'desde S/ 200, haz que la consulta cueste S/ 150.',
+    situacion: 'Una consulta legal cuesta S/ 200. El estudio quiere cambiar su tarifa y prueba varios porcentajes.',
+    meta: 'haz que la consulta de S/ 200 cueste S/ 150.',
+    mueve: ['c'],
     cumple: ({ p, c }) => p === 200 && c === -25,
-    logro: 'Una rebaja de $25\\,\\%$ quita S/ 50. Se multiplica por $0.75$.',
+    logro: 'Una rebaja de 25 % quita S/ 50. Se multiplica por 0.75.',
   },
   apuestas: [
     {
-      situacion: 'El estudio rebaja $30\\,\\%$ la consulta de S/ 200.',
+      situacion: 'El estudio rebaja 30 % la consulta de S/ 200.',
       pregunta: '¿Cuánto paga el cliente?',
       opciones: [
-        { clave: 'a', texto: 'S/ 60' },
-        { clave: 'b', texto: 'S/ 170' },
-        { clave: 'c', texto: 'S/ 140' },
+        { clave: 'a', texto: 'S/ 60' },
+        { clave: 'b', texto: 'S/ 170' },
+        { clave: 'c', texto: 'S/ 140' },
       ],
       correcta: 'c',
       valores: { c: -30 },
       explicacion: 'La rebaja es de 60 soles, y lo que se paga es el resto: $200\\cdot0.70=140$ soles.',
     },
     {
-      situacion: 'Al año siguiente, la consulta de S/ 200 sube $50\\,\\%$.',
+      situacion: 'Al año siguiente, la consulta de S/ 200 sube 50 %.',
       pregunta: '¿Cuánto cuesta ahora?',
       opciones: [
-        { clave: 'a', texto: 'S/ 250' },
-        { clave: 'b', texto: 'S/ 300' },
-        { clave: 'c', texto: 'S/ 100' },
+        { clave: 'a', texto: 'S/ 250' },
+        { clave: 'b', texto: 'S/ 300' },
+        { clave: 'c', texto: 'S/ 100' },
       ],
       correcta: 'b',
       valores: { c: 50 },
@@ -156,8 +249,27 @@ export const porcentaje: Laboratorio = {
     },
   ],
   parametros: [
-    { clave: 'p', nombre: 'Precio inicial', simbolo: 'x', minimo: 100, maximo: 500, paso: 50, inicial: 200 },
-    { clave: 'c', nombre: 'Cambio en porcentaje', simbolo: 'c', minimo: -50, maximo: 50, paso: 5, inicial: 10 },
+    {
+      clave: 'p',
+      nombre: 'Precio inicial',
+      simbolo: '',
+      escribir: enSoles,
+      minimo: 100,
+      maximo: 500,
+      paso: 50,
+      inicial: 200,
+    },
+    {
+      clave: 'c',
+      nombre: 'Porcentaje',
+      simbolo: '',
+      escribir: enPorcentaje,
+      sentidos: { mas: 'Sube', menos: 'Baja' },
+      minimo: -50,
+      maximo: 50,
+      paso: 5,
+      inicial: 10,
+    },
   ],
   barras: ({ p = 0, c = 0 }) => {
     const cambio = (p * Math.abs(c)) / 100;
@@ -176,9 +288,9 @@ export const porcentaje: Laboratorio = {
   },
   lectura: ({ p = 0, c = 0 }) => {
     const factor = num(1 + c / 100, 2);
-    if (c === 0) return 'Sin cambio, el precio se multiplica por $1$.';
+    if (c === 0) return 'Sin cambio, el precio se multiplica por 1.';
     const parte = num(Math.abs(c) / 100, 2);
-    return `$x${c > 0 ? '+' : '-'}${parte}x=${factor}x$: se multiplica por $${factor}$ y queda en ${soles((p * (100 + c)) / 100)}.`;
+    return `$x${c > 0 ? '+' : '-'}${parte}x=${factor}x$: se multiplica por ${factor} y queda en ${dinero((p * (100 + c)) / 100)}.`;
   },
 };
 
@@ -214,12 +326,12 @@ export const terreno: Laboratorio = {
       correcta: 'c',
       valores: { l: 40, a: 85 },
       explicacion:
-        'Los dos tienen 250 m de perímetro, pero no la misma área: el actual mide 3 600 m² y el otro, 3 400 m². Con la misma malla recibirían menos terreno.',
+        'Los dos tienen 250 m de perímetro, pero no la misma área: el actual mide 3 600 m² y el otro, 3 400 m². Con la misma malla recibirían menos terreno.',
     },
   ],
   parametros: [
-    { clave: 'l', nombre: 'Largo en metros', simbolo: 'l', minimo: 20, maximo: 100, paso: 5, inicial: 80 },
-    { clave: 'a', nombre: 'Ancho en metros', simbolo: 'a', minimo: 20, maximo: 100, paso: 5, inicial: 45 },
+    { clave: 'l', nombre: 'Largo', simbolo: '', escribir: enMetros, minimo: 20, maximo: 100, paso: 5, inicial: 80 },
+    { clave: 'a', nombre: 'Ancho', simbolo: '', escribir: enMetros, minimo: 20, maximo: 100, paso: 5, inicial: 45 },
   ],
   rectangulo: ({ l = 0, a = 0 }) => ({ largo: l, ancho: a }),
   lectura: ({ l = 0, a = 0 }) =>
@@ -229,65 +341,72 @@ export const terreno: Laboratorio = {
 export const factura: Laboratorio = {
   titulo: 'poner y quitar un impuesto',
   caso: {
-    situacion:
-      'Una psicóloga emite un recibo por un informe de S/ 400 más $18\\,\\%$ de impuesto. Su cliente cree que, si quita $18\\,\\%$ al total, recupera los S/ 400.',
-    meta: 'sin cambiar los S/ 400, busca un impuesto con el que falten más de S/ 30.',
-    cumple: ({ v = 0, i = 0 }) => v === 400 && (v * i * i) / 10000 > 30,
-    logro: 'Mientras más alto es el impuesto, más grande es el error de quitar el mismo porcentaje.',
+    situacion: 'Una psicóloga recibió S/ 826 por un informe. El total ya incluye 18 % de impuesto.',
+    meta: 'halla el valor sin impuesto.',
+    cumple: ({ v }) => v === 700,
+    logro: 'El valor es S/ 700, porque $700\\cdot1.18=826$. Para volver atrás se divide: $826\\div1.18=700$.',
   },
   apuestas: [
     {
-      situacion: 'Otro informe cuesta S/ 1 000. Con el impuesto de $18\\,\\%$, el total es S/ 1 180.',
-      pregunta: 'Si al total le quitas $18\\,\\%$, ¿cuánto queda?',
+      situacion: 'Otro informe cuesta S/ 1 000. Con el impuesto de 18 %, el total es S/ 1 180.',
+      pregunta: 'Si al total le quitas 18 %, ¿cuánto queda?',
       opciones: [
-        { clave: 'a', texto: 'S/ 1 000 exactos' },
-        { clave: 'b', texto: 'Menos de S/ 1 000' },
-        { clave: 'c', texto: 'Más de S/ 1 000' },
+        { clave: 'a', texto: 'S/ 1 000 exactos' },
+        { clave: 'b', texto: 'Menos de S/ 1 000' },
+        { clave: 'c', texto: 'Más de S/ 1 000' },
       ],
       correcta: 'b',
       valores: { v: 1000 },
       explicacion:
-        'Quedan S/ 967.60. El $18\\,\\%$ de 1 180 es más que el $18\\,\\%$ de 1 000, así que quitas más de lo que se agregó.',
+        'Quedan S/ 967.60. El 18 % de 1 180 es más que el 18 % de 1 000, así que quitas más de lo que se agregó.',
     },
     {
-      situacion: 'En el recibo de S/ 400, el impuesto sube de $18\\,\\%$ a $30\\,\\%$. El cliente repite su cálculo.',
-      pregunta: '¿Qué pasa con lo que le falta para llegar a S/ 400?',
+      situacion: 'Para poner el impuesto se multiplicó: $1\\,000\\cdot1.18=1\\,180$.',
+      pregunta: '¿Con qué operación vuelves de S/ 1 180 a S/ 1 000?',
       opciones: [
-        { clave: 'a', texto: 'Le falta más' },
-        { clave: 'b', texto: 'Le falta lo mismo' },
-        { clave: 'c', texto: 'Le falta menos' },
+        { clave: 'a', texto: '$1\\,180\\div1.18$' },
+        { clave: 'b', texto: '$1\\,180\\cdot0.82$' },
+        { clave: 'c', texto: '$1\\,180-18$' },
       ],
       correcta: 'a',
-      valores: { i: 30 },
-      explicacion: 'Antes le faltaban S/ 12.96 y ahora, S/ 36: $520\\cdot0.70=364$ soles.',
+      valores: { v: 1000 },
+      explicacion: 'La división deshace la multiplicación: $1\\,180\\div1.18=1\\,000$.',
     },
   ],
   parametros: [
-    { clave: 'v', nombre: 'Valor sin impuesto', simbolo: 'x', minimo: 100, maximo: 1000, paso: 150, inicial: 400 },
-    { clave: 'i', nombre: 'Impuesto en porcentaje', simbolo: 'i', minimo: 5, maximo: 30, paso: 1, inicial: 18 },
+    {
+      clave: 'v',
+      nombre: 'Valor sin impuesto',
+      simbolo: '',
+      escribir: enSoles,
+      minimo: 100,
+      maximo: 1000,
+      paso: 50,
+      inicial: 400,
+    },
   ],
-  barras: ({ v = 0, i = 0 }) => {
-    const total = v * (1 + i / 100);
+  barras: ({ v = 0 }) => {
+    const total = v * 1.18;
     return [
       {
-        nombre: 'Así se armó el total',
+        nombre: `Así se arma el total: ${dinero(total)}`,
         partes: [
           { nombre: 'Valor', valor: v, tono: 'base' },
           { nombre: 'Impuesto', valor: total - v, tono: 'extra' },
         ],
       },
       {
-        nombre: `Si le quitas ${i} % al total`,
+        nombre: 'Si le quitas 18 % al total',
         partes: [
-          { nombre: 'Queda', valor: total * (1 - i / 100), tono: 'base' },
-          { nombre: 'Quitas', valor: (total * i) / 100, tono: 'resta' },
+          { nombre: 'Queda', valor: total * 0.82, tono: 'base' },
+          { nombre: 'Quitas', valor: total * 0.18, tono: 'resta' },
         ],
       },
     ];
   },
-  lectura: ({ v = 0, i = 0 }) => {
-    const total = v * (1 + i / 100);
-    return `El total es ${soles(total)}. Al quitarle ${i} % quedan ${soles(total * (1 - i / 100))}, no ${soles(v)}: quitas de más, porque el porcentaje sale de una cantidad mayor.`;
+  lectura: ({ v = 0 }) => {
+    const total = v * 1.18;
+    return `Con un valor de ${dinero(v)}, el total es ${dinero(total)}. Si le quitas 18\u00a0% quedan ${dinero(total * 0.82)}, no ${dinero(v)}.`;
   },
 };
 
@@ -295,15 +414,15 @@ export const margen: Laboratorio = {
   titulo: '¿ganar sobre el costo o sobre la venta?',
   caso: {
     situacion:
-      'Una librería jurídica compra un libro a S/ 60 y quiere ganar $25\\,\\%$. Sus dos socios discuten: ¿$25\\,\\%$ del costo o de la venta?',
-    meta: 'sin cambiar el costo, halla la ganancia sobre la venta con la que el libro se vende a S/ 100.',
+      'Una librería jurídica compra un libro a S/ 60 y quiere ganar 25 %. Sus dos socios discuten: ¿25 % del costo o de la venta?',
+    meta: 'sin cambiar el costo, halla la ganancia sobre la venta con la que el libro se vende a S/ 100.',
     cumple: ({ c, g }) => c === 60 && g === 40,
-    logro: 'Gana S/ 40, que es el $40\\,\\%$ de 100. Sobre el costo sería otro porcentaje.',
+    logro: 'Gana S/ 40, que es el 40 % de 100. Sobre el costo sería otro porcentaje.',
   },
   apuestas: [
     {
-      situacion: 'Los socios suben la ganancia a $50\\,\\%$. Uno la calcula sobre el costo y el otro, sobre la venta.',
-      pregunta: '¿Con cuál venden más caro el libro de S/ 60?',
+      situacion: 'Los socios suben la ganancia a 50 %. Uno la calcula sobre el costo y el otro, sobre la venta.',
+      pregunta: '¿Con cuál venden más caro el libro de S/ 60?',
       opciones: [
         { clave: 'a', texto: 'Con el costo' },
         { clave: 'b', texto: 'Con la venta' },
@@ -312,25 +431,33 @@ export const margen: Laboratorio = {
       correcta: 'b',
       valores: { g: 50 },
       explicacion:
-        'Sobre el costo venden a S/ 90. Sobre la venta, a S/ 120: la mitad del precio es ganancia y la otra mitad es el costo.',
+        'Sobre el costo venden a S/ 90. Sobre la venta, a S/ 120: la mitad del precio es ganancia y la otra mitad es el costo.',
     },
     {
-      situacion: 'Compran otro libro a S/ 100 y quieren ganar $20\\,\\%$ de la venta.',
+      situacion: 'Compran otro libro a S/ 100 y quieren ganar 20 % de la venta.',
       pregunta: '¿A cuánto lo venden?',
       opciones: [
-        { clave: 'a', texto: 'S/ 120' },
-        { clave: 'b', texto: 'S/ 125' },
-        { clave: 'c', texto: 'S/ 150' },
+        { clave: 'a', texto: 'S/ 120' },
+        { clave: 'b', texto: 'S/ 125' },
+        { clave: 'c', texto: 'S/ 150' },
       ],
       correcta: 'b',
       valores: { c: 100, g: 20 },
-      explicacion:
-        'El costo es el $80\\,\\%$ del precio: $\\dfrac{100}{0.80}=125$ soles. Gana 25, que es el $20\\,\\%$ de 125.',
+      explicacion: 'El costo es el 80 % del precio: $\\dfrac{100}{0.80}=125$ soles. Gana 25, que es el 20 % de 125.',
     },
   ],
   parametros: [
-    { clave: 'c', nombre: 'Costo en soles', simbolo: 'c', minimo: 10, maximo: 100, paso: 10, inicial: 60 },
-    { clave: 'g', nombre: 'Ganancia en porcentaje', simbolo: 'g', minimo: 5, maximo: 50, paso: 5, inicial: 25 },
+    { clave: 'c', nombre: 'Costo', simbolo: '', escribir: enSoles, minimo: 10, maximo: 100, paso: 10, inicial: 60 },
+    {
+      clave: 'g',
+      nombre: 'Ganancia',
+      simbolo: '',
+      escribir: enPorcentaje,
+      minimo: 5,
+      maximo: 50,
+      paso: 5,
+      inicial: 25,
+    },
   ],
   barras: ({ c = 0, g = 0 }) => [
     {
@@ -349,26 +476,27 @@ export const margen: Laboratorio = {
     },
   ],
   lectura: ({ c = 0, g = 0 }) =>
-    `Sobre el costo, vende a ${soles(c * (1 + g / 100))}. Sobre la venta, a ${soles(c / (1 - g / 100))}: el costo es el ${100 - g} % del precio.`,
+    `Sobre el costo, vende a ${dinero(c * (1 + g / 100))}. Sobre la venta, a ${dinero(c / (1 - g / 100))}: el costo es el ${100 - g} % del precio.`,
 };
 
 export const depreciacion: Laboratorio = {
   titulo: 'un bien que pierde valor',
   caso: {
     situacion:
-      'Un consultorio compró una computadora a S/ 3 200 y espera usarla 8 años. Al cerrar la sociedad, los socios deben ponerle un valor.',
-    meta: 'sin cambiar el precio ni la vida útil, halla en qué año vale la mitad.',
-    cumple: ({ p, u, t }) => p === 3200 && u === 8 && t === 4,
-    logro: 'A los 4 años vale S/ 1 600. Como pierde lo mismo cada año, a la mitad del tiempo vale la mitad.',
+      'Un consultorio compró una computadora a S/ 3 200 y espera usarla 8 años. Al cerrar la sociedad, los socios deben ponerle un valor.',
+    meta: 'halla después de cuántos años la computadora vale S/ 800.',
+    mueve: ['t'],
+    cumple: ({ p, u, t }) => p === 3200 && u === 8 && t === 6,
+    logro: 'Pierde S/ 400 cada año. A los 6 años vale $3\\,200-400\\cdot6=800$ soles.',
   },
   apuestas: [
     {
-      situacion: 'El técnico dice que la computadora de S/ 3 200 durará solo 4 años, no 8.',
+      situacion: 'El técnico dice que la computadora de S/ 3 200 durará solo 4 años, no 8.',
       pregunta: '¿Cuánto valor pierde cada año?',
       opciones: [
-        { clave: 'a', texto: 'S/ 200' },
-        { clave: 'b', texto: 'S/ 400' },
-        { clave: 'c', texto: 'S/ 800' },
+        { clave: 'a', texto: 'S/ 200' },
+        { clave: 'b', texto: 'S/ 400' },
+        { clave: 'c', texto: 'S/ 800' },
       ],
       correcta: 'c',
       valores: { u: 4 },
@@ -376,29 +504,49 @@ export const depreciacion: Laboratorio = {
         'Antes perdía 400 soles al año. Con la mitad de tiempo pierde el doble: $\\dfrac{3\\,200}{4}=800$. En la gráfica, la recta baja más rápido.',
     },
     {
-      situacion: 'La computadora sí dura 8 años. Los socios se separan cuando tiene 6.',
+      situacion: 'La computadora sí dura 8 años. Los socios se separan cuando tiene 5.',
       pregunta: '¿Cuánto vale ese día?',
       opciones: [
-        { clave: 'a', texto: 'S/ 800' },
-        { clave: 'b', texto: 'S/ 1 600' },
-        { clave: 'c', texto: 'S/ 2 400' },
+        { clave: 'a', texto: 'S/ 1 200' },
+        { clave: 'b', texto: 'S/ 1 600' },
+        { clave: 'c', texto: 'S/ 2 000' },
       ],
       correcta: 'a',
-      valores: { t: 6 },
-      explicacion: 'Ya perdió $400\\cdot6=2\\,400$ soles. Quedan $3\\,200-2\\,400=800$.',
+      valores: { t: 5 },
+      explicacion: 'Ya perdió $400\\cdot5=2\\,000$ soles. Quedan $3\\,200-2\\,000=1\\,200$.',
     },
   ],
   parametros: [
-    { clave: 'p', nombre: 'Precio inicial', simbolo: 'P', minimo: 800, maximo: 3200, paso: 400, inicial: 3200 },
-    { clave: 'u', nombre: 'Vida útil en años', simbolo: 'U', minimo: 4, maximo: 12, paso: 1, inicial: 8 },
-    { clave: 't', nombre: 'Años de uso', simbolo: 't', minimo: 0, maximo: 12, paso: 1, inicial: 3 },
+    {
+      clave: 'p',
+      nombre: 'Precio inicial',
+      simbolo: '',
+      escribir: enSoles,
+      minimo: 800,
+      maximo: 3200,
+      paso: 400,
+      inicial: 3200,
+    },
+    { clave: 'u', nombre: 'Vida útil', simbolo: '', escribir: enAnios, minimo: 4, maximo: 12, paso: 1, inicial: 8 },
+    {
+      clave: 't',
+      nombre: 'Años de uso',
+      simbolo: '',
+      escribir: String,
+      minimo: 0,
+      maximo: 12,
+      maximoDe: ({ u = 12 }) => u,
+      paso: 1,
+      inicial: 3,
+    },
   ],
   dibujo: ({ p = 0, u = 8, t = 3 }) => ({
-    trazos: [{ funcion: { tipo: 'recta', m: -p / u, b: p } }],
+    trazos: [{ funcion: { tipo: 'recta', m: -p / u, b: p }, hasta: u }],
     puntos: [[Math.min(t, u), Math.max(0, p * (1 - t / u))]],
-    x: [-1.5, 13],
+    x: [0, 13],
     y: [-400, 3700],
-    ejes: { x: 'años', y: 'soles' },
+    ejes: { x: 'Años', y: 'Soles' },
+    desdeCero: true,
   }),
   tiradores: ({ p = 0, u = 8, t = 3 }) => [
     { x: 0, y: p, eje: 'y', mover: (_, py) => ({ p: py }) },
@@ -406,6 +554,6 @@ export const depreciacion: Laboratorio = {
   ],
   lectura: ({ p = 0, u = 8, t = 3 }) =>
     t >= u
-      ? `Con una vida útil de ${u} años, a los ${t} años el bien ya no tiene valor contable.`
-      : `Un bien de ${soles(p, 0)} pierde ${soles(p / u)} cada año. A los ${t} años vale $${num(p)}\\left(1-\\dfrac{${t}}{${u}}\\right)\\approx${num(p * (1 - t / u), 2)}$ soles.`,
+      ? `Con una vida útil de ${enAnios(u)}, a los ${enAnios(t)} el bien ya no tiene valor contable.`
+      : `Un bien de ${soles(p, 0)} pierde ${aproximado(p / u)} cada año. ${t === 0 ? 'Recién comprado' : t === 1 ? 'Al año' : `A los ${enAnios(t)}`} vale ${aproximado(p * (1 - t / u))}.`,
 };

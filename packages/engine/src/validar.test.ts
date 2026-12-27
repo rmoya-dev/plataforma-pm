@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ClavePaso } from './contenido.ts';
 import type { Certificacion, ClaveCertificacion } from './contenido.ts';
 import { CLAVE_EJEMPLO, EJEMPLO } from './ejemplo.fixture.ts';
 import { validarCertificacion } from './validar.ts';
@@ -45,6 +46,20 @@ describe('validarCertificacion', () => {
 
   it.each(['$x', 'x^2', '\\dfrac{1}{2}'])('detecta la fórmula cruda «%s»', (texto) => {
     expect(conError((c) => (c.titulo = texto))).toContain('contenido.titulo');
+  });
+
+  it('detecta mensajes de error que tocarían a la respuesta correcta', () => {
+    const errores = (cambio: (p: ClavePaso) => ClavePaso) =>
+      conError((_, k) => {
+        for (const r of Object.values(k.retos))
+          for (const [c, p] of Object.entries(r.pasos)) (r.pasos as Record<string, ClavePaso>)[c] = cambio(p);
+      });
+    expect(
+      errores((p) => (p.tipo === 'opciones' ? { ...p, errores: { [p.correcta]: 'No.', zzz: 'No.' } } : p)),
+    ).toContain('no es de una alternativa incorrecta');
+    expect(
+      errores((p) => (p.tipo === 'numero' ? { ...p, errores: [{ valor: p.valor, mensaje: 'No.' }] } : p)),
+    ).toContain('se acepta como correcto');
   });
 
   it('detecta cuando el orden de las alternativas revela la respuesta', () => {

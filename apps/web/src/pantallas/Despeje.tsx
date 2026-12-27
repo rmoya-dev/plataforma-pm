@@ -1,8 +1,9 @@
 import { ArrowRight, Check, Undo2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { leerNumero } from '@pm/engine';
-import { describir, enTex, operar, resuelta, type Operacion } from '../../../../content/despeje.ts';
+import { acerca, describir, enTex, operar, resuelta, solucion, type Operacion } from '../../../../content/despeje.ts';
 import type { EcuacionLineal } from '../../../../content/tipos.ts';
+import { num } from '../../../../content/formato.ts';
 import { Formula } from '../Formula.tsx';
 import { Texto } from '../Texto.tsx';
 import { CampoNumero } from './CampoNumero.tsx';
@@ -31,7 +32,12 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
     setPasos((p) => [...p, { hecho: describir(o), queda }]);
     setTexto('');
     setConX(false);
-    setAviso(null);
+    // Es válido, pero no ayuda: se dice sin borrarlo, para que decida si lo deshace.
+    setAviso(
+      acerca(actual, queda) || resuelta(queda)
+        ? null
+        : 'La igualdad sigue siendo cierta, pero la $x$ todavía no está más sola. ¿Qué número la acompaña?',
+    );
   }
 
   return (
@@ -53,10 +59,7 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
         ))}
       </ol>
       {lista ? (
-        <p className="aviso aviso-ok" role="status">
-          <Check /> <strong>¡Quedó sola!</strong> Reemplaza ese valor en la primera ecuación y comprueba que los dos
-          lados dan lo mismo.
-        </p>
+        <Comprobacion key={cual} ecuacion={inicio} x={solucion(inicio)} />
       ) : (
         <form onSubmit={aplicar}>
           <div className="modos modos-3" role="group" aria-label="Qué hacer en los dos lados">
@@ -91,8 +94,8 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
             </button>
           </div>
           {aviso && (
-            <p className="error" role="alert">
-              {aviso}
+            <p className="aviso aviso-pista" role="alert">
+              <Texto>{aviso}</Texto>
             </p>
           )}
         </form>
@@ -102,7 +105,10 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
           type="button"
           className="boton"
           disabled={pasos.length === 0}
-          onClick={() => setPasos((p) => p.slice(0, -1))}
+          onClick={() => {
+            setPasos((p) => p.slice(0, -1));
+            setAviso(null);
+          }}
         >
           <Undo2 /> Deshacer
         </button>
@@ -113,6 +119,7 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
             onClick={() => {
               setCual((c) => c + 1);
               setPasos([]);
+              setAviso(null);
             }}
           >
             Otra ecuación <ArrowRight />
@@ -120,5 +127,67 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
         )}
       </div>
     </>
+  );
+}
+
+/** El estudiante escribe cuánto da cada lado de la primera ecuación: así comprueba de verdad. */
+function Comprobacion({ ecuacion: { a, b, c, d }, x }: { ecuacion: EcuacionLineal; x: number }) {
+  const lados = [
+    { nombre: 'izquierdo', tex: enTex({ a, b, c, d }).split('=')[0] ?? '', valor: a * x + b },
+    { nombre: 'derecho', tex: enTex({ a, b, c, d }).split('=')[1] ?? '', valor: c * x + d },
+  ];
+  const [textos, setTextos] = useState(['', '']);
+  const [mal, setMal] = useState<readonly string[] | null>(null);
+  const bien = mal?.length === 0;
+
+  function comprobar(e: FormEvent) {
+    e.preventDefault();
+    setMal(lados.filter((l, i) => leerNumero(textos[i] ?? '') !== l.valor).map((l) => l.nombre));
+  }
+
+  return (
+    <div className="comprobacion">
+      <p className="aviso aviso-ok" role="status">
+        <Check /> <strong>¡Quedó sola!</strong>{' '}
+        <Texto>{`Ahora comprueba: pon $x=${num(x)}$ en la primera ecuación. ¿Cuánto da cada lado?`}</Texto>
+      </p>
+      <form onSubmit={comprobar}>
+        <div className="comprobacion-lados">
+          {lados.map((l, i) => (
+            <div key={l.nombre}>
+              <p className="etiqueta">
+                Lado {l.nombre}: <Formula tex={l.tex} />
+              </p>
+              <CampoNumero
+                etiqueta={`Valor del lado ${l.nombre}`}
+                valor={textos[i] ?? ''}
+                onCambio={(t) => {
+                  setTextos((v) => v.map((otro, j) => (j === i ? t : otro)));
+                  setMal(null);
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        {!bien && (
+          <button type="submit" className="boton boton-principal">
+            Comprobar
+          </button>
+        )}
+      </form>
+      <div role="status">
+        {bien && (
+          <p className="aviso aviso-ok">
+            <Check /> <Texto>{`Los dos lados dan ${lados[0]?.valor ?? ''}. $x=${num(x)}$ es la solución.`}</Texto>
+          </p>
+        )}
+        {mal && !bien && (
+          <p className="aviso aviso-pista">
+            Revisa {mal.length === 2 ? 'los dos lados' : `el lado ${mal[0] ?? ''}`}.{' '}
+            <Texto>{`Escribe ${num(x)} en lugar de $x$: primero multiplica y después suma o resta.`}</Texto>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

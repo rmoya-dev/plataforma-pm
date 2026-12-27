@@ -111,7 +111,11 @@ function EsperaProyectada({ sb, sala }: { sb: SupabaseClient; sala: Sala }) {
             {nombres.length > NOMBRES_A_LA_VISTA && <li key="mas">+{nombres.length - NOMBRES_A_LA_VISTA}</li>}
           </ul>
         )}
-        <p className="nota">Cada acierto vale 6 puntos y hasta 4 más por rapidez. Acertar vale más: lee con calma.</p>
+        <p className="nota">
+          {sala.rapidez
+            ? 'Cada acierto vale 6 puntos y hasta 4 más por rapidez. Acertar vale más: lee con calma.'
+            : 'Cada acierto vale 10 puntos. El tiempo solo desempata: lee con calma.'}
+        </p>
       </div>
       <div className="proyeccion-entrada">
         <CodigoQR texto={window.location.origin + RUTA_ENTRAR} />

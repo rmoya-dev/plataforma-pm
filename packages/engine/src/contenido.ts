@@ -95,6 +95,8 @@ export interface ClaveCertificacion {
 export interface ClaveReto {
   /** Conclusión que se muestra al resolver el reto. */
   dictamen?: string;
+  /** La fórmula general, después de haberla construido con los pasos. */
+  alFinal?: string;
   /** Clave de paso → respuesta. */
   pasos: Readonly<Record<string, ClavePaso>>;
 }
@@ -110,6 +112,8 @@ interface ClavePasoBase {
 export interface ClaveOpciones extends ClavePasoBase {
   tipo: 'opciones';
   correcta: string;
+  /** Alternativa incorrecta → qué pasó y qué mirar. */
+  errores?: Readonly<Record<string, string>>;
 }
 
 export interface ClaveNumero extends ClavePasoBase {
@@ -117,12 +121,21 @@ export interface ClaveNumero extends ClavePasoBase {
   valor: number;
   /** Si falta, media unidad del último decimal pedido. */
   tolerancia?: number;
+  /** Resultados de errores frecuentes, cada uno con su mensaje. */
+  errores?: readonly ErrorNumero[];
+}
+
+export interface ErrorNumero {
+  valor: number;
+  mensaje: string;
 }
 
 export interface ClaveClasificar extends ClavePasoBase {
   tipo: 'clasificar';
   /** Clave de elemento → clave de categoría. */
   correctas: Readonly<Record<string, string>>;
+  /** Elemento → categoría equivocada → mensaje. */
+  errores?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 export type ClavePaso = ClaveOpciones | ClaveNumero | ClaveClasificar;

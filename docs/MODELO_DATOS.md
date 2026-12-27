@@ -171,6 +171,8 @@ Desde el esquema v15 (ADR-0017): `sumar_tiempo` agrega 30 segundos a la pregunta
 
 Desde el esquema v16 (ADR-0018): `asistencia_sala(sala)`, solo para quien dicta la sección, entrega cuántos hay matriculados, quiénes entraron (como en el ranking) y quiénes faltan, con la marca de si alguna vez ingresaron a la plataforma. `resumen_sala` agrega el tema.
 
+Desde el esquema v19 (ADR-0020): `salas.rapidez` guarda si la sala da puntos por rapidez; `abrir_sala` la recibe y, si no se indica, queda apagada: cada acierto vale 10. `relampago_preguntas.desde` guarda cuándo se agregó una pregunta, para que el repaso de una sala anterior no la muestre. El mismo esquema cambia el orden de los retos del tema 1 sin tocar sus claves: el avance y los XP se conservan.
+
 ### Roles con vigencia y seguimiento a docentes (esquema v14, ADR-0016)
 
 | Tabla | Contenido | Quién la lee |

@@ -14,12 +14,12 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'plantea',
-      etiqueta: 'Plantea',
+      etiqueta: 'Comprende',
       subtitulo: 'Del texto a la ecuación',
       retos: [
         {
           clave: 'investigador',
-          titulo: 'El pago del investigador (Psicología)',
+          titulo: 'El pago del investigador',
           relato:
             'Un investigador cobra S/ 500 fijos por preparar un estudio y S/ 60 por cada hora de entrevistas. Trabaja $x$ horas.',
           pasos: [
@@ -37,30 +37,8 @@ export const contenido: Certificacion = {
           ],
         },
         {
-          clave: 'porcentajes',
-          titulo: 'Porcentajes en una sola multiplicación',
-          relato: 'Un servicio cuesta $x$ soles.',
-          pasos: [
-            {
-              clave: 'p1',
-              tipo: 'clasificar',
-              enunciado: '¿Qué expresión corresponde a cada caso?',
-              categorias: [
-                { clave: 'sube', texto: '$1.18x$' },
-                { clave: 'baja', texto: '$0.80x$' },
-                { clave: 'parte', texto: '$0.20x$' },
-              ],
-              elementos: [
-                { clave: 'a', texto: 'El precio después de agregar $18\\,\\%$' },
-                { clave: 'b', texto: 'El precio después de descontar $20\\,\\%$' },
-                { clave: 'c', texto: 'Solo el monto del descuento de $20\\,\\%$' },
-              ],
-            },
-          ],
-        },
-        {
           clave: 'terreno',
-          titulo: 'Un terreno en litigio (Derecho)',
+          titulo: 'Un terreno en litigio',
           relato:
             'Un terreno rectangular tiene 120 m de largo y 540 m de perímetro. Para inscribirlo hace falta su ancho.',
           pasos: [
@@ -77,6 +55,28 @@ export const contenido: Certificacion = {
             },
           ],
         },
+        {
+          clave: 'porcentajes',
+          titulo: 'Porcentajes en una multiplicación',
+          relato: 'Un servicio cuesta $x$ soles.',
+          pasos: [
+            {
+              clave: 'p1',
+              tipo: 'clasificar',
+              enunciado: '¿Qué expresión corresponde a cada caso?',
+              categorias: [
+                { clave: 'sube', texto: '$1.18x$' },
+                { clave: 'baja', texto: '$0.80x$' },
+                { clave: 'parte', texto: '$0.20x$' },
+              ],
+              elementos: [
+                { clave: 'a', texto: 'El precio después de agregar 18 %' },
+                { clave: 'b', texto: 'El precio después de descontar 20 %' },
+                { clave: 'c', texto: 'Solo el monto del descuento de 20 %' },
+              ],
+            },
+          ],
+        },
       ],
     },
     {
@@ -84,6 +84,20 @@ export const contenido: Certificacion = {
       etiqueta: 'Resuelve',
       subtitulo: 'Deja sola la incógnita',
       retos: [
+        {
+          clave: 'horas',
+          titulo: '¿Cuántas horas trabajó?',
+          relato: 'El investigador cobra $500+60x$ soles por $x$ horas de entrevistas. Recibió S/ 1 400.',
+          pasos: [
+            {
+              clave: 'p1',
+              tipo: 'numero',
+              enunciado: '¿Cuántas horas de entrevistas hizo?',
+              etiquetaCampo: 'Horas',
+              decimales: 0,
+            },
+          ],
+        },
         {
           clave: 'ancho',
           titulo: 'El ancho del terreno',
@@ -110,7 +124,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Cuál es el error?',
               opciones: [
                 { clave: 'a', texto: '$2x$ debía pasar restando: $5x-2x$' },
-                { clave: 'b', texto: '$8$ debía pasar restando: $7-8$' },
+                { clave: 'b', texto: '8 debía pasar restando: $7-8$' },
                 { clave: 'c', texto: 'Debía multiplicar ambos lados' },
                 { clave: 'd', texto: 'No hay error' },
               ],
@@ -125,20 +139,6 @@ export const contenido: Certificacion = {
             },
           ],
         },
-        {
-          clave: 'horas',
-          titulo: '¿Cuántas horas trabajó?',
-          relato: 'El investigador cobra $500+60x$ soles por $x$ horas de entrevistas. Recibió S/ 1 400.',
-          pasos: [
-            {
-              clave: 'p1',
-              tipo: 'numero',
-              enunciado: '¿Cuántas horas de entrevistas hizo?',
-              etiquetaCampo: 'Horas',
-              decimales: 0,
-            },
-          ],
-        },
       ],
     },
     {
@@ -148,9 +148,9 @@ export const contenido: Certificacion = {
       retos: [
         {
           clave: 'factura',
-          titulo: 'La factura con impuesto (Derecho tributario)',
+          titulo: 'La factura con impuesto',
           relato:
-            'Un recibo por S/ 590 ya incluye el impuesto de $18\\,\\%$. Un asistente calcula el valor sin impuesto así: $590\\cdot0.82=483.80$.',
+            'Un recibo por S/ 590 ya incluye el impuesto de 18 %. Un asistente calcula el valor sin impuesto así: $590\\cdot0.82=483.80$.',
           pasos: [
             {
               clave: 'p1',
@@ -158,10 +158,10 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Es correcto el cálculo del asistente?',
               opciones: [
-                { clave: 'a', texto: 'Sí: quitar $18\\,\\%$ es quedarse con el $82\\,\\%$ del total' },
+                { clave: 'a', texto: 'Sí: quitar 18 % es quedarse con el 82 % del total' },
                 { clave: 'b', texto: 'No: debía restar 18 soles al total' },
-                { clave: 'c', texto: 'No: el $18\\,\\%$ se calculó sobre un monto menor que 590' },
-                { clave: 'd', texto: 'No: debía multiplicar 590 por $1.18$' },
+                { clave: 'c', texto: 'No: el 18 % se calculó sobre un monto menor que 590' },
+                { clave: 'd', texto: 'No: debía multiplicar 590 por 1.18' },
               ],
             },
             {
@@ -176,8 +176,8 @@ export const contenido: Certificacion = {
         },
         {
           clave: 'margen',
-          titulo: '¿Ganancia sobre el costo o sobre la venta?',
-          relato: 'Una librería jurídica compra un formulario a S/ 5.20 y quiere ganar $20\\,\\%$ del precio de venta.',
+          titulo: '¿Ganancia sobre costo o venta?',
+          relato: 'Una librería jurídica compra un formulario a S/ 12 y quiere ganar 20 % del precio de venta.',
           pasos: [
             {
               clave: 'p1',
@@ -185,28 +185,28 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: 'Si $p$ es el precio de venta, ¿qué ecuación es correcta?',
               opciones: [
-                { clave: 'a', texto: '$p=5.20+0.20p$' },
-                { clave: 'b', texto: '$p=5.20+0.20\\cdot5.20$' },
-                { clave: 'c', texto: '$p=5.20+0.20$' },
-                { clave: 'd', texto: '$p=5.20-0.20p$' },
+                { clave: 'a', texto: '$p=12+0.20p$' },
+                { clave: 'b', texto: '$p=12+0.20\\cdot12$' },
+                { clave: 'c', texto: '$p=12+0.20$' },
+                { clave: 'd', texto: '$p=12-0.20p$' },
               ],
             },
             {
               clave: 'p2',
               etiqueta: 'Resuelve',
               tipo: 'numero',
-              enunciado: '¿A cuánto debe venderlo, en soles? Usa 2 decimales.',
+              enunciado: '¿A cuánto debe venderlo, en soles?',
               etiquetaCampo: 'Precio de venta (S/)',
-              decimales: 2,
+              decimales: 0,
             },
           ],
         },
         {
           clave: 'peritaje',
-          titulo: 'Peritaje: ¿cuánto vale el equipo hoy?',
+          titulo: 'Peritaje: ¿cuánto vale el equipo?',
           jefe: true,
           relato:
-            'En una liquidación de bienes se discute el valor de unos equipos que costaron S/ 12 500, con una vida útil de 10 años. Ya pasaron 6 años. Una parte dice que valen S/ 6 250. El acuerdo usa la depreciación lineal: $F=P\\left(1-\\dfrac{t}{U}\\right)$.',
+            'En una liquidación de bienes se discute el valor de unos equipos. Costaron S/ 12 500 y su vida útil es de 10 años. Pierden el mismo valor cada año. Ya pasaron 6 años y una parte dice que valen S/ 6 250.',
           pasos: [
             {
               clave: 'p1',
@@ -215,6 +215,18 @@ export const contenido: Certificacion = {
               enunciado: '¿Cuántos soles pierden de valor cada año?',
               etiquetaCampo: 'Pérdida por año (S/)',
               decimales: 0,
+            },
+            {
+              clave: 'expresion',
+              etiqueta: 'Escribe la expresión',
+              tipo: 'opciones',
+              enunciado: '¿Qué expresión da su valor después de $t$ años?',
+              opciones: [
+                { clave: 'a', texto: '$12\\,500+1\\,250t$' },
+                { clave: 'b', texto: '$1\\,250t$' },
+                { clave: 'c', texto: '$12\\,500-1\\,250t$' },
+                { clave: 'd', texto: '$11\\,250t$' },
+              ],
             },
             {
               clave: 'p2',
@@ -228,7 +240,7 @@ export const contenido: Certificacion = {
               clave: 'p3',
               etiqueta: 'Proyecta',
               tipo: 'numero',
-              enunciado: '¿Al término de cuántos años valdrán 2 500 soles?',
+              enunciado: '¿Al término de cuántos años valdrán 2 500 soles?',
               etiquetaCampo: 'Años',
               decimales: 0,
             },
@@ -238,7 +250,7 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué valor recomiendas para la liquidación?',
               opciones: [
-                { clave: 'a', texto: 'S/ 5 000: es lo que da el método acordado' },
+                { clave: 'a', texto: 'S/ 5 000: descuenta los 6 años de uso' },
                 { clave: 'b', texto: 'S/ 6 250: es la mitad del precio' },
                 { clave: 'c', texto: 'S/ 12 500: es lo que costaron' },
               ],

@@ -100,3 +100,49 @@ it('probar al azar cuesta cada vez más; un número escrito no espera', () => {
   expect(pausaTrasFallo('clasificar', 1)).toBe(10);
   expect(pausaTrasFallo('numero', 3)).toBe(0);
 });
+
+describe('mensajes por error', () => {
+  const numero: ClavePaso = {
+    tipo: 'numero',
+    valor: 15,
+    pista: 'Primero descuenta lo fijo.',
+    explicacion: 'x',
+    errores: [{ valor: 1400 / 60, mensaje: 'No quitaste lo fijo.' }],
+  };
+  const pasoNumero: Paso = { clave: 'p', tipo: 'numero', enunciado: '¿?', etiquetaCampo: 'Horas', decimales: 0 };
+  const responder = (texto: string) => evaluarPaso(pasoNumero, numero, { tipo: 'numero', texto }, 0);
+
+  it('reconoce el error aunque venga redondeado', () => {
+    for (const t of ['23.33', '23,3', '23.3333'])
+      expect(responder(t)).toMatchObject({ estado: 'incorrecta', mensajes: ['No quitaste lo fijo.'] });
+    expect(responder('40')).not.toHaveProperty('mensajes');
+    expect(responder('15').estado).toBe('correcta');
+  });
+
+  it('en una clasificación, uno por cada elemento equivocado y sin repetir', () => {
+    const paso: Paso = {
+      clave: 'p',
+      tipo: 'clasificar',
+      enunciado: '¿?',
+      categorias: [
+        { clave: 'sube', texto: 'Sube' },
+        { clave: 'baja', texto: 'Baja' },
+      ],
+      elementos: [
+        { clave: 'a', texto: 'a' },
+        { clave: 'b', texto: 'b' },
+      ],
+    };
+    const clave: ClavePaso = {
+      tipo: 'clasificar',
+      correctas: { a: 'sube', b: 'sube' },
+      explicacion: 'x',
+      errores: { a: { baja: 'El precio subió.' }, b: { baja: 'El precio subió.' } },
+    };
+    expect(evaluarPaso(paso, clave, { tipo: 'clasificar', elementos: { a: 'baja', b: 'baja' } }, 0)).toEqual({
+      estado: 'incorrecta',
+      errores: ['a', 'b'],
+      mensajes: ['El precio subió.'],
+    });
+  });
+});

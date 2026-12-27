@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const marcada = () => (history.state as { capa?: boolean } | null)?.capa === true;
 const marcar = () => history.pushState({ capa: true }, '');
@@ -11,10 +11,17 @@ const marcar = () => history.pushState({ capa: true }, '');
  * @param cerrar Qué hacer al retroceder; `null` si no debe pasar nada, como durante un reto en vivo.
  */
 export function useAtras(capa: string | null, cerrar: (() => void) | null): void {
+  const previa = useRef<string | null>(null);
+
   useEffect(() => {
     if (capa !== null && !marcada()) marcar();
-    // Se cerró con su propio botón: se retira la entrada, para que «Atrás» no quede sin efecto una vez.
-    if (capa === null && marcada()) history.back();
+    if (capa === null && marcada()) {
+      // Se cerró con su propio botón: se retira la entrada, para que «Atrás» no quede sin efecto una vez.
+      if (previa.current !== null) history.back();
+      // La marca viene de antes de recargar la página: retroceder volvería a cargarla, así que solo se borra.
+      else history.replaceState(null, '');
+    }
+    previa.current = capa;
   }, [capa]);
 
   useEffect(() => {
