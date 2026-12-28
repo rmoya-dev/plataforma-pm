@@ -1,12 +1,23 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { equilibrio, utilidad } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { equilibrio, planes, produccion, utilidad } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { arma: equilibrio, calcula: utilidad },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { arma: equilibrio, calcula: utilidad, aplica: planes },
+  laboratoriosReto: { calzado: produccion, editorial: produccion },
   graficas: {
     grafica: {
       trazos: [
@@ -31,32 +42,76 @@ export const paquete: PaqueteCertificacion = {
   },
   teoria: {
     arma: {
-      titulo: 'Tres funciones, una historia',
-      parrafos: ['Todo servicio que se cobra tiene lo que entra, lo que sale y lo que queda.'],
-      puntos: [
-        'Ingreso: $I=p\\cdot x$, el precio por la cantidad.',
-        'Costo: $C=v\\cdot x+F$, el costo por unidad más el costo fijo $F$.',
-        'Utilidad: $U=I-C$, lo que queda.',
-        'El costo fijo se paga aunque no se atienda a nadie.',
+      titulo: 'Lo que entra, lo que sale y lo que queda',
+      parrafos: [
+        'Quien vende un producto o da un servicio se hace tres preguntas: cuánto entra, cuánto se gasta y cuánto queda. Cada respuesta es una [[función]] de la cantidad.',
+        'La letra $x$ dice cuánto se vende o se atiende: productos, horas, pacientes. A veces se usa otra, como $n$.',
       ],
-      idea: 'Si la utilidad es negativa, hay pérdida.',
+      formulas: [
+        {
+          tex: 'I=p\\cdot x',
+          lectura: '[[Ingreso|ingreso]], lo que entra: $p$ es el precio de cada unidad y $x$, la cantidad.',
+        },
+        {
+          tex: 'C=v\\cdot x+F',
+          lectura:
+            '[[Costo|costo]], lo que se gasta: $v$ es el [[costo variable]] de cada unidad y $F$, el [[costo fijo]].',
+        },
+        { tex: 'U=I-C', lectura: '[[Utilidad|utilidad]], lo que queda: el ingreso menos todo el costo.' },
+      ],
+      puntos: [
+        'El costo variable se repite con cada unidad. El fijo se paga aunque no se venda nada.',
+        'Si entra más de lo que se gasta, hay ganancia. Si no, la utilidad es negativa: hay pérdida.',
+        'En la gráfica, el ingreso y el costo se cruzan donde no se gana ni se pierde.',
+      ],
+      idea: 'Que entre dinero no significa ganar: falta restar todo lo que costó.',
+      ampliar: [
+        {
+          titulo: 'Un ejemplo con números',
+          parrafos: [
+            'Una librería vende cuadernos a S/ 10. Cada uno le cuesta S/ 6 y paga S/ 200 fijos.',
+            'Si vende 80: $I=10\\cdot80=800$ y $C=6\\cdot80+200=680$. Entonces $U=800-680=120$ soles de ganancia.',
+            'Si vende 30: $I=10\\cdot30=300$ y $C=6\\cdot30+200=380$. Entonces $U=300-380=-80$: pierde 80 soles.',
+          ],
+        },
+      ],
     },
     calcula: {
       titulo: 'El punto de equilibrio',
-      parrafos: ['Es la cantidad con la que no se gana ni se pierde: el ingreso es igual al costo.'],
+      parrafos: [
+        'El [[punto de equilibrio]] es la cantidad con la que no se gana ni se pierde: el ingreso es igual al costo.',
+        'Cada unidad deja su precio menos lo que costó: es el [[margen por unidad]]. Con esos márgenes se paga primero el costo fijo.',
+      ],
+      formulas: [
+        {
+          tex: 'x=\\dfrac{F}{p-v}',
+          lectura: 'Para no perder: el costo fijo entre lo que deja cada unidad. El precio $p$ debe ser mayor que $v$.',
+        },
+        { tex: 'x=\\dfrac{F+G}{p-v}', lectura: 'Para ganar $G$ soles: se cubre el costo fijo y además la ganancia.' },
+      ],
       puntos: [
-        'Equilibrio: resuelve $I=C$, que es lo mismo que $U=0$.',
-        'Camino corto: $x=\\dfrac{F}{p-v}$, el costo fijo entre lo que deja cada unidad.',
-        'Para una ganancia $G$: $x=\\dfrac{F+G}{p-v}$.',
+        'No necesitas memorizarlas: salen de resolver $U=0$ y $U=G$.',
         'Si el resultado no es entero, redondea hacia arriba: con menos no alcanza.',
       ],
       idea: 'Al calcular $U=I-C$, el signo menos afecta a todo el costo.',
+      ampliar: [
+        {
+          titulo: '¿De dónde salen estas fórmulas?',
+          parrafos: [
+            'Iguala el ingreso y el costo: $p\\cdot x=v\\cdot x+F$. Resta $v\\cdot x$ en los dos lados y queda $(p-v)\\cdot x=F$.',
+            'Divide entre $p-v$ y obtienes $x=\\dfrac{F}{p-v}$. Si además quieres ganar $G$, a la derecha queda $F+G$.',
+          ],
+        },
+      ],
     },
     aplica: {
       titulo: 'Decidir con funciones',
-      parrafos: ['El punto de cruce también sirve para comparar dos contratos: antes conviene uno y después el otro.'],
+      parrafos: [
+        'Las mismas [[funciones|función]] sirven para comparar contratos, elegir un proveedor o decidir si un proyecto conviene.',
+        'Donde dos rectas se cruzan, las dos opciones dan lo mismo. A cada lado del cruce conviene una distinta.',
+      ],
       puntos: [
-        'Iguala las dos funciones para hallar el cruce.',
+        'Escribe una función para cada opción e iguálalas para hallar el cruce.',
         'Prueba con una cantidad a cada lado para saber cuál conviene.',
         'Compara la meta con lo que realmente se puede vender o atender.',
       ],

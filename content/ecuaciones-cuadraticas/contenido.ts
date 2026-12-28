@@ -14,9 +14,27 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'reconoce',
-      etiqueta: 'Reconoce',
+      etiqueta: 'Comprende',
       subtitulo: 'Forma y número de soluciones',
       retos: [
+        {
+          clave: 'cortes',
+          titulo: 'Lee las soluciones en la gráfica',
+          relato: 'La gráfica corresponde a $f(x)=x^{2}-2x-3$.',
+          pasos: [
+            {
+              clave: 'p1',
+              tipo: 'opciones',
+              enunciado: '¿Cuáles son las soluciones de $x^{2}-2x-3=0$?',
+              opciones: [
+                { clave: 'a', texto: '$x=1$ y $x=-3$' },
+                { clave: 'b', texto: '$x=-1$ y $x=3$' },
+                { clave: 'c', texto: '$x=-3$ y $x=0$' },
+                { clave: 'd', texto: '$x=1$ y $x=-4$' },
+              ],
+            },
+          ],
+        },
         {
           clave: 'coeficientes',
           titulo: 'Ordena antes de empezar',
@@ -53,24 +71,6 @@ export const contenido: Certificacion = {
                 { clave: 'a', texto: '$x^{2}-6x+5=0$' },
                 { clave: 'b', texto: '$x^{2}-6x+9=0$' },
                 { clave: 'c', texto: '$x^{2}+x+5=0$' },
-              ],
-            },
-          ],
-        },
-        {
-          clave: 'cortes',
-          titulo: 'Lee las soluciones en la gráfica',
-          relato: 'La gráfica corresponde a $f(x)=x^{2}-2x-3$.',
-          pasos: [
-            {
-              clave: 'p1',
-              tipo: 'opciones',
-              enunciado: '¿Cuáles son las soluciones de $x^{2}-2x-3=0$?',
-              opciones: [
-                { clave: 'a', texto: '$x=1$ y $x=-3$' },
-                { clave: 'b', texto: '$x=-1$ y $x=3$' },
-                { clave: 'c', texto: '$x=-3$ y $x=0$' },
-                { clave: 'd', texto: '$x=1$ y $x=-4$' },
               ],
             },
           ],
@@ -188,7 +188,7 @@ export const contenido: Certificacion = {
           clave: 'aforo',
           titulo: 'Dos soluciones positivas',
           relato:
-            'La utilidad de un seminario con $x$ asistentes es $30x-0.1x^{2}$ soles. Para ganar $1\\,250$ soles, la ecuación da $x=50$ y $x=250$. La sala tiene un aforo de 100 personas.',
+            'Un seminario con $x$ asistentes deja una utilidad (lo que queda después de pagar los gastos) de $30x-0.1x^{2}$ soles. Para ganar $1\\,250$ soles, la ecuación da $x=50$ y $x=250$. La sala tiene un aforo de 100 personas.',
           pasos: [
             {
               clave: 'p1',

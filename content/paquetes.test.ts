@@ -353,7 +353,9 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
           const c = r.pasos.practica;
           if (paso?.tipo === 'opciones') expect(new Set(paso.opciones.map((o) => o.texto)).size, donde).toBe(4);
           if (c?.tipo === 'numero') {
-            expect(Number.isInteger(c.valor) && c.valor > 0, donde).toBe(true);
+            // Los decimales se avisan en la pregunta.
+            const avisa = /decimal|céntimo/.test(paso?.enunciado ?? '');
+            expect((Number.isInteger(c.valor) || avisa) && c.valor > 0, donde).toBe(true);
             expect(c.guia?.length, donde).toBeGreaterThan(0);
           }
         }

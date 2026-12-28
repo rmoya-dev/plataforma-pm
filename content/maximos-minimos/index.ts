@@ -1,12 +1,22 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { forma, vertice } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { charla, forma, vertice } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { observa: forma, calcula: vertice },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { observa: forma, calcula: vertice, aplica: charla },
   graficas: {
     forma: {
       trazos: [{ funcion: { tipo: 'parabola', a: 1, b: -6, c: 7 } }],
@@ -33,36 +43,66 @@ export const paquete: PaqueteCertificacion = {
       puntos: [[0, 0]],
       x: [-1, 7],
       y: [-130, 310],
-      ejes: { x: 'aumentos de S/ 20', y: 'soles de más o de menos frente al ingreso actual' },
+      ejes: { x: 'aumentos de S/ 20', y: 'soles de más o de menos frente al ingreso actual' },
     },
   },
   teoria: {
     observa: {
-      titulo: 'El vértice manda',
-      parrafos: ['La gráfica de $f(x)=ax^{2}+bx+c$ es una parábola. Su punto más alto o más bajo se llama vértice.'],
-      puntos: [
-        'Si $a>0$, abre hacia arriba y tiene un mínimo.',
-        'Si $a<0$, abre hacia abajo y tiene un máximo.',
-        'La parábola es simétrica: a la misma distancia del vértice, los valores se repiten.',
-        'En $f(x)=a(x-h)^{2}+k$ el vértice se lee directo: $(h,k)$.',
+      titulo: 'Una curva con un punto especial',
+      parrafos: [
+        'Una [[función]] da un resultado para cada valor de $x$. Ese resultado se escribe $f(x)$. Por ejemplo, si $f(x)=x^{2}+1$, entonces $f(2)=5$.',
+        'Cuando la función tiene $x^{2}$, su gráfica es una [[parábola]]. Su punto más alto o más bajo se llama [[vértice]].',
       ],
-      idea: 'El signo de $a$ basta para saber si hay máximo o mínimo.',
+      puntos: [
+        'En la gráfica, $x$ se lee en el eje horizontal y $f(x)$, en el vertical.',
+        'Si el número de $x^{2}$ es positivo, la curva se abre hacia arriba y tiene un mínimo.',
+        'Si es negativo, se abre hacia abajo y tiene un máximo.',
+        'La curva es [[simétrica]]: a la misma distancia del vértice, los resultados se repiten.',
+      ],
+      idea: 'El vértice responde a dos preguntas: dónde ocurre lo máximo o lo mínimo, y cuánto vale.',
+      ampliar: [
+        {
+          titulo: '¿Por qué el signo decide la forma?',
+          parrafos: [
+            'Un número al cuadrado nunca es negativo, y crece rápido al alejarse del cero.',
+            'Si se multiplica por un número positivo, los extremos suben: la curva parece una U. Si se multiplica por uno negativo, los extremos bajan.',
+          ],
+        },
+      ],
     },
     calcula: {
       titulo: 'Cómo hallar el vértice',
-      parrafos: ['Para $f(x)=ax^{2}+bx+c$, el vértice $(h,k)$ se halla en dos pasos.'],
+      parrafos: ['Para $f(x)=ax^{2}+bx+c$, el [[vértice]] $(h,k)$ se halla en dos pasos.'],
+      formulas: [
+        { tex: 'h=-\\dfrac{b}{2a}', lectura: 'Dónde ocurre: con qué valor de $x$.' },
+        { tex: 'k=f(h)', lectura: 'Cuánto vale: escribe $h$ en lugar de $x$ y calcula.' },
+      ],
       puntos: [
-        'Primero: $h=-\\dfrac{b}{2a}$. Dice dónde ocurre.',
-        'Después: $k=f(h)$. Dice cuánto vale el máximo o el mínimo.',
-        'Usa paréntesis cuando $b$ o $a$ sean negativos.',
-        'El rango es $y\\leq k$ si hay máximo, y $y\\geq k$ si hay mínimo.',
+        '$a$ es el número de $x^{2}$ y $b$, el de $x$, cada uno con su signo.',
+        'Usa paréntesis cuando $a$ o $b$ sean negativos.',
+        'Comprueba con un valor vecino: debe dar menos que el máximo o más que el mínimo.',
       ],
       idea: 'No confundas las preguntas: «¿cuántos abogados?» pide $h$; «¿cuántos casos?» pide $k$.',
+      ampliar: [
+        {
+          titulo: '¿De dónde sale $h$?',
+          parrafos: [
+            'La función $x^{2}-6x$ vale cero en $x=0$ y en $x=6$. Como la curva es [[simétrica]], su vértice está justo en medio: en 3.',
+            'La fórmula da lo mismo: $-\\dfrac{-6}{2}=3$. Sumar un número a la función sube o baja la curva, pero no mueve ese centro.',
+          ],
+        },
+        {
+          titulo: 'El rango',
+          parrafos: [
+            'El [[rango]] son los resultados posibles. Si hay un máximo $k$, son todos los que no lo superan: $y\\leq k$. Si hay un mínimo, $y\\geq k$.',
+          ],
+        },
+      ],
     },
     aplica: {
-      titulo: 'Interpretar el óptimo',
+      titulo: 'Interpretar y decidir',
       parrafos: [
-        'Hallar el vértice es la mitad del trabajo. La otra mitad es decir qué significa y si se puede aplicar.',
+        'Hallar el [[vértice]] es la mitad del trabajo. La otra mitad es decir qué significa y si se puede aplicar.',
       ],
       puntos: [
         '$h$ responde «¿cuándo?», «¿cuántos?» o «¿a qué precio?».',
@@ -70,7 +110,7 @@ export const paquete: PaqueteCertificacion = {
         'Más no siempre es mejor: después del máximo, el resultado baja.',
         'Si $h$ no es entero y la cantidad sí debe serlo, compara los enteros vecinos.',
       ],
-      idea: 'Un modelo vale en un intervalo razonable; fuera de él puede dar resultados absurdos.',
+      idea: 'Un [[modelo]] vale en un intervalo razonable; fuera de él puede dar resultados absurdos.',
     },
   },
 };
