@@ -43,7 +43,8 @@ async function arrastrar(page: Page, tirador: Locator, dx: number, dy: number) {
 }
 /** Cada punto del laboratorio mueve algún valor al arrastrarlo, y el botón los devuelve al inicio. */
 async function arrastrarPuntos(page: Page) {
-  const valores = () => page.getByRole('slider').evaluateAll((s) => s.map((e) => (e as HTMLInputElement).value));
+  const valores = () =>
+    page.getByRole('slider').evaluateAll((s) => s.map((e) => `${e.id} ${(e as HTMLInputElement).value}`));
   const reiniciar = page.getByRole('button', { name: 'Reiniciar gráfica' });
   for (const punto of await page.locator('.tirador').all()) {
     const inicio = await valores();
@@ -51,7 +52,8 @@ async function arrastrarPuntos(page: Page) {
     if ((await valores()).join() === inicio.join()) await arrastrar(page, punto, -40, -40);
     expect(await valores()).not.toEqual(inicio);
     await reiniciar.click();
-    expect(await valores()).toEqual(inicio);
+    // Si al arrastrar se logró la meta del caso, aparecen los demás controles.
+    expect(await valores()).toEqual(expect.arrayContaining(inicio));
   }
 }
 /** Cada curva se dibujó de verdad: hay un trazo con recorrido por cada función. */

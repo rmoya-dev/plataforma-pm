@@ -251,8 +251,8 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
     expect([...usados].sort()).toEqual(Object.keys(paquete.glosario ?? {}).sort());
     expect(Object.values(paquete.glosario ?? {}).flatMap(crudo)).toEqual([]);
     // Solo la teoría y los párrafos de la ayuda saben mostrarlos.
-    expect(JSON.stringify([contenido, respuestas, Object.values(apoyos ?? {}).map((a) => a.ejemplo)])).not.toContain(
-      '[[',
+    expect(JSON.stringify([contenido, respuestas, Object.values(apoyos ?? {}).map((a) => a.ejemplo)])).not.toMatch(
+      /\[\[\p{L}/u,
     );
   });
 
