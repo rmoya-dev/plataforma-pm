@@ -82,6 +82,7 @@ test.describe('retos relámpago en vivo (H3)', () => {
       // Está a mitad de una certificación, lejos del inicio de la página.
       await p1.getByRole('region', { name: 'Lo siguiente' }).getByRole('button').click();
       await verParte(p1, 'Laboratorio');
+      await p1.getByRole('button', { name: 'Explora', exact: true }).click();
       const grafica = p1.locator('.laboratorio .grafica-lienzo');
       const ancho = (await grafica.boundingBox())?.width ?? 0;
       expect(ancho).toBeGreaterThan(100);
