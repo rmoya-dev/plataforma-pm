@@ -78,7 +78,7 @@ test.describe('avance en clase (H6)', () => {
       await expect(lucia).toContainText('Sin entrar', { timeout: 15_000 });
       await desplegarTema(vista, 8);
       await vista.getByRole('button', { name: /^Empezar certificación/ }).click();
-      await expect(lucia).toContainText('Fase 1, Explora · 0 de 9 retos', { timeout: 15_000 });
+      await expect(lucia).toContainText('Fase 1, Comprende · 0 de 9 retos', { timeout: 15_000 });
       // Conectado mientras la tiene a la vista, con un cuadradito por reto.
       await expect(lucia).toContainText('Conectado', { timeout: 15_000 });
       await expect(page.getByText('1 de 2 conectado ahora')).toBeVisible();
@@ -90,7 +90,7 @@ test.describe('avance en clase (H6)', () => {
         .getByRole('button')
         .filter({ hasText: /^Crece/ })
         .click();
-      await vista.getByRole('button', { name: 'Comprobar' }).click();
+      await vista.getByRole('article').getByRole('button', { name: 'Comprobar' }).click();
       await expect(lucia).toContainText('1 de 9 retos', { timeout: 15_000 });
       await expect(lucia.locator('.cuadradito-hecho')).toHaveCount(1);
       await expect(page.getByRole('region', { name: '¿En qué reto van?' })).toBeVisible();
