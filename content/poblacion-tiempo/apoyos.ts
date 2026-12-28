@@ -12,7 +12,7 @@ export const apoyos: Readonly<Record<string, Apoyo>> = {
       situacion: 'Las firmas de una petición siguen $F(x)=40\\cdot3^{x}$, con $x$ en días. ¿Cuándo serán 5 000?',
       pasos: [
         'La cantidad final es 5 000: reemplaza a $F(x)$.',
-        'La [[población inicial]] es 40 y el [[factor]], 3.',
+        'La población inicial es 40 y el factor, 3.',
         'Ecuación: $40\\cdot3^{x}=5\\,000$.',
       ],
     },
