@@ -41,6 +41,6 @@ export const duplicar: Laboratorio = {
   tiradores: ({ c = 2 }) => [{ x: 0, y: c, eje: 'y', mover: (_, py) => ({ c: py }) }],
   lectura: ({ c = 2, r = 6 }) => {
     const b = Math.log(1 + r / 100);
-    return `Con ${soles(c * 1000, 0)} al ${r} %: se duplica en ${(Math.log(2) / b).toFixed(2)} años y se triplica en ${(Math.log(3) / b).toFixed(2)}. Cambia el capital: el tiempo no se mueve.`;
+    return `Con ${soles(c * 1000, 0)} al ${r}\u00a0%: se duplica en ${(Math.log(2) / b).toFixed(2)} años y se triplica en ${(Math.log(3) / b).toFixed(2)}. Cambia el capital: el tiempo no se mueve.`;
   },
 };

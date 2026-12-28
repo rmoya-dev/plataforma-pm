@@ -14,14 +14,14 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'descubre',
-      etiqueta: 'Descubre',
+      etiqueta: 'Comprende',
       subtitulo: 'El techo de la capitalización',
       retos: [
         {
           clave: 'tabla-n',
           titulo: '¿Hacia dónde van los montos?',
           relato:
-            'Una cooperativa compara qué pasa con S/ 1 000 al 8 % anual durante 3 años si capitaliza cada vez más seguido:',
+            'Una cooperativa compara qué pasa con S/ 1 000 al 8 % anual durante 3 años si capitaliza cada vez más seguido:',
           tabla: {
             encabezado: 'Capitaliza',
             columnas: ['Monto (S/)'],
@@ -50,7 +50,7 @@ export const contenido: Certificacion = {
         {
           clave: 'techo',
           titulo: 'Calcula el techo',
-          relato: 'Con los mismos datos (S/ 1 000, 8 % anual, 3 años), el techo es $M=1\\,000\\,e^{0.08\\cdot3}$.',
+          relato: 'Con los mismos datos (S/ 1 000, 8 % anual, 3 años), el techo es $M=1\\,000\\,e^{0.08\\cdot3}$.',
           pasos: [
             {
               clave: 'p1',
@@ -91,7 +91,7 @@ export const contenido: Certificacion = {
           clave: 'reparacion',
           titulo: 'El fondo de reparación (Derecho)',
           relato:
-            'Un juzgado ordena depositar S/ 20 000 de una reparación civil al 4 % anual, capitalizado continuamente, durante 3 años.',
+            'Un juzgado ordena depositar S/ 20 000 de una reparación civil al 4 % anual, capitalizado continuamente, durante 3 años.',
           pasos: [
             {
               clave: 'p1',
@@ -115,7 +115,7 @@ export const contenido: Certificacion = {
           clave: 'maestria',
           titulo: 'La maestría de Valeria (Psicología)',
           relato:
-            'Valeria necesita S/ 5 000 dentro de 3 años para su maestría. Su banco paga 6.13 % anual, capitalizado continuamente.',
+            'Valeria necesita S/ 5 000 dentro de 3 años para su maestría. Su banco paga 6.13 % anual, capitalizado continuamente.',
           pasos: [
             {
               clave: 'p1',
@@ -130,7 +130,7 @@ export const contenido: Certificacion = {
           clave: 'mariana',
           titulo: 'Mariana desconfía',
           relato:
-            'Mariana necesita S/ 3 000 dentro de 3 años, con una tasa de 5.15 % continua. Su compañero calcula $3\\,000\\,e^{0.1545}\\approx3\\,501$ y le dice: «deposita S/ 3 501».',
+            'Mariana necesita S/ 3 000 dentro de 3 años, con una tasa de 5.15 % continua. Su compañero calcula $3\\,000\\,e^{0.1545}\\approx3\\,501$ y le dice: «deposita S/ 3 501».',
           pasos: [
             {
               clave: 'p1',
@@ -138,7 +138,7 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Por qué el resultado no tiene sentido?',
               opciones: [
-                { clave: 'a', texto: 'Porque la tasa debía ser 51.5 %' },
+                { clave: 'a', texto: 'Porque la tasa debía ser 51.5 %' },
                 { clave: 'b', texto: 'Porque faltó sumar el interés' },
                 { clave: 'c', texto: 'Porque el depósito supera a la meta' },
                 { clave: 'd', texto: 'Sí tiene sentido' },
@@ -175,9 +175,9 @@ export const contenido: Certificacion = {
                 { clave: 'exagerada', texto: 'Exagerada' },
               ],
               elementos: [
-                { clave: 'uno', texto: '«Con 6 % anual, S/ 1 000 se convierten en S/ 2 000 en 5 años»' },
-                { clave: 'dos', texto: '«Con 5 % anual, S/ 1 000 se convierten en S/ 1 100 en 2 años»' },
-                { clave: 'tres', texto: '«Con 10 % anual, S/ 1 000 se convierten en S/ 1 300 en 1 año»' },
+                { clave: 'uno', texto: '«Con 6 % anual, S/ 1 000 se convierten en S/ 2 000 en 5 años»' },
+                { clave: 'dos', texto: '«Con 5 % anual, S/ 1 000 se convierten en S/ 1 100 en 2 años»' },
+                { clave: 'tres', texto: '«Con 10 % anual, S/ 1 000 se convierten en S/ 1 300 en 1 año»' },
               ],
             },
           ],
@@ -186,7 +186,7 @@ export const contenido: Certificacion = {
           clave: 'tea',
           titulo: '¿Qué banco rinde más?',
           relato:
-            'Un centro de atención familiar tiene S/ 50 000. El Banco Delta paga 6 % capitalizado continuamente. El Banco Eco paga 6.15 % y capitaliza una vez al año.',
+            'Un centro de atención familiar tiene S/ 50 000. El Banco Delta paga 6 % capitalizado continuamente. El Banco Eco paga 6.15 % y capitaliza una vez al año.',
           pasos: [
             {
               clave: 'p1',

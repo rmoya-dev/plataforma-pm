@@ -20,8 +20,8 @@ const eligeModelo =
         otras: [`$${N}\\cdot${p}^{x}$`, `$${N}\\,(0.0${p})^{x}$`, `$${N}\\,(1.${p})^{x}$`],
         mensajes: [
           `Así se multiplicaría por ${p} cada año. Prueba con $x=1$.`,
-          `Así quedaría solo el ${p} %. Falta conservar el 100\u00a0%.`,
-          `$1.${p}$ es crecer ${p}0\u00a0%. En decimal, ${p} % es $0.0${p}$.`,
+          `Así quedaría solo el ${p}\u00a0%. Falta conservar el 100\u00a0%.`,
+          `$1.${p}$ es crecer ${p}0\u00a0%. En decimal, ${p}\u00a0% es $0.0${p}$.`,
         ],
       },
       pista: 'Crecer es conservar el 100 % y agregar la tasa.',
@@ -32,7 +32,7 @@ const eligeModelo =
 const factorQueda =
   (relato: (p: number) => string): GeneradorPractica =>
   (azar) => {
-    // Desde 11\u00a0%, los cuatro números son siempre distintos.
+    // Desde 11 %, los cuatro números son siempre distintos.
     const p = azar(11, 40);
     return {
       titulo: 'El factor cuando se pierde',
@@ -48,8 +48,8 @@ const factorQueda =
           'Con un factor negativo la cantidad saldría negativa.',
         ],
       },
-      pista: `Si se va el ${p} %, ¿qué porcentaje se queda?`,
-      explicacion: `Se queda el ${100 - p} %: $1-${decimal(p)}=${decimal(100 - p)}$.`,
+      pista: `Si se va el ${p}\u00a0%, ¿qué porcentaje se queda?`,
+      explicacion: `Se queda el ${100 - p}\u00a0%: $1-${decimal(p)}=${decimal(100 - p)}$.`,
     };
   };
 
@@ -104,7 +104,7 @@ const proyecta =
       errores: [
         {
           valor: Math.round(n * (1 + (p * x) / 100)),
-          mensaje: `Sumaste ${p} % cada año sobre la cantidad inicial. Cada año se calcula sobre lo que ya hay.`,
+          mensaje: `Sumaste ${p}\u00a0% cada año sobre la cantidad inicial. Cada año se calcula sobre lo que ya hay.`,
         },
         { valor: Math.round(n * (1 + p / 100)), mensaje: 'Eso es después de un año.' },
         { valor: Math.round(n * (1 - p / 100) ** x), mensaje: 'Crece: el factor es mayor que 1.' },
@@ -162,7 +162,7 @@ const cuentaPeriodos: GeneradorPractica = (azar) => {
   )[i as 0 | 1 | 2 | 3];
   return {
     titulo: 'Cuenta los periodos',
-    relato: `Los usuarios de una app de apoyo emocional crecen ${p} % cada ${nombre}.`,
+    relato: `Los usuarios de una app de apoyo emocional crecen ${p}\u00a0% cada ${nombre}.`,
     enunciado: `¿Qué exponente se usa para proyectar ${a} años?`,
     respuesta: { tipo: 'numero', campo: 'Exponente', valor: a * veces },
     errores: [
@@ -254,39 +254,39 @@ const inicioLogistico: GeneradorPractica = (azar) => {
 /** Clave de reto → ejercicios de su mismo tipo. */
 export const practicaReto: Readonly<Record<string, readonly GeneradorPractica[]>> = {
   ciudad: [
-    eligeModelo((n, p) => `Un distrito de ${n} habitantes crece ${p} % cada año.`),
-    eligeModelo((n, p) => `Un colegio profesional tiene ${n} afiliados y aumentan ${p} % cada año.`),
-    eligeModelo((n, p) => `Una red de salud mental atiende a ${n} personas, y aumentan ${p} % cada año.`),
+    eligeModelo((n, p) => `Un distrito de ${n} habitantes crece ${p}\u00a0% cada año.`),
+    eligeModelo((n, p) => `Un colegio profesional tiene ${n} afiliados y aumentan ${p}\u00a0% cada año.`),
+    eligeModelo((n, p) => `Una red de salud mental atiende a ${n} personas, y aumentan ${p}\u00a0% cada año.`),
   ],
   comunidad: [
-    factorQueda((p) => `Un centro poblado pierde ${p} % de sus habitantes cada año.`),
-    factorQueda((p) => `Un sindicato pierde ${p} % de sus afiliados cada año.`),
-    factorQueda((p) => `Una terapia de grupo pierde ${p} % de sus asistentes cada año.`),
+    factorQueda((p) => `Un centro poblado pierde ${p}\u00a0% de sus habitantes cada año.`),
+    factorQueda((p) => `Un sindicato pierde ${p}\u00a0% de sus afiliados cada año.`),
+    factorQueda((p) => `Una terapia de grupo pierde ${p}\u00a0% de sus asistentes cada año.`),
   ],
   cultivo: [
     reconoceTabla('Las denuncias por delitos informáticos fueron,'),
     reconoceTabla('Las consultas de un servicio de psicología fueron,'),
   ],
   'tres-anios': [
-    proyecta((n, p) => `Una provincia de ${n} habitantes crece ${p} % cada año.`, 'Habitantes'),
-    proyecta((n, p) => `Una línea de ayuda recibe ${n} llamadas al año, y aumentan ${p} % cada año.`, 'Llamadas'),
+    proyecta((n, p) => `Una provincia de ${n} habitantes crece ${p}\u00a0% cada año.`, 'Habitantes'),
+    proyecta((n, p) => `Una línea de ayuda recibe ${n} llamadas al año, y aumentan ${p}\u00a0% cada año.`, 'Llamadas'),
   ],
   app: [
     retrocede(
-      (p, x, m) => `Los miembros de un colectivo crecieron ${p} % cada año. Después de ${x} años son ${m}.`,
+      (p, x, m) => `Los miembros de un colectivo crecieron ${p}\u00a0% cada año. Después de ${x} años son ${m}.`,
       'Miembros al inicio',
     ),
     retrocede(
-      (p, x, m) => `Los expedientes de un juzgado crecieron ${p} % cada año. Después de ${x} años son ${m}.`,
+      (p, x, m) => `Los expedientes de un juzgado crecieron ${p}\u00a0% cada año. Después de ${x} años son ${m}.`,
       'Expedientes al inicio',
     ),
   ],
   trimestres: [cuentaPeriodos],
   patrones: [comportamiento],
   'treinta-y-tres': [
-    dosAnios((n, p) => `Una comunidad de ${n} personas pierde ${p} % de su población cada año.`, 'Personas'),
+    dosAnios((n, p) => `Una comunidad de ${n} personas pierde ${p}\u00a0% de su población cada año.`, 'Personas'),
     dosAnios(
-      (n, p) => `Una lengua originaria tiene ${n} hablantes, y pierde ${p} % de esas personas cada año.`,
+      (n, p) => `Una lengua originaria tiene ${n} hablantes, y pierde ${p}\u00a0% de esas personas cada año.`,
       'Personas',
     ),
   ],

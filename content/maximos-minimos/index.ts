@@ -85,7 +85,7 @@ export const paquete: PaqueteCertificacion = {
       idea: 'No confundas las preguntas: «¿cuántos abogados?» pide $h$; «¿cuántos casos?» pide $k$.',
       ampliar: [
         {
-          titulo: '¿De dónde sale $h$?',
+          titulo: '¿De dónde sale esa fórmula?',
           parrafos: [
             'La función $x^{2}-6x$ vale cero en $x=0$ y en $x=6$. Como la curva es [[simétrica]], su vértice está justo en medio: en 3.',
             'La fórmula da lo mismo: $-\\dfrac{-6}{2}=3$. Sumar un número a la función sube o baja la curva, pero no mueve ese centro.',

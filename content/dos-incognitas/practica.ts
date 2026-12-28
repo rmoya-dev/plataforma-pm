@@ -168,7 +168,7 @@ const parteApura: GeneradorPractica = (azar) => {
   const [n, p] = [azar(10, 60, 10), azar(10, 90, 10)];
   return {
     titulo: 'Halla la parte pura',
-    relato: `Un laboratorio necesita ${n} litros de alcohol al ${p} %.`,
+    relato: `Un laboratorio necesita ${n} litros de alcohol al ${p}\u00a0%.`,
     enunciado: '¿Cuántos litros de alcohol puro habrá en la mezcla?',
     respuesta: { tipo: 'numero', campo: 'Litros de alcohol puro', valor: (n * p) / 100 },
     errores: [
@@ -177,7 +177,7 @@ const parteApura: GeneradorPractica = (azar) => {
       { valor: p / 100, mensaje: 'Esa es la concentración. Falta multiplicarla por los litros.' },
     ],
     pista: 'Escribe el porcentaje en decimal y multiplica por los litros.',
-    guia: [`${p} % es $${p / 100}$.`, `$${p / 100}\\cdot${n}$.`],
+    guia: [`${p}\u00a0% es $${p / 100}$.`, `$${p / 100}\\cdot${n}$.`],
     explicacion: `$${p / 100}\\cdot${n}=${(n * p) / 100}$ litros.`,
   };
 };
@@ -191,21 +191,21 @@ const mezclaDos: GeneradorPractica = (azar) => {
   const m = 100 * n;
   return {
     titulo: 'Prepara la mezcla',
-    relato: `Para una prueba se mezclan una solución al ${a} % y otra al ${b} %. Se quiere obtener ${numero(m)} mililitros al ${c} %.`,
-    enunciado: `¿Cuántos mililitros de la solución al ${b} % se usan?`,
+    relato: `Para una prueba se mezclan una solución al ${a}\u00a0% y otra al ${b}\u00a0%. Se quiere obtener ${numero(m)} mililitros al ${c}\u00a0%.`,
+    enunciado: `¿Cuántos mililitros de la solución al ${b}\u00a0% se usan?`,
     respuesta: { tipo: 'numero', campo: 'Mililitros', valor: 100 * y },
     errores: [
-      { valor: 100 * x, mensaje: `Esa es la cantidad de la solución al ${a} %.` },
+      { valor: 100 * x, mensaje: `Esa es la cantidad de la solución al ${a}\u00a0%.` },
       { valor: m / 2, mensaje: 'Mitad y mitad daría el promedio de los dos porcentajes.' },
       { valor: (m * c) / 100, mensaje: 'Esa es la cantidad de sustancia pura al final.' },
     ],
-    pista: `Si $y$ es lo que se usa al ${b} %, de la otra se usa $${num(m)}-y$.`,
+    pista: `Si $y$ es lo que se usa al ${b}\u00a0%, de la otra se usa $${num(m)}-y$.`,
     guia: [
       `Pura al final: $${c / 100}\\cdot${num(m)}=${num((m * c) / 100)}$.`,
       `$${a / 100}(${num(m)}-y)+${b / 100}y=${num((m * c) / 100)}$.`,
       `$${num(b - a) === '0' ? '' : (b - a) / 100}y=${num((m * (c - a)) / 100)}$.`,
     ],
-    explicacion: `$y=${num(100 * y)}$ mililitros al ${b} % y ${numero(100 * x)} al ${a} %.`,
+    explicacion: `$y=${num(100 * y)}$ mililitros al ${b}\u00a0% y ${numero(100 * x)} al ${a}\u00a0%.`,
   };
 };
 

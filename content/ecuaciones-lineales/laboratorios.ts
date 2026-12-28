@@ -470,14 +470,14 @@ export const margen: Laboratorio = {
   ],
   barras: ({ c = 0, g = 0 }) => [
     {
-      nombre: `Gana ${g} % del costo`,
+      nombre: `Gana ${g}\u00a0% del costo`,
       partes: [
         { nombre: 'Costo', valor: c, tono: 'base' },
         { nombre: 'Ganancia', valor: (c * g) / 100, tono: 'extra' },
       ],
     },
     {
-      nombre: `Gana ${g} % de la venta`,
+      nombre: `Gana ${g}\u00a0% de la venta`,
       partes: [
         { nombre: 'Costo', valor: c, tono: 'base' },
         { nombre: 'Ganancia', valor: c / (1 - g / 100) - c, tono: 'extra' },
@@ -485,7 +485,7 @@ export const margen: Laboratorio = {
     },
   ],
   lectura: ({ c = 0, g = 0 }) =>
-    `Sobre el costo, vende a ${dinero(c * (1 + g / 100))}. Sobre la venta, a ${dinero(c / (1 - g / 100))}: el costo es el ${100 - g} % del precio.`,
+    `Sobre el costo, vende a ${dinero(c * (1 + g / 100))}. Sobre la venta, a ${dinero(c / (1 - g / 100))}: el costo es el ${100 - g}\u00a0% del precio.`,
 };
 
 export const depreciacion: Laboratorio = {

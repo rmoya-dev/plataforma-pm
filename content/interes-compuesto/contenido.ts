@@ -14,14 +14,14 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'descubre',
-      etiqueta: 'Descubre',
+      etiqueta: 'Comprende',
       subtitulo: 'Interés sobre interés',
       retos: [
         {
           clave: 'segundo-anio',
           titulo: '¿Sobre qué se calcula el interés?',
           relato:
-            'Depositas S/ 1 000 al 2 % anual y los intereses se capitalizan cada año. Al final del primer año tienes S/ 1 020.',
+            'Depositas S/ 1 000 al 2 % anual y los intereses se capitalizan cada año. Al final del primer año tienes S/ 1 020.',
           pasos: [
             {
               clave: 'p1',
@@ -50,10 +50,10 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué tipo de interés es y cuál es su tasa?',
               opciones: [
-                { clave: 'a', texto: 'Simple, al 6 % anual' },
-                { clave: 'b', texto: 'Compuesto, al 60 % anual' },
-                { clave: 'c', texto: 'Simple, al 1.06 % anual' },
-                { clave: 'd', texto: 'Compuesto, al 6 % anual' },
+                { clave: 'a', texto: 'Simple, al 6 % anual' },
+                { clave: 'b', texto: 'Compuesto, al 60 % anual' },
+                { clave: 'c', texto: 'Simple, al 1.06 % anual' },
+                { clave: 'd', texto: 'Compuesto, al 6 % anual' },
               ],
             },
           ],
@@ -61,7 +61,7 @@ export const contenido: Certificacion = {
         {
           clave: 'diferencia',
           titulo: 'La reserva del estudio jurídico (Derecho)',
-          relato: 'Un estudio guarda S/ 1 000 al 6 % anual durante 10 años. Con interés simple tendría S/ 1 600.',
+          relato: 'Un estudio guarda S/ 1 000 al 6 % anual durante 10 años. Con interés simple tendría S/ 1 600.',
           pasos: [
             {
               clave: 'p1',
@@ -106,7 +106,7 @@ export const contenido: Certificacion = {
           clave: 'investigacion',
           titulo: 'Mientras llegan los permisos (Psicología)',
           relato:
-            'Un equipo recibe S/ 25 000 para un estudio de salud mental, pero los permisos tardan 3 años. El banco paga 5.5 % anual con capitalización trimestral.',
+            'Un equipo recibe S/ 25 000 para un estudio de salud mental, pero los permisos tardan 3 años. El banco paga 5.5 % anual con capitalización trimestral.',
           pasos: [
             {
               clave: 'p1',
@@ -138,7 +138,7 @@ export const contenido: Certificacion = {
           clave: 'valor-presente',
           titulo: '¿Cuánto depositar hoy? (Psicología)',
           relato:
-            'Una clínica necesitará S/ 45 000 dentro de 5 años para renovar sus equipos de evaluación. El banco paga 7.2 % anual con capitalización mensual.',
+            'Una clínica necesitará S/ 45 000 dentro de 5 años para renovar sus equipos de evaluación. El banco paga 7.2 % anual con capitalización mensual.',
           pasos: [
             {
               clave: 'p1',
@@ -179,7 +179,7 @@ export const contenido: Certificacion = {
           clave: 'dos-bancos',
           titulo: '¿Qué banco conviene? (Derecho)',
           relato:
-            'Un estudio jurídico reservará S/ 40 000 durante 10 años. El Banco A paga 6 % anual y capitaliza una vez al año. El Banco B también paga 6 %, pero capitaliza cada semestre y termina con S/ 72 244.45.',
+            'Un estudio jurídico reservará S/ 40 000 durante 10 años. El Banco A paga 6 % anual y capitaliza una vez al año. El Banco B también paga 6 %, pero capitaliza cada semestre y termina con S/ 72 244.45.',
           pasos: [
             {
               clave: 'p1',
@@ -196,7 +196,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué le recomiendas al estudio?',
               opciones: [
                 { clave: 'a', texto: 'El Banco B: rinde S/ 610.54 más con la misma tasa' },
-                { clave: 'b', texto: 'Cualquiera: los dos pagan 6 %' },
+                { clave: 'b', texto: 'Cualquiera: los dos pagan 6 %' },
                 { clave: 'c', texto: 'El Banco A: capitaliza menos veces y es más seguro' },
               ],
             },

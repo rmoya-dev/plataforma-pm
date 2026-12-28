@@ -122,8 +122,8 @@ export const apoyos: Readonly<Record<string, Apoyo>> = {
     ],
     formulas: [
       {
-        tex: '\\text{pura}=\\text{concentración}\\cdot\\text{litros}',
-        lectura: 'La concentración se escribe en decimal.',
+        tex: 'p=c\\cdot L',
+        lectura: '$p$ es la cantidad pura; $c$, la concentración en decimal; $L$, los litros.',
       },
     ],
     ejemplo: {

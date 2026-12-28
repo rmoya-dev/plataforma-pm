@@ -30,7 +30,7 @@ const cuantoQueda =
     const p = azar(60, 90, 10);
     return {
       titulo: 'Queda una parte',
-      relato: `${relato} Cada ${unidad} queda el ${p} % de lo que había en la anterior. Al inicio es el 100\u00a0%.`,
+      relato: `${relato} Cada ${unidad} queda el ${p}\u00a0% de lo que había en la anterior. Al inicio es el 100\u00a0%.`,
       enunciado: `¿Qué porcentaje queda después de 2 ${unidad}s?`,
       respuesta: { tipo: 'numero', campo: 'Porcentaje', valor: (p * p) / 100 },
       errores: [
@@ -43,7 +43,7 @@ const cuantoQueda =
       ],
       pista: `Multiplica dos veces por $0.${p / 10}$.`,
       guia: [`Primera: $100\\cdot0.${p / 10}=${p}$.`, `Segunda: $${p}\\cdot0.${p / 10}$.`],
-      explicacion: `$100\\cdot0.${p / 10}\\cdot0.${p / 10}=${(p * p) / 100}$. Queda el ${(p * p) / 100} %.`,
+      explicacion: `$100\\cdot0.${p / 10}\\cdot0.${p / 10}=${(p * p) / 100}$. Queda el ${(p * p) / 100}\u00a0%.`,
     };
   };
 
