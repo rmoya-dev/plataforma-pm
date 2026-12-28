@@ -14,7 +14,7 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'descubre',
-      etiqueta: 'Descubre',
+      etiqueta: 'Comprende',
       subtitulo: '¿Qué exponente falta?',
       retos: [
         {
@@ -102,7 +102,13 @@ export const contenido: Certificacion = {
           titulo: 'La incógnita dentro del logaritmo',
           relato: 'Resuelve $\\log(x+1)=2$.',
           pasos: [
-            { clave: 'p1', tipo: 'numero', enunciado: '¿Cuánto vale $x$?', etiquetaCampo: 'Valor de x', decimales: 0 },
+            {
+              clave: 'p1',
+              tipo: 'numero',
+              enunciado: '¿Cuánto vale $x$?',
+              etiquetaCampo: 'Valor de x',
+              decimales: 0,
+            },
           ],
         },
         {
