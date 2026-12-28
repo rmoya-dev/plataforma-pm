@@ -14,7 +14,7 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'plantea',
-      etiqueta: 'Plantea',
+      etiqueta: 'Comprende',
       subtitulo: 'Del texto a las ecuaciones',
       retos: [
         {
