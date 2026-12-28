@@ -19,16 +19,21 @@ export function LaboratorioFase({
   laboratorio,
   despejes,
   hechas,
+  despejadas = 0,
   guiado = false,
   onHechas,
+  onDespejadas,
 }: {
   laboratorio: Laboratorio;
   despejes?: readonly EcuacionLineal[] | undefined;
   /** Predicciones ya respondidas de este laboratorio. */
   hechas: readonly Predicha[];
+  /** Ecuaciones ya resueltas en «Despeja». */
+  despejadas?: number;
   /** Primero predecir y después explorar. */
   guiado?: boolean;
   onHechas: (hechas: readonly Predicha[]) => void;
+  onDespejadas: (n: number) => void;
 }) {
   const total = (laboratorio.apuestas ?? laboratorio.predicciones)?.length ?? 0;
   const terminadas = total > 0 && hechas.length >= total;
@@ -44,6 +49,11 @@ export function LaboratorioFase({
   return (
     <section className="laboratorio" aria-label="Laboratorio">
       <h4>Laboratorio: {modo === 'despeja' ? 'despeja paso a paso' : laboratorio.titulo}</h4>
+      {guiado && (
+        <p className="nota nota-junta">
+          Opcional: úsalo antes o después de tu reto. No da XP ni hace falta para avanzar.
+        </p>
+      )}
       {modos.length > 1 && (
         <div className={`modos ${modos.length > 2 ? 'modos-3' : ''}`} role="group" aria-label="Forma de trabajo">
           {modos.map(({ id, texto, Icono }) => (
@@ -55,7 +65,7 @@ export function LaboratorioFase({
         </div>
       )}
       {modo === 'despeja' && despejes ? (
-        <Despeje ecuaciones={despejes} />
+        <Despeje ecuaciones={despejes} hechas={despejadas} onHechas={onDespejadas} />
       ) : modo === 'predice' && laboratorio.apuestas ? (
         <ApuestasCaso laboratorio={laboratorio} hechas={hechas} onHechas={onHechas} />
       ) : modo === 'predice' ? (

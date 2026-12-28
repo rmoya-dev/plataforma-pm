@@ -35,7 +35,7 @@ export function RetoCertificacion({
   resuelto,
   intentos,
   conPausa,
-  guiado = false,
+  encabezado,
   onResuelto,
 }: {
   reto: Reto;
@@ -45,7 +45,7 @@ export function RetoCertificacion({
   intentos: Intentos;
   /** El docente la recorre sin esperas. */
   conPausa: boolean;
-  guiado?: boolean;
+  encabezado: string;
   onResuelto: () => void;
 }) {
   const [hechos, setHechos] = useState(resuelto ? reto.pasos.length : 0);
@@ -55,7 +55,7 @@ export function RetoCertificacion({
   return (
     <article className="reto" aria-labelledby={`reto-${reto.clave}`}>
       <h4 id={`reto-${reto.clave}`}>
-        {guiado ? 'Tu reto' : 'El caso'}
+        {encabezado}
         {reto.jefe && <span className="insignia">Reto final</span>}
       </h4>
       <p>

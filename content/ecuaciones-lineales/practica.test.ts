@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { azarCon, crearPractica } from '../practica.ts';
-import { practica } from './practica.ts';
+import { practicaReto } from './practica.ts';
 
 /** Vuelve a resolver cada ejercicio a partir de lo que lee el estudiante, sin usar los números con que se armó. */
 let semilla = 11;
 const azar = azarCon(() => (semilla = (semilla * 48271) % 2147483647) / 2147483647);
 const numeros = (t: string) =>
   [...t.replace(/[\u00a0]|\\,(?=\d)/g, '').matchAll(/\d+(\.\d+)?/g)].map((m) => Number(m[0]));
+
+const cuantas = (r: string) => {
+  const [fijo = 0, hora = 0, total = 0] = numeros(r);
+  return (total - fijo) / hora;
+};
+const { investigador = [], terreno = [], porcentajes = [], ...numericos } = practicaReto;
 
 const resolver: Record<string, (relato: string, enunciado: string) => number> = {
   'Deja sola la incógnita': (r) => {
@@ -19,10 +25,9 @@ const resolver: Record<string, (relato: string, enunciado: string) => number> = 
     const d = Number(m[5] ?? 0) * (m[4] === '-' ? -1 : 1);
     return (d + Number(m[2])) / (Number(m[1]) - Number(m[3]));
   },
-  '¿Cuántas sesiones fueron?': (r) => {
-    const [fijo = 0, hora = 0, total = 0] = numeros(r);
-    return (total - fijo) / hora;
-  },
+  '¿Cuántas sesiones fueron?': cuantas,
+  '¿Cuántas reuniones fueron?': cuantas,
+  '¿Cuántas audiencias fueron?': cuantas,
   'Quita el impuesto': (r) => (numeros(r)[0] ?? 0) / 1.18,
   'Ganancia sobre la venta': (r) => {
     const [costo = 0, g = 0] = numeros(r);
@@ -63,7 +68,7 @@ function valor(tex: string, x: number): number {
 describe('práctica del tema 1', () => {
   it('las respuestas numéricas salen de resolver lo que dice el enunciado', () => {
     const vistos = new Set<string>();
-    for (const g of [...practica.resuelve, ...practica.aplica])
+    for (const g of Object.values(numericos).flat())
       for (let n = 0; n < 200; n++) {
         const { reto, clave } = crearPractica(g, azar);
         const c = clave.pasos.practica;
@@ -78,7 +83,7 @@ describe('práctica del tema 1', () => {
   });
 
   it('en las alternativas, solo la correcta da el resultado esperado', () => {
-    for (const [i, g] of practica.plantea.entries())
+    for (const [i, g] of [investigador, porcentajes, terreno].flatMap((l, i) => l.map((g) => [i, g] as const)))
       for (let n = 0; n < 200; n++) {
         const { reto } = crearPractica(g, azar);
         const paso = reto.pasos[0];

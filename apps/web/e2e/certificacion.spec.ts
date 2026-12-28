@@ -417,6 +417,30 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(comprobacion).toContainText('es la solución');
       await revisarPagina(page);
 
+      // Las ecuaciones se terminan: no vuelven a empezar solas, y se recuerda dónde iba.
+      const zona = page.getByRole('region', { name: 'Laboratorio' });
+      for (const [i, [quita, suma, divide]] of (
+        [
+          ['3', '4', '4'],
+          ['2', '5', '4'],
+          ['3', '9', '5'],
+        ] as const
+      ).entries()) {
+        await zona.getByRole('button', { name: 'Siguiente ecuación' }).click();
+        await expect(zona).toContainText(`Ecuación ${i + 2} de 4`);
+        await aplicar('Restar', quita, true);
+        await aplicar('Sumar', suma);
+        await aplicar('Dividir', divide);
+      }
+      await zona.getByRole('button', { name: 'Terminar' }).click();
+      await expect(zona).toContainText('Resolviste las 4 ecuaciones.');
+      await revisarPagina(page);
+      await zona.getByRole('button', { name: 'Predice', exact: true }).click();
+      await zona.getByRole('button', { name: 'Despeja', exact: true }).click();
+      await expect(zona).toContainText('Resolviste las 4 ecuaciones.');
+      await verParte(page, 'Tu reto');
+      await expect(page.getByText('Solo tú puedes avanzar sin resolver')).toBeVisible();
+
       await page.getByRole('button', { name: '3. Aplica' }).click();
       await verParte(page, 'Laboratorio');
       await page.getByRole('button', { name: 'Explora', exact: true }).click();
@@ -500,6 +524,10 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(marcador(page)).toContainText('0 de 165 XP');
       await expect(page.getByText('Avance guardado.')).toBeVisible();
       await expect(page.getByRole('heading', { name: /^Practica más/ })).toHaveCount(0);
+      // Sin resolver no se avanza; lo demás es opcional.
+      await expect(page.getByRole('button', { name: 'Siguiente reto', includeHidden: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Reto 2', exact: true })).toBeDisabled();
+      await expect(page.getByRole('button', { name: /2\. Resuelve/ })).toBeDisabled();
 
       // Primero la teoría general y después el ejemplo del caso, los dos abiertos.
       await expect(page.getByText('Forma general:')).toBeVisible();
@@ -509,6 +537,16 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await page.getByRole('button', { name: 'incógnita', exact: true }).click();
       const tarjeta = page.getByRole('dialog', { name: 'incógnita' });
       await expect(tarjeta).toContainText('Es el dato que todavía no conoces');
+      // Queda pegada a la palabra, sin taparla.
+      await expect(tarjeta).toBeVisible();
+      const palabra = await page.getByRole('button', { name: 'incógnita', exact: true }).boundingBox();
+      const caja = await tarjeta.boundingBox();
+      if (!palabra || !caja) throw new Error('no se ve la definición');
+      const hueco = Math.max(caja.y - (palabra.y + palabra.height), palabra.y - (caja.y + caja.height));
+      expect(hueco).toBeGreaterThanOrEqual(0);
+      expect(hueco).toBeLessThan(16);
+      expect(caja.x).toBeLessThanOrEqual(palabra.x + palabra.width);
+      expect(caja.x + caja.width).toBeGreaterThan(palabra.x);
       await revisarPagina(page);
       await page.keyboard.press('Escape');
       await expect(tarjeta).toBeHidden();
@@ -519,7 +557,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       // Laboratorio: la meta se cumple al mover el control.
       await verParte(page, 'Laboratorio');
       const zona = page.getByRole('region', { name: 'Laboratorio' });
-      await expect(zona).toContainText('la psicóloga cobraba');
+      await expect(zona).toContainText('Una psicóloga cobra');
       for (const boton of ['Siguiente predicción', 'Terminar']) {
         await zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button').first().click();
         await zona.getByRole('button', { name: 'Comprobar predicción' }).click();
@@ -574,9 +612,11 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
           await practica.getByRole('button', { name: 'Comprobar' }).click();
         }
         await revisarPagina(page);
-        await practica.getByRole('button', { name: 'Otro ejercicio' }).click();
+        await practica.getByRole('button', { name: /^(Siguiente ejercicio|Terminar)$/ }).click();
       }
-      await expect(practica).toContainText('Llevas 3 resueltos');
+      await expect(practica).toContainText('Resolviste 3 de 3');
+      await expect(practica.getByRole('group', { name: 'Alternativas' })).toHaveCount(0);
+      await revisarPagina(page);
 
       // Cierre: lo escrito se queda en este dispositivo.
       await page.getByRole('button', { name: /^3\. Aplica/ }).click();

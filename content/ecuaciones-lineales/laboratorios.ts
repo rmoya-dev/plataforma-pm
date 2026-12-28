@@ -18,10 +18,11 @@ export const honorarios: Laboratorio = {
     cumple: ({ b, m, x }) => b === 300 && m === 40 && x === 15,
     logro: 'Con 15 horas cobra $300+40\\cdot15=900$ soles.',
   },
+  contexto: 'Una psicóloga cobra S/ 300 fijos por preparar un taller y S/ 40 por cada hora que lo dicta.',
   apuestas: [
     {
       situacion:
-        'Por un taller de 10 horas la psicóloga cobraba S/ 700. Ahora duplica su pago por hora, de S/ 40 a S/ 80. Los S/ 300 fijos no cambian.',
+        'Por un taller de 10 horas cobraba S/ 700. Ahora duplica su pago por hora, de S/ 40 a S/ 80. Los S/ 300 fijos no cambian.',
       pregunta: '¿Cuánto cobrará por esas 10 horas?',
       opciones: [
         { clave: 'a', texto: 'S/ 1 400, el doble' },
@@ -34,7 +35,7 @@ export const honorarios: Laboratorio = {
         'Solo se duplica la parte de las horas, de 400 a 800 soles: $300+80\\cdot10=1\\,100$. En la gráfica, la recta empieza en el mismo punto y sube más rápido.',
     },
     {
-      situacion: 'Ahora sube solo el monto fijo, de S/ 300 a S/ 1 000. La hora sigue en S/ 40.',
+      situacion: 'Sube solo el monto fijo, de S/ 300 a S/ 1 000. La hora sigue en S/ 40.',
       pregunta: '¿Quién paga más que antes?',
       opciones: [
         { clave: 'a', texto: 'Todos pagan S/ 700 más' },
@@ -90,10 +91,12 @@ export const honorarios: Laboratorio = {
 export const horasExtra: Laboratorio = {
   titulo: 'más horas, más pago',
   sinExplorar: true,
+  contexto:
+    'Un investigador cobra S/ 500 fijos por un estudio y S/ 60 por cada hora de entrevistas. Por el último recibió S/ 1 400.',
   apuestas: [
     {
-      situacion: 'El investigador recibió S/ 2 000 en vez de S/ 1 400.',
-      pregunta: '¿Cuántas horas más trabajó?',
+      situacion: 'Por el siguiente estudio, con las mismas tarifas, recibe S/ 2 000 en vez de S/ 1 400.',
+      pregunta: '¿Cuántas horas más de entrevistas hizo?',
       opciones: [
         { clave: 'a', texto: '10 horas más' },
         { clave: 'b', texto: '20 horas más' },
@@ -125,9 +128,10 @@ export const horasExtra: Laboratorio = {
 export const otroAncho: Laboratorio = {
   titulo: 'crece el perímetro',
   sinExplorar: true,
+  contexto: 'Un terreno rectangular mide 80 m de largo y 45 m de ancho. Su perímetro es de 250 m.',
   apuestas: [
     {
-      situacion: 'Un terreno mide 80 m de largo y 45 m de ancho. Su perímetro aumenta 20 m y el largo no cambia.',
+      situacion: 'El perímetro aumenta 20 m y el largo no cambia.',
       pregunta: '¿Cuánto aumenta el ancho?',
       opciones: [
         { clave: 'a', texto: '10 m' },
@@ -156,10 +160,10 @@ export const balanza: Laboratorio = {
     cumple: ({ x }) => x === 6,
     logro: 'Con 6 expedientes las dos cobran S/ 30. Ese valor resuelve $5x=2x+18$.',
   },
+  contexto: 'La imprenta A cobra S/ 5 por expediente. La imprenta B cobra S/ 2 por expediente más S/ 18 fijos.',
   apuestas: [
     {
-      situacion:
-        'El estudio debe copiar 3 expedientes. La imprenta A cobra S/ 5 por cada uno. La B cobra S/ 2 por cada uno más S/ 18 fijos.',
+      situacion: 'Un estudio jurídico debe copiar 3 expedientes.',
       pregunta: '¿Dónde paga menos?',
       opciones: [
         { clave: 'a', texto: 'En la imprenta A' },
@@ -221,6 +225,7 @@ export const porcentaje: Laboratorio = {
     cumple: ({ p, c }) => p === 200 && c === -25,
     logro: 'Una rebaja de 25 % quita S/ 50. Se multiplica por 0.75.',
   },
+  contexto: 'Una consulta legal cuesta S/ 200.',
   apuestas: [
     {
       situacion: 'El estudio rebaja 30 % la consulta de S/ 200.',
@@ -297,26 +302,27 @@ export const porcentaje: Laboratorio = {
 export const terreno: Laboratorio = {
   titulo: 'mide un terreno',
   caso: {
-    situacion: 'Dos hermanos heredan un terreno de 80 m de largo y 45 m de ancho. Antes de dividirlo quieren cercarlo.',
-    meta: 'tienen 300 m de malla. Sin cambiar el largo, halla el ancho que la usa toda.',
+    situacion: 'Dos hermanos heredan un terreno de 80 m de largo y 45 m de ancho. Antes de dividirlo quieren cercarlo.',
+    meta: 'tienen 300 m de malla. Sin cambiar el largo, halla el ancho que la usa toda.',
     cumple: ({ l, a }) => l === 80 && a === 70,
     logro: 'Dos largos y dos anchos: $2\\cdot80+2\\cdot70=300$ m.',
   },
+  contexto: 'Dos hermanos quieren cercar con malla un terreno de 80 m de largo y 45 m de ancho.',
   apuestas: [
     {
-      situacion: 'Los hermanos amplían 10 m solo el ancho: de 45 a 55 m. El largo sigue en 80 m.',
+      situacion: 'Los hermanos amplían 10 m solo el ancho: de 45 a 55 m. El largo sigue en 80 m.',
       pregunta: '¿Cuánta malla más necesitan?',
       opciones: [
-        { clave: 'a', texto: '10 m más' },
-        { clave: 'b', texto: '20 m más' },
-        { clave: 'c', texto: '40 m más' },
+        { clave: 'a', texto: '10 m más' },
+        { clave: 'b', texto: '20 m más' },
+        { clave: 'c', texto: '40 m más' },
       ],
       correcta: 'b',
       valores: { a: 55 },
-      explicacion: 'El terreno tiene dos anchos, y cada uno crece 10 m. El perímetro pasa de 250 a 270 m.',
+      explicacion: 'El terreno tiene dos anchos, y cada uno crece 10 m. El perímetro pasa de 250 a 270 m.',
     },
     {
-      situacion: 'Les ofrecen cambiarlo por otro terreno, de 40 m de largo y 85 m de ancho.',
+      situacion: 'Les ofrecen cambiarlo por otro terreno, de 40 m de largo y 85 m de ancho.',
       pregunta: '¿Cuál necesita más malla?',
       opciones: [
         { clave: 'a', texto: 'El que tienen ahora' },
@@ -326,7 +332,7 @@ export const terreno: Laboratorio = {
       correcta: 'c',
       valores: { l: 40, a: 85 },
       explicacion:
-        'Los dos tienen 250 m de perímetro, pero no la misma área: el actual mide 3 600 m² y el otro, 3 400 m². Con la misma malla recibirían menos terreno.',
+        'Los dos tienen 250 m de perímetro, pero no la misma área: el actual mide 3 600 m² y el otro, 3 400 m². Con la misma malla recibirían menos terreno.',
     },
   ],
   parametros: [
@@ -346,10 +352,11 @@ export const factura: Laboratorio = {
     cumple: ({ v }) => v === 700,
     logro: 'El valor es S/ 700, porque $700\\cdot1.18=826$. Para volver atrás se divide: $826\\div1.18=700$.',
   },
+  contexto: 'Un informe psicológico cuesta S/ 1 000. Con el impuesto de 18 %, el total es S/ 1 180.',
   apuestas: [
     {
-      situacion: 'Otro informe cuesta S/ 1 000. Con el impuesto de 18 %, el total es S/ 1 180.',
-      pregunta: 'Si al total le quitas 18 %, ¿cuánto queda?',
+      situacion: 'Alguien quiere volver al precio sin impuesto y le resta 18 % al total.',
+      pregunta: '¿Cuánto queda?',
       opciones: [
         { clave: 'a', texto: 'S/ 1 000 exactos' },
         { clave: 'b', texto: 'Menos de S/ 1 000' },
@@ -419,9 +426,11 @@ export const margen: Laboratorio = {
     cumple: ({ c, g }) => c === 60 && g === 40,
     logro: 'Gana S/ 40, que es el 40 % de 100. Sobre el costo sería otro porcentaje.',
   },
+  contexto:
+    'Una librería jurídica compra un libro a S/ 60. Un socio calcula la ganancia como porcentaje del costo y el otro, como porcentaje del precio de venta.',
   apuestas: [
     {
-      situacion: 'Los socios suben la ganancia a 50 %. Uno la calcula sobre el costo y el otro, sobre la venta.',
+      situacion: 'Los dos quieren ganar 50 %, cada uno con su cálculo.',
       pregunta: '¿Con cuál venden más caro el libro de S/ 60?',
       opciones: [
         { clave: 'a', texto: 'Con el costo' },
@@ -489,6 +498,7 @@ export const depreciacion: Laboratorio = {
     cumple: ({ p, u, t }) => p === 3200 && u === 8 && t === 6,
     logro: 'Pierde S/ 400 cada año. A los 6 años vale $3\\,200-400\\cdot6=800$ soles.',
   },
+  contexto: 'Un consultorio compró una computadora a S/ 3 200 y espera usarla 8 años. Pierde el mismo valor cada año.',
   apuestas: [
     {
       situacion: 'El técnico dice que la computadora de S/ 3 200 durará solo 4 años, no 8.',

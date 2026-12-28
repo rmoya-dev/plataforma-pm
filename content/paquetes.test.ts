@@ -272,6 +272,14 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
     }
   });
 
+  it('en el recorrido guiado, cada predicción trae los datos del caso', () => {
+    if (!paquete.guiado) return;
+    for (const l of [...Object.values(laboratorios), ...Object.values(laboratoriosReto)]) {
+      expect(l.contexto, l.titulo).toMatch(/\d/);
+      expect(crudo(l.contexto ?? '')).toEqual([]);
+    }
+  });
+
   it('las predicciones de un caso caben en el laboratorio y cambian algo', () => {
     for (const l of [...Object.values(laboratorios), ...Object.values(laboratoriosReto)])
       for (const a of l.apuestas ?? []) {
@@ -318,11 +326,11 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
   });
 
   it('la práctica siempre sale bien escrita, con números razonables y sin alternativas repetidas', () => {
-    if (!paquete.practica) return;
-    expect(Object.keys(paquete.practica)).toEqual(contenido.fases.map((f) => f.clave));
+    if (paquete.practica) expect(Object.keys(paquete.practica)).toEqual(contenido.fases.map((f) => f.clave));
+    if (paquete.practicaReto) expect(Object.keys(paquete.practicaReto)).toEqual(retos.map((r) => r.clave));
     let semilla = 7;
     const azar = azarCon(() => (semilla = (semilla * 48271) % 2147483647) / 2147483647);
-    for (const [fase, generadores] of Object.entries(paquete.practica))
+    for (const [fase, generadores] of Object.entries({ ...paquete.practica, ...paquete.practicaReto }))
       for (const [i, generador] of generadores.entries())
         for (let n = 0; n < 300; n++) {
           const { reto, clave: r } = crearPractica(generador, azar);

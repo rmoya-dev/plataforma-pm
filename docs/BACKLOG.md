@@ -163,7 +163,10 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [x] Puntos por rapidez opcionales en los retos en vivo de todos los temas (ADR-0020)
 - [x] Si la plataforma se actualizó con la pestaña abierta, ofrece «Actualizar» en vez de un error sin salida
 - [x] Recargar con una certificación abierta ya no hace retroceder la página
-- [ ] Integrar el piloto y aplicar el esquema v19 en el ensayo; antes, respaldo y revisar si hay salas jugadas del tema 1
+- [x] Integrar el piloto y aplicar el esquema v19 en el ensayo; antes, respaldo y revisar si hay salas jugadas del tema 1 (26/12/2026)
+- [x] Tema 1, primera revisión de la responsable (27/12/2026): la definición sale junto a la palabra, cada predicción trae los datos del caso, las ecuaciones para despejar terminan, «Practica más» es del mismo tipo que el reto y tiene tres ejercicios, y se dice qué es opcional
+- [ ] Publicar en el ensayo los ajustes de la primera revisión del tema 1
+- [ ] La responsable revisa las situaciones nuevas de «Practica más» y los textos de «El caso» en las predicciones
 - [ ] Prueba del tema 1 con 3 a 5 estudiantes
 - [ ] La responsable aprueba el piloto del tema 1; después se llevan los cambios a los demás temas
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
