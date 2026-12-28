@@ -242,7 +242,9 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await page.getByRole('button', { name: '1. Comprende' }).click();
       await verParte(page, 'Tu reto');
       await expect(page.getByRole('button', { name: /^Lee el mensaje/ })).toBeDisabled();
-      await expect(page.getByRole('article').getByRole('button', { name: 'Comprobar' })).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole('article').getByRole('button', { name: 'Comprobar' })).toBeVisible({
+        timeout: 15_000,
+      });
       await responder(page, /^Crece/);
       await expect(marcador(page)).toContainText('1 de 9 retos · 10 de 165 XP');
       await expect(page.getByText('Avance guardado.')).toBeVisible();
