@@ -14,9 +14,32 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'observa',
-      etiqueta: 'Observa',
+      etiqueta: 'Comprende',
       subtitulo: '¿Máximo o mínimo?',
       retos: [
+        {
+          clave: 'tabla',
+          titulo: 'El vértice en una tabla',
+          relato: 'Una función cuadrática toma estos valores. Arriba está $x$; abajo, su resultado $f(x)$:',
+          tabla: {
+            encabezado: '$x$',
+            columnas: ['0', '1', '2', '3', '4'],
+            filas: [{ encabezado: '$f(x)$', valores: ['3', '0', '$-1$', '0', '3'] }],
+          },
+          pasos: [
+            {
+              clave: 'p1',
+              tipo: 'opciones',
+              enunciado: '¿Cuál es el vértice?',
+              opciones: [
+                { clave: 'a', texto: '$(2,-1)$' },
+                { clave: 'b', texto: '$(1,0)$' },
+                { clave: 'c', texto: '$(0,3)$' },
+                { clave: 'd', texto: '$(-1,2)$' },
+              ],
+            },
+          ],
+        },
         {
           clave: 'signo',
           titulo: 'Solo mira el signo',
@@ -34,29 +57,6 @@ export const contenido: Certificacion = {
                 { clave: 'a', texto: '$f(x)=-x^{2}+6x+5$' },
                 { clave: 'b', texto: '$g(x)=2x^{2}-8x+20$' },
                 { clave: 'c', texto: '$h(x)=-3x^{2}+18x+2$' },
-              ],
-            },
-          ],
-        },
-        {
-          clave: 'tabla',
-          titulo: 'El vértice en una tabla',
-          relato: 'Una función cuadrática toma estos valores:',
-          tabla: {
-            encabezado: '$x$',
-            columnas: ['0', '1', '2', '3', '4'],
-            filas: [{ encabezado: '$f(x)$', valores: ['3', '0', '$-1$', '0', '3'] }],
-          },
-          pasos: [
-            {
-              clave: 'p1',
-              tipo: 'opciones',
-              enunciado: '¿Cuál es el vértice?',
-              opciones: [
-                { clave: 'a', texto: '$(2,-1)$' },
-                { clave: 'b', texto: '$(1,0)$' },
-                { clave: 'c', texto: '$(0,3)$' },
-                { clave: 'd', texto: '$(-1,2)$' },
               ],
             },
           ],

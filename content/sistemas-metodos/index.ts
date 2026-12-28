@@ -1,12 +1,22 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { dosRectas, probador } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { cuentas, dosRectas, probador } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { comprende: dosRectas, resuelve: probador },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { comprende: dosRectas, resuelve: probador, aplica: cuentas },
   graficas: {
     cruce: {
       trazos: [
@@ -20,26 +30,54 @@ export const paquete: PaqueteCertificacion = {
   },
   teoria: {
     comprende: {
-      titulo: 'Un sistema son dos condiciones a la vez',
-      parrafos: ['Resolver un sistema de dos ecuaciones es hallar el par $(x,y)$ que cumple las dos al mismo tiempo.'],
+      titulo: 'Dos condiciones a la vez',
+      parrafos: [
+        'A veces una sola ecuación no alcanza: hay dos cantidades desconocidas y dos datos. Las dos ecuaciones juntas forman un [[sistema]].',
+        'Resolverlo es hallar el [[par]] $(x,y)$ que cumple las dos al mismo tiempo.',
+      ],
+      formulas: [
+        {
+          tex: '\\begin{cases}x+y=7\\\\3x-y=1\\end{cases}',
+          lectura:
+            'La llave indica que las dos se cumplen juntas. Aquí la solución es $(2,5)$: $2+5=7$ y $3\\cdot2-5=1$.',
+        },
+      ],
       puntos: [
-        'Cada ecuación lineal se dibuja como una recta.',
+        'Cada ecuación se dibuja como una recta.',
         'Si las rectas se cruzan, hay una solución: el punto de cruce.',
-        'Si son paralelas, no hay solución.',
+        'Si son [[paralelas]], no hay solución.',
         'Si son la misma recta, hay infinitas soluciones.',
       ],
-      idea: 'Para comprobar una respuesta, reemplázala en las dos ecuaciones, no solo en una.',
+      idea: 'Para comprobar una respuesta, escríbela en las dos ecuaciones, no solo en una.',
     },
     resuelve: {
-      titulo: 'Sustitución, igualación y reducción',
-      parrafos: ['Los tres métodos llegan a la misma respuesta. Elige el que deje menos cuentas.'],
-      puntos: [
-        'Sustitución: despeja una incógnita y reemplázala en la otra ecuación.',
-        'Igualación: despeja la misma incógnita en las dos y une los resultados.',
-        'Reducción: multiplica si hace falta y suma o resta para eliminar una incógnita.',
-        'Al final, reemplaza para hallar la otra incógnita y comprueba.',
+      titulo: 'Quedarse con una sola letra',
+      parrafos: [
+        'Con dos letras no se puede despejar un número. Por eso todos los métodos buscan lo mismo: que quede una sola.',
+        'Los dos principales son [[sustitución]] y [[reducción]]. Elige el que deje menos cuentas.',
       ],
-      idea: 'Sustitución conviene si una incógnita ya está casi sola; reducción, si los coeficientes son opuestos.',
+      puntos: [
+        'Sustitución: despeja una letra y escribe esa expresión en la otra ecuación.',
+        'Reducción: multiplica si hace falta y suma para que una letra desaparezca.',
+        'Con la letra que hallaste, vuelve y calcula la otra.',
+        'Comprueba el par en las dos ecuaciones.',
+      ],
+      idea: 'Sustitución conviene si una letra ya está casi sola; reducción, si hay números [[opuestos]].',
+      ampliar: [
+        {
+          titulo: '¿Y la igualación?',
+          parrafos: [
+            'Es un tercer método: despejas la misma letra en las dos ecuaciones e igualas los resultados.',
+            'En el fondo es una sustitución. Úsalo cuando las dos ecuaciones ya vienen despejadas.',
+          ],
+        },
+        {
+          titulo: '¿Por qué se pueden sumar dos ecuaciones?',
+          parrafos: [
+            'En una igualdad, los dos lados valen lo mismo. Si a la primera le sumas la segunda, agregas la misma cantidad a cada lado y la igualdad se mantiene.',
+          ],
+        },
+      ],
     },
     aplica: {
       titulo: 'Errores frecuentes',
@@ -47,8 +85,8 @@ export const paquete: PaqueteCertificacion = {
       puntos: [
         'Al multiplicar una ecuación, multiplica todos sus términos, también el que está solo.',
         'Al sustituir, pon paréntesis.',
-        'Al restar ecuaciones, cambia el signo de todos los términos.',
-        'Si queda $0=0$, hay infinitas soluciones; si queda algo falso como $0=5$, no hay ninguna.',
+        'Al sumar o restar ecuaciones, haz lo mismo en las tres columnas.',
+        'Si queda $0=0$, hay infinitas soluciones; si queda algo falso, no hay ninguna.',
       ],
       idea: 'Una respuesta comprobada en las dos ecuaciones es una respuesta segura.',
     },

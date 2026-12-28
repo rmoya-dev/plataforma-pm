@@ -4,7 +4,7 @@ Lista única de lo que la responsable debe revisar o decidir. Lo que se aprueba 
 
 ## 1. Contenido de las 14 certificaciones
 
-Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, dos laboratorios (tres en el tema 1) y un caso final con dictamen.
+Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docente ve todo abierto y nada se guarda. Cada una tiene 9 retos en 3 fases, teoría breve, tres laboratorios y un caso final con dictamen.
 
 | Revisado | Tema | Origen | Qué mirar con más cuidado |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docent
 | [ ] | 4. Máximos y mínimos | Certificación anterior y guía (sem. 4) | El caso final usa las oficinas de la guía |
 | [ ] | 5. Sistemas: métodos | Certificación anterior y guía (sem. 5) | El caso final (facturas del estudio jurídico) es nuevo |
 | [ ] | 6. Dos incógnitas | Certificación anterior | El reto de edades (derecho de familia) es nuevo; la feria se ambientó en salud mental |
-| [ ] | 7. Tres incógnitas | Certificación anterior | El caso del estadio se convirtió en auditoría: la cifra declarada de 15 000 palcos es nueva |
+| [ ] | 7. Tres incógnitas | Certificación anterior | El caso final es la auditoría de un congreso de Derecho; las cifras son nuevas |
 | [ ] | 8. Modelado exponencial | Certificación anterior | Selección de 9 de los 39 retos |
 | [ ] | 9. Crecimiento poblacional | Certificación anterior | Selección de retos |
 | [ ] | 10. Interés compuesto | Certificación anterior | Selección de retos |
@@ -22,6 +22,15 @@ Se revisa en la plataforma, en «Clase», con el botón «Proyectar»: la docent
 | [ ] | 12. Logaritmos | Escrito a partir de la guía (sem. 13) | En el caso del testigo, el límite de 63 puntos es inventado para el ejercicio; no es una regla legal |
 | [ ] | 13. Periodo de tiempo | Certificación anterior | Selección de retos |
 | [ ] | 14. Cálculo del tiempo | Escrito a partir de la guía (sem. 15) | El contrato de la represa exige aquí 8 000 peces antes del cuarto año; en el tema 9 exige 9 000 en el quinto |
+
+### Temas 2 al 14 con el recorrido guiado (27/12/2026)
+Hay un documento por unidad, con lo que ve el estudiante y, al inicio de cada tema, qué mirar primero:
+- [ ] [Unidad 1: temas 2, 3 y 4](revision/unidad-1-temas-2-a-4.md)
+- [ ] [Unidad 2: temas 5, 6 y 7](revision/unidad-2-temas-5-a-7.md)
+- [ ] [Unidad 3: temas 8 al 11](revision/unidad-3-temas-8-a-11.md)
+- [ ] [Unidad 4: temas 12, 13 y 14](revision/unidad-4-temas-12-a-14.md)
+
+Los mensajes de cada error y «Practica más» no están ahí: se ven al resolver en la plataforma.
 
 ### Tema 1: casos, curiosidad y práctica (modelo para los demás)
 - [ ] La pregunta de curiosidad y los nueve términos del glosario (`content/ecuaciones-lineales/ampliacion.ts`).
@@ -63,6 +72,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 
 - [ ] Los 18 ejercicios del tema 5 formulados para la plataforma; después se cargan con «Pegar varios». No están en el repositorio, porque el banco no se publica.
 - [ ] Tres casos nuevos del tema 1 (ahorro para Derecho y para Psicología, y variación en porcentaje), para cargar con «Pegar varios». Tampoco están en el repositorio.
+- [ ] Cuarenta casos intermedios nuevos, cuatro por tema en los temas 4 y 6 al 14, dos de Derecho y dos de Psicología. Tampoco están en el repositorio.
 - [ ] El prompt de «Crear con ayuda de IA» (`apps/web/src/prompt.ts`): probarlo con la IA que usen los docentes y ajustar sus reglas, por ejemplo de 2 a 4 preguntas por ejercicio.
 
 ## 4. Decisiones pendientes
@@ -77,7 +87,7 @@ Se revisan en «En vivo», eligiendo tema y ronda. Todas traen pista.
 - [x] Puntos por rapidez de los retos en vivo: opcionales, apagados al inicio (26/12/2026, ADR-0020).
 - [ ] Requisitos omitidos (`docs/REVISION_GENERAL.md`, sección 5): ¿siguen en pie las insignias, la racha y las reflexiones? ¿Se cambia «insertar en Google Sites» por un enlace?
 - [ ] «Mis notas»: ¿se muestra el promedio junto a la nota ajustada, con el mismo tamaño?
-- [ ] Certificación en el celular: la portada y la curiosidad ya se reducen en el tema 1; ¿se aplica a los demás?
+- [x] Certificación en el celular: la portada y la curiosidad ya se reducen en los 14 temas (27/12/2026).
 - [ ] Lo que se propone llevar del tema 1 a los demás: el nombre «Comprende», el orden Predice y después Explora, y el estilo.
 - [ ] Quién atiende a un estudiante que pide ver o eliminar sus datos, y en qué plazo.
 - [ ] Plazo para conservar las fotos de las entregas.

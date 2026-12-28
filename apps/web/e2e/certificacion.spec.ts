@@ -23,7 +23,7 @@ const alternativa = (page: Page, texto: RegExp) =>
   page.getByRole('group', { name: 'Alternativas' }).getByRole('button', { disabled: false }).filter({ hasText: texto });
 const responder = async (page: Page, texto: RegExp) => {
   await alternativa(page, texto).click();
-  await page.getByRole('button', { name: 'Comprobar' }).click();
+  await page.getByRole('article').getByRole('button', { name: 'Comprobar' }).click();
 };
 const siguiente = async (page: Page) => {
   await page.getByRole('button', { name: /^(Siguiente reto|Ir a la fase)/ }).click();
@@ -43,7 +43,8 @@ async function arrastrar(page: Page, tirador: Locator, dx: number, dy: number) {
 }
 /** Cada punto del laboratorio mueve algún valor al arrastrarlo, y el botón los devuelve al inicio. */
 async function arrastrarPuntos(page: Page) {
-  const valores = () => page.getByRole('slider').evaluateAll((s) => s.map((e) => (e as HTMLInputElement).value));
+  const valores = () =>
+    page.getByRole('slider').evaluateAll((s) => s.map((e) => `${e.id} ${(e as HTMLInputElement).value}`));
   const reiniciar = page.getByRole('button', { name: 'Reiniciar gráfica' });
   for (const punto of await page.locator('.tirador').all()) {
     const inicio = await valores();
@@ -51,7 +52,8 @@ async function arrastrarPuntos(page: Page) {
     if ((await valores()).join() === inicio.join()) await arrastrar(page, punto, -40, -40);
     expect(await valores()).not.toEqual(inicio);
     await reiniciar.click();
-    expect(await valores()).toEqual(inicio);
+    // Si al arrastrar se logró la meta del caso, aparecen los demás controles.
+    expect(await valores()).toEqual(expect.arrayContaining(inicio));
   }
 }
 /** Cada curva se dibujó de verdad: hay un trazo con recorrido por cada función. */
@@ -145,15 +147,23 @@ async function apostar(page: Page, laboratorio: Laboratorio) {
     await expect(zona.locator('.grafica-lienzo, .barras, .rectangulo')).toHaveCount(0);
     const elegida = a.opciones.find((o) => (o.clave === a.correcta) === (i === 0));
     const texto = elegida?.texto.replace(/\s/g, ' ') ?? '';
+    // Con fórmulas, el nombre accesible no es el texto escrito: se compara con el LaTeX de cada alternativa.
     const alternativas = zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button');
-    await (
-      texto.startsWith('$')
-        ? alternativas.filter({ has: page.locator('annotation', { hasText: texto.slice(1, -1) }) })
-        : zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button', { name: texto, exact: true })
-    ).click();
+    const escritas = await alternativas.evaluateAll((botones) =>
+      botones.map((boton) => {
+        const copia = boton.cloneNode(true) as Element;
+        for (const k of copia.querySelectorAll('.katex'))
+          k.replaceWith(`$${k.querySelector('annotation')?.textContent ?? ''}$`);
+        return copia.textContent.replace(/\s/g, ' ');
+      }),
+    );
+    expect(escritas).toContain(texto);
+    await alternativas.nth(escritas.indexOf(texto)).click();
     await comprobar.click();
     await expect(zona.getByText(i === 0 ? '¡Lo predijiste!' : 'No era esa.')).toBeVisible();
-    await expect(zona.locator('.grafica-lienzo svg, .barras, .rectangulo')).toHaveCount(1);
+    const { dibujo, barras, rectangulo, medidores } = laboratorio;
+    const figura = dibujo || barras || rectangulo ? '.grafica-lienzo svg, .barras, .rectangulo' : null;
+    await expect(zona.locator(figura ?? (medidores ? '.medidores' : '.lectura'))).toHaveCount(1);
     await expect(zona.locator('.alternativa-correcta')).toHaveCount(1);
     await revisarPagina(page);
     await zona.getByRole('button', { name: /^(Siguiente predicción|Terminar)$/ }).click();
@@ -161,8 +171,9 @@ async function apostar(page: Page, laboratorio: Laboratorio) {
   await terminarPredicciones(page, laboratorio.sinExplorar ? 'Despeja' : 'Explora');
 }
 async function numero(page: Page, campo: string, valor: string) {
-  await page.getByRole('textbox', { name: campo }).fill(valor);
-  await page.getByRole('button', { name: 'Comprobar' }).click();
+  const reto = page.getByRole('article');
+  await reto.getByRole('textbox', { name: campo }).fill(valor);
+  await reto.getByRole('button', { name: 'Comprobar' }).click();
 }
 
 test.describe('certificación corta de Modelado exponencial (H2)', () => {
@@ -197,13 +208,14 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await expect(marcador(page)).toContainText('0 de 9 retos');
       await expect(page.getByRole('button', { name: '2. Grafica' })).toBeDisabled();
       await expect(page.locator('.reto .grafica-lienzo svg')).toHaveCount(1);
-      await page.getByText('Teoría: La función exponencial').click();
+      await page.getByText(/^Teoría:/).click();
       await expect(page.getByText('Idea clave:')).toBeHidden();
-      await page.getByText('Teoría: La función exponencial').click();
+      await page.getByText(/^Teoría:/).click();
       await expect(page.getByText('Idea clave:')).toBeVisible();
       await revisarPagina(page);
 
       await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Explora', exact: true }).click();
       await expect(page.locator('.laboratorio .grafica-lienzo svg')).toHaveCount(1);
       // Laboratorio: al bajar de 1, la curva decrece.
       await page.getByRole('slider', { name: /Base/ }).fill('0.5');
@@ -219,17 +231,20 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
 
       // Fase 1: elegir no responde; un error da pista, no quita nada y pide leerla antes de seguir.
       await verParte(page, 'Tu reto');
-      await expect(page.getByRole('button', { name: 'Comprobar' })).toBeDisabled();
+      await expect(page.getByRole('article').getByRole('button', { name: 'Comprobar' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Siguiente reto' })).toBeDisabled();
       await responder(page, /^Decrece/);
-      await expect(page.getByRole('alert')).toContainText('Pista');
+      await expect(page.getByRole('alert')).toContainText('cada semana se agranda');
+      await expect(page.getByRole('alert')).not.toContainText('Pista');
       await alternativa(page, /^Crece/).click();
       await expect(page.getByRole('button', { name: /^Lee el mensaje/ })).toBeDisabled();
       // Cambiar de fase y volver no borra la espera.
-      await page.getByRole('button', { name: '1. Explora' }).click();
+      await page.getByRole('button', { name: '1. Comprende' }).click();
       await verParte(page, 'Tu reto');
       await expect(page.getByRole('button', { name: /^Lee el mensaje/ })).toBeDisabled();
-      await expect(page.getByRole('button', { name: 'Comprobar' })).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole('article').getByRole('button', { name: 'Comprobar' })).toBeVisible({
+        timeout: 15_000,
+      });
       await responder(page, /^Crece/);
       await expect(marcador(page)).toContainText('1 de 9 retos · 10 de 165 XP');
       await expect(page.getByText('Avance guardado.')).toBeVisible();
@@ -266,6 +281,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
 
       // Fase 2
       await verParte(page, 'Laboratorio');
+      await page.getByRole('button', { name: 'Explora', exact: true }).click();
       await expect(page.getByRole('slider', { name: /Desplazamiento/ })).toBeVisible();
       await arrastrar(page, page.locator('.tirador-guia'), 0, -40);
       expect(Number(await page.getByRole('slider', { name: /Desplazamiento/ }).inputValue())).toBeGreaterThan(0);
@@ -288,7 +304,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       await responder(page, /^Decaimiento puro/);
       await numero(page, 'Fármaco a las 8 h (mg)', '8');
       await numero(page, 'Fármaco a las 8 h (mg)', '7.6');
-      await expect(page.getByText('Paso a paso')).toBeVisible();
+      await expect(page.getByText('Paso a paso', { exact: true })).toBeVisible();
       await revisarPagina(page);
       await numero(page, 'Fármaco a las 8 h (mg)', '7,52');
       await responder(page, /el fármaco sigue presente/);
@@ -309,7 +325,7 @@ test.describe('certificación corta de Modelado exponencial (H2)', () => {
       expect((await espera).suggestedFilename()).toBe('constancia-tema-8-lucia-prueba-moodle.png');
 
       // Repaso de un reto anterior, con su respuesta y explicación.
-      await page.getByRole('button', { name: '1. Explora' }).click();
+      await page.getByRole('button', { name: '1. Comprende' }).click();
       await page.getByRole('button', { name: 'Reto 2, resuelto' }).click();
       await expect(page.getByText('Es el modelo clásico de la curva del olvido')).toBeVisible();
       await revisarPagina(page);

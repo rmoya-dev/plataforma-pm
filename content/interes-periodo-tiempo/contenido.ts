@@ -14,14 +14,14 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'despeja',
-      etiqueta: 'Despeja',
+      etiqueta: 'Comprende',
       subtitulo: 'El tiempo está en el exponente',
       retos: [
         {
           clave: 'aurelio',
           titulo: 'El ahorro de don Aurelio',
           relato:
-            'Don Aurelio tiene S/ 10 000 y quiere llegar a S/ 15 000. Con una tasa de 5 % anual, la ecuación es $(1.05)^{t}=1.5$.',
+            'Don Aurelio tiene S/ 10 000 y quiere llegar a S/ 15 000. Con una tasa de 5 % anual, la ecuación es $(1.05)^{t}=1.5$.',
           pasos: [
             {
               clave: 'p1',
@@ -59,7 +59,7 @@ export const contenido: Certificacion = {
           clave: 'duplicar',
           titulo: '¿Cuándo se duplica?',
           relato:
-            'Una consultora psicológica deposita S/ 1 000 al 4 % anual, con capitalización anual. Quiere saber cuándo tendrá S/ 2 000.',
+            'Una consultora psicológica deposita S/ 1 000 al 4 % anual, con capitalización anual. Quiere saber cuándo tendrá S/ 2 000.',
           pasos: [
             {
               clave: 'p1',
@@ -80,7 +80,7 @@ export const contenido: Certificacion = {
         {
           clave: 'capital',
           titulo: '¿El que tiene más duplica antes?',
-          relato: 'Manuel invierte S/ 500 y Rosa S/ 50 000, ambos al 3.25 % anual con capitalización anual.',
+          relato: 'Manuel invierte S/ 500 y Rosa S/ 50 000, ambos al 3.25 % anual con capitalización anual.',
           pasos: [
             {
               clave: 'p1',
@@ -99,7 +99,7 @@ export const contenido: Certificacion = {
           clave: 'maria',
           titulo: 'La meta de María',
           relato:
-            'María tiene S/ 8 000 y quiere llegar a S/ 12 000. Su tasa es 6.35 % anual con capitalización trimestral.',
+            'María tiene S/ 8 000 y quiere llegar a S/ 12 000. Su tasa es 6.35 % anual con capitalización trimestral.',
           pasos: [
             {
               clave: 'p1',
@@ -133,9 +133,9 @@ export const contenido: Certificacion = {
                 { clave: 'exagerada', texto: 'Exagerada' },
               ],
               elementos: [
-                { clave: 'uno', texto: '«Con 6 % anual, tu dinero se duplica en 12 años»' },
-                { clave: 'dos', texto: '«Con 8 % anual, tu dinero se triplica en 10 años»' },
-                { clave: 'tres', texto: '«Con 24 % anual, capitalizable cada mes, tu dinero se duplica en 3 años»' },
+                { clave: 'uno', texto: '«Con 6 % anual, tu dinero se duplica en 12 años»' },
+                { clave: 'dos', texto: '«Con 8 % anual, tu dinero se triplica en 10 años»' },
+                { clave: 'tres', texto: '«Con 24 % anual, capitalizable cada mes, tu dinero se duplica en 3 años»' },
               ],
             },
           ],

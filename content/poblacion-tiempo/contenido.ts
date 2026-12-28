@@ -14,14 +14,14 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'plantea',
-      etiqueta: 'Plantea',
+      etiqueta: 'Comprende',
       subtitulo: 'De la pregunta a la ecuación',
       retos: [
         {
           clave: 'ecuacion',
           titulo: 'Escribe la ecuación',
           relato:
-            'Una plaga de ratones sigue el modelo $N(x)=12\\cdot2^{x}$, con $x$ en años. El municipio quiere saber cuándo habrá 1 200 ratones.',
+            'Una plaga de ratones sigue el modelo $N(x)=12\\cdot2^{x}$, con $x$ en años. El municipio quiere saber cuándo habrá 1 200 ratones.',
           pasos: [
             {
               clave: 'p1',
@@ -53,7 +53,7 @@ export const contenido: Certificacion = {
               clave: 'p2',
               etiqueta: 'Despeja',
               tipo: 'numero',
-              enunciado: '¿En cuántos años habrá 1 200 ratones? Usa 2 decimales.',
+              enunciado: '¿En cuántos años habrá 1 200 ratones? Usa 2 decimales.',
               etiquetaCampo: 'Años',
               decimales: 2,
             },
@@ -63,7 +63,7 @@ export const contenido: Certificacion = {
           clave: 'entre',
           titulo: 'Estima antes de calcular',
           relato:
-            'Un laboratorio forense cultiva 15 bacterias que se duplican cada hora: $N(x)=15\\cdot2^{x}$. Necesita saber cuándo habrá 2 000.',
+            'Un laboratorio forense cultiva 15 bacterias que se duplican cada hora: $N(x)=15\\cdot2^{x}$. Necesita saber cuándo habrá 2 000.',
           pasos: [
             {
               clave: 'p1',
@@ -128,7 +128,7 @@ export const contenido: Certificacion = {
             {
               clave: 'p1',
               tipo: 'numero',
-              enunciado: '¿En cuántas semanas serán 1 000? Usa 2 decimales.',
+              enunciado: '¿En cuántas semanas serán 1 000? Usa 2 decimales.',
               etiquetaCampo: 'Semanas',
               decimales: 2,
             },
@@ -145,7 +145,7 @@ export const contenido: Certificacion = {
           clave: 'imposible',
           titulo: 'Una meta que no se alcanza',
           relato:
-            'Las aves de una reserva siguen el modelo $A(x)=\\dfrac{11\\,200}{1+55\\,e^{-0.0456x}}$, con $x$ en años. Una autoridad promete «15 000 aves en 100 años».',
+            'Las aves de una reserva siguen el modelo $A(x)=\\dfrac{11\\,200}{1+55\\,e^{-0.0456x}}$, con $x$ en años. Una autoridad promete «15 000 aves en 100 años».',
           pasos: [
             {
               clave: 'p1',
@@ -175,7 +175,7 @@ export const contenido: Certificacion = {
               ],
               elementos: [
                 { clave: 'cuantos', texto: '¿Cuántos habitantes habrá en 8 años?' },
-                { clave: 'cuando', texto: '¿Cuándo llegará a 20 000 habitantes?' },
+                { clave: 'cuando', texto: '¿Cuándo llegará a 20 000 habitantes?' },
                 { clave: 'duplica', texto: '¿En cuántos años se duplicará?' },
               ],
             },
@@ -219,7 +219,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Cumple el contrato?',
               opciones: [
                 { clave: 'a', texto: 'No: llega después del cuarto año' },
-                { clave: 'b', texto: 'No: 8 000 peces superan el tope' },
+                { clave: 'b', texto: 'No: 8 000 peces superan el tope' },
                 { clave: 'c', texto: 'Sí: llega antes de terminar el cuarto año' },
               ],
             },

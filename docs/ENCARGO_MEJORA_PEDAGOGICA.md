@@ -170,17 +170,17 @@ El 26 de diciembre, varios temas mostraron «No pudimos cargar la certificación
 
 | Etapa | Estado | Fecha | Notas |
 |---|---|---|---|
-| 0. Diagnóstico y matriz de la guía | Tema 1 listo | 26/12/2026 | [Matriz](matriz-cobertura.md). Temas 2 al 14: después de aprobar el piloto |
+| 0. Diagnóstico y matriz de la guía | Listo | 27/12/2026 | [Matriz](matriz-cobertura.md) de los 14 temas |
 | Aprobación de la etapa 0 | Aprobada | 26/12/2026 | Solo el tema 1, como piloto. Decisiones al final de la [matriz](matriz-cobertura.md) |
-| 1. Tema 1 | Construido, en revisión | 26/12/2026 | Probado en local; falta publicarlo en el ensayo |
-| Aprobación del tema 1 y prueba con 3 a 5 estudiantes | Pendiente | | |
-| 2. Temas 2, 3 y 4 | Pendiente | | |
-| 3. Temas 5 al 14 | Pendiente | | |
+| 1. Tema 1 | Publicado en el ensayo | 27/12/2026 | Con los ajustes de la primera revisión |
+| Aprobación del tema 1 y prueba con 3 a 5 estudiantes | Estructura aprobada | 27/12/2026 | Falta la prueba con estudiantes |
+| 2. Temas 2, 3 y 4 | Construido, en revisión | 27/12/2026 | [Revisión](revision/unidad-1-temas-2-a-4.md) |
+| 3. Temas 5 al 14 | Construido, en revisión | 27/12/2026 | Revisión de las unidades [2](revision/unidad-2-temas-5-a-7.md), [3](revision/unidad-3-temas-8-a-11.md) y [4](revision/unidad-4-temas-12-a-14.md) |
 
 **Decisiones para Flor**
 
 - [x] Contenidos de la guía que faltan en el tema 1: se agregan en la práctica y el banco.
-- [ ] Contenidos de la guía que faltan en los temas 2 al 14.
+- [ ] Contenidos de la guía que faltan en los temas 2 al 14: la propuesta está en la [matriz](matriz-cobertura.md).
 - [ ] Orden de las unidades 1 y 3, según el sílabo.
 - [ ] Tema 0 opcional.
 

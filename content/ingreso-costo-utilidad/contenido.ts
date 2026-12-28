@@ -14,7 +14,7 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'arma',
-      etiqueta: 'Arma',
+      etiqueta: 'Comprende',
       subtitulo: 'Las tres funciones',
       retos: [
         {
@@ -192,7 +192,7 @@ export const contenido: Certificacion = {
           titulo: 'Informe: ¿se publica el libro?',
           jefe: true,
           relato:
-            'Una editorial jurídica publicará un código comentado. Lo venderá a S/ 50, imprimir cada ejemplar cuesta S/ 25 y los costos fijos son S/ 500 000. Espera vender 18 000 ejemplares. El banco presta el dinero solo si la ganancia llega a S/ 150 000.',
+            'Una editorial jurídica publicará un código comentado. Lo venderá a S/ 50, imprimir cada ejemplar cuesta S/ 25 y los costos fijos son S/ 500 000. Espera vender 18 000 ejemplares. El banco presta el dinero solo si la ganancia llega a S/ 150 000.',
           pasos: [
             {
               clave: 'p1',
@@ -207,7 +207,7 @@ export const contenido: Certificacion = {
               etiqueta: 'Utilidad',
               tipo: 'numero',
               enunciado:
-                '¿Cuál sería la utilidad con 18 000 ejemplares, en soles? Si es pérdida, escribe el signo menos.',
+                '¿Cuál sería la utilidad con 18 000 ejemplares, en soles? Si es pérdida, escribe el signo menos.',
               etiquetaCampo: 'Utilidad (S/)',
               decimales: 0,
             },
@@ -225,7 +225,7 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Qué informas al directorio?',
               opciones: [
-                { clave: 'a', texto: 'Publicar: 18 000 ejemplares es una venta alta' },
+                { clave: 'a', texto: 'Publicar: 18 000 ejemplares es una venta alta' },
                 { clave: 'b', texto: 'Publicar: el precio es el doble del costo de imprimir' },
                 {
                   clave: 'c',

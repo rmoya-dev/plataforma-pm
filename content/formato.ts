@@ -24,3 +24,6 @@ export const conSigno = (x: number, resto = '', decimales = 0): string => {
 
 /** Soles sin céntimos si son exactos. */
 export const dinero = (x: number): string => soles(x, Number.isInteger(Number(x.toFixed(2))) ? 0 : 2);
+
+/** Primer término de una expresión: `3x`, `x` o `-x`. */
+export const termino = (n: number, letra: string): string => `${n === 1 ? '' : n === -1 ? '-' : num(n)}${letra}`;

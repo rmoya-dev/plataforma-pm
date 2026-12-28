@@ -42,7 +42,8 @@ it('acepta la respuesta redondeada y rechaza la de 1 centésima más', () => {
 
 it('la teoría no tiene fórmulas crudas y cubre cada fase', () => {
   expect(Object.keys(teoria)).toEqual(contenido.fases.map((f) => f.clave));
-  const fuera = JSON.stringify(teoria).replace(/\$[^$]+\$/g, '');
+  // Las fórmulas en grande (`tex`) son LaTeX puro, sin los signos de dólar.
+  const fuera = JSON.stringify(teoria, (k, v: unknown) => (k === 'tex' ? undefined : v)).replace(/\$[^$]+\$/g, '');
   expect(fuera).not.toMatch(/[$^\\]/);
 });
 

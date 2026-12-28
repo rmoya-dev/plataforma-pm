@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
+import { resumirAvance, totalesPorFase, validarCertificacion, VERSION_ESQUEMA_REQUERIDA, type Paso } from '@pm/engine';
 import { describe, expect, it } from 'vitest';
 import { azarCon, crearPractica } from './practica.ts';
 import { partirTerminos, type Dibujo, type Laboratorio, type PaqueteCertificacion } from './tipos.ts';
@@ -14,6 +14,11 @@ const sql = readdirSync(new URL('../supabase/migrations/', aqui))
   .map((f) => readFileSync(new URL(`../supabase/migrations/${f}`, aqui), 'utf8'))
   .join('\n')
   .replace(/\s+/g, ' ');
+
+it('el código espera la última versión del esquema', () => {
+  const versiones = [...sql.matchAll(/insert into public\.meta_esquema \(version, descripcion\) values \((\d+)/g)];
+  expect(Math.max(...versiones.map((v) => Number(v[1])))).toBe(VERSION_ESQUEMA_REQUERIDA);
+});
 
 const paquetes = await Promise.all(
   claves.map(async (c) => ((await import(`./${c}/index.ts`)) as { paquete: PaqueteCertificacion }).paquete),
@@ -251,8 +256,8 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
     expect([...usados].sort()).toEqual(Object.keys(paquete.glosario ?? {}).sort());
     expect(Object.values(paquete.glosario ?? {}).flatMap(crudo)).toEqual([]);
     // Solo la teoría y los párrafos de la ayuda saben mostrarlos.
-    expect(JSON.stringify([contenido, respuestas, Object.values(apoyos ?? {}).map((a) => a.ejemplo)])).not.toContain(
-      '[[',
+    expect(JSON.stringify([contenido, respuestas, Object.values(apoyos ?? {}).map((a) => a.ejemplo)])).not.toMatch(
+      /\[\[\p{L}/u,
     );
   });
 
@@ -353,7 +358,9 @@ describe.each(paquetes.map((p) => [p.contenido.clave, p] as const))('%s', (clave
           const c = r.pasos.practica;
           if (paso?.tipo === 'opciones') expect(new Set(paso.opciones.map((o) => o.texto)).size, donde).toBe(4);
           if (c?.tipo === 'numero') {
-            expect(Number.isInteger(c.valor) && c.valor > 0, donde).toBe(true);
+            // Los decimales se avisan en la pregunta.
+            const avisa = /decimal|céntimo/.test(paso?.enunciado ?? '');
+            expect((Number.isInteger(c.valor) || avisa) && c.valor > 0, donde).toBe(true);
             expect(c.guia?.length, donde).toBeGreaterThan(0);
           }
         }

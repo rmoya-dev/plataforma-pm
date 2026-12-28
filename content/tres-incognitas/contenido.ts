@@ -14,14 +14,14 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'plantea',
-      etiqueta: 'Plantea',
+      etiqueta: 'Comprende',
       subtitulo: 'Tres condiciones',
       retos: [
         {
           clave: 'comparacion',
-          titulo: 'La condición escondida',
+          titulo: 'La condición escondida (Psicología)',
           relato:
-            'Una cafetería universitaria mezcla $x$ kg de café tipo A, $y$ kg de tipo B y $z$ kg de tipo C. La receta exige la misma cantidad de tipo B que de tipo C.',
+            'Un centro de salud mental contrata al mes $x$ horas de internos, $y$ horas de orientadores y $z$ horas de tutores. La dirección exige tantas horas de orientadores como de tutores.',
           pasos: [
             {
               clave: 'p1',
@@ -38,18 +38,18 @@ export const contenido: Certificacion = {
         },
         {
           clave: 'cultivos',
-          titulo: 'La cooperativa agraria (Derecho agrario)',
+          titulo: 'Las horas del estudio (Derecho)',
           relato:
-            'Una cooperativa siembra maíz ($x$), papa ($y$) y quinua ($z$), en hectáreas. Cada hectárea cuesta S/ 45, S/ 60 y S/ 50.',
+            'Un estudio jurídico reparte sus horas del año entre trámites ($x$), asesorías ($y$) y litigios ($z$). Cada hora le cuesta S/ 45, S/ 60 y S/ 50, en ese orden.',
           pasos: [
             {
               clave: 'p1',
               tipo: 'clasificar',
               enunciado: '¿Qué expresa cada ecuación?',
               categorias: [
-                { clave: 'total', texto: 'Hectáreas disponibles' },
+                { clave: 'total', texto: 'Total de horas' },
                 { clave: 'costo', texto: 'Presupuesto' },
-                { clave: 'compara', texto: 'Comparación entre cultivos' },
+                { clave: 'compara', texto: 'Comparación entre tareas' },
               ],
               elementos: [
                 { clave: 'a', texto: '$x+y+z=1\\,200$' },
@@ -137,24 +137,24 @@ export const contenido: Certificacion = {
         },
         {
           clave: 'cafe',
-          titulo: 'La mezcla de café',
+          titulo: 'Las horas del centro',
           relato:
-            'Se preparan 100 kg de mezcla con costos de S/ 2.20, S/ 2.30 y S/ 2.60 por kilo. El costo total es S/ 240 y $y=z$. Al reemplazar $z$ por $y$, queda $x+2y=100$ y $2.2x+4.9y=240$.',
+            'El centro contrata 100 horas a S/ 22 las de internos ($x$), S/ 23 las de orientadores ($y$) y S/ 26 las de tutores ($z$). Gasta S/ 2 400 y $y=z$. Al reemplazar $z$ por $y$, queda $x+2y=100$ y $22x+49y=2\\,400$.',
           pasos: [
             {
               clave: 'p1',
-              etiqueta: 'Tipo B',
+              etiqueta: 'Orientadores',
               tipo: 'numero',
-              enunciado: '¿Cuántos kilos de tipo B se usan?',
-              etiquetaCampo: 'Kilos de tipo B',
+              enunciado: '¿Cuántas horas de orientadores contrata?',
+              etiquetaCampo: 'Horas de orientadores',
               decimales: 0,
             },
             {
               clave: 'p2',
-              etiqueta: 'Tipo A',
+              etiqueta: 'Internos',
               tipo: 'numero',
-              enunciado: '¿Cuántos kilos de tipo A?',
-              etiquetaCampo: 'Kilos de tipo A',
+              enunciado: '¿Cuántas horas de internos?',
+              etiquetaCampo: 'Horas de internos',
               decimales: 0,
             },
           ],
@@ -209,10 +209,10 @@ export const contenido: Certificacion = {
         },
         {
           clave: 'taquilla',
-          titulo: 'Auditoría de taquilla (Derecho)',
+          titulo: 'Auditoría del congreso (Derecho)',
           jefe: true,
           relato:
-            'En la inauguración de un estadio hubo $72\\,000$ espectadores con boletos populares ($x$), de preferencia ($y$) y de palco ($z$). El triple de la suma de populares y preferencia equivale a 13 veces los de palco. Se vendieron $6\\,500$ de preferencia más que populares. La empresa declaró $15\\,000$ boletos de palco. Tu auditoría lo comprueba.',
+            'Un congreso tuvo 720 inscritos: estudiantes ($x$), profesionales ($y$) e invitados que no pagan ($z$). El triple de la suma de estudiantes y profesionales equivale a 13 veces los invitados. Hubo 65 profesionales más que estudiantes. Los organizadores declararon 150 invitados. Tu auditoría lo comprueba.',
           pasos: [
             {
               clave: 'p1',
@@ -228,27 +228,27 @@ export const contenido: Certificacion = {
             },
             {
               clave: 'p2',
-              etiqueta: 'Palco',
+              etiqueta: 'Invitados',
               tipo: 'numero',
-              enunciado: 'Como $x+y=72\\,000-z$, halla los boletos de palco.',
-              etiquetaCampo: 'Boletos de palco',
+              enunciado: 'Como $x+y=720-z$, ¿cuántos invitados hubo?',
+              etiquetaCampo: 'Invitados',
               decimales: 0,
             },
             {
               clave: 'p3',
-              etiqueta: 'Populares',
+              etiqueta: 'Estudiantes',
               tipo: 'numero',
               enunciado:
-                'Quedan $58\\,500$ boletos entre populares y preferencia, y $y=x+6\\,500$. ¿Cuántos populares hubo?',
-              etiquetaCampo: 'Boletos populares',
+                'Quedan 585 inscritos entre estudiantes y profesionales, y $y=x+65$. ¿Cuántos estudiantes hubo?',
+              etiquetaCampo: 'Estudiantes',
               decimales: 0,
             },
             {
               clave: 'p4',
-              etiqueta: 'Preferencia',
+              etiqueta: 'Profesionales',
               tipo: 'numero',
-              enunciado: '¿Cuántos de preferencia?',
-              etiquetaCampo: 'Boletos de preferencia',
+              enunciado: '¿Cuántos profesionales?',
+              etiquetaCampo: 'Profesionales',
               decimales: 0,
             },
             {
@@ -258,7 +258,7 @@ export const contenido: Certificacion = {
               enunciado: '¿Qué concluye la auditoría?',
               opciones: [
                 { clave: 'a', texto: 'Coincide: la cifra declarada es correcta' },
-                { clave: 'b', texto: 'No coincide: hay 1 500 palcos de diferencia' },
+                { clave: 'b', texto: 'No coincide: hay 15 invitados de diferencia' },
                 { clave: 'c', texto: 'Faltan datos para saber si coincide' },
               ],
             },

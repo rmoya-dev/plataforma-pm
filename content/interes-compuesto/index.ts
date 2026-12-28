@@ -1,50 +1,101 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { simpleCompuesto, capitalizaciones } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { capitalizaciones, ofertas, simpleCompuesto } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { descubre: simpleCompuesto, calcula: capitalizaciones },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { descubre: simpleCompuesto, calcula: capitalizaciones, aplica: ofertas },
   graficas: {},
   teoria: {
     descubre: {
-      titulo: 'Simple o compuesto',
+      titulo: 'Intereses que ganan intereses',
       parrafos: [
-        'El interés es lo que se paga por usar un dinero durante un tiempo. La diferencia está en sobre qué monto se calcula.',
+        'El [[interés]] es lo que se paga por usar un dinero. Lo que se pone al inicio es el [[capital]]; lo que hay al final, el [[monto]].',
+        'En el interés simple, cada año se calcula sobre el capital inicial. En el compuesto, los intereses se suman y también ganan: a eso se le llama [[capitalizar]].',
+      ],
+      formulas: [
+        { tex: 'M=C\\,(1+r\\,t)', lectura: 'Simple: cada año se suma lo mismo. Su gráfica es una recta.' },
+        {
+          tex: 'M=C\\,(1+r)^{t}',
+          lectura:
+            'Compuesto, una vez al año: cada año se multiplica por $1+r$. Es el modelo de crecimiento del tema anterior.',
+        },
       ],
       puntos: [
-        'Interés simple: siempre se calcula sobre el capital inicial. $M=C\\,(1+r\\,t)$.',
-        'Interés compuesto: se calcula sobre el capital más los intereses ya ganados. $M=C\\,(1+r)^{t}$ si capitaliza una vez al año.',
-        'Capitalizar es sumar los intereses al capital.',
-        'En la gráfica, el simple es una recta y el compuesto es una curva que se eleva.',
+        '$r$ es la tasa anual en decimal: 6 % es $0.06$. $t$ son los años.',
+        'El primer año los dos dan igual. Desde el segundo, el compuesto se adelanta.',
+        'Ayuda a quien ahorra y perjudica a quien debe.',
       ],
-      idea: 'El interés compuesto ayuda a quien ahorra y perjudica a quien debe.',
+      idea: 'Pregunta siempre: ¿sobre qué cantidad se calcula el interés?',
+      ampliar: [
+        {
+          titulo: '¿De dónde sale la fórmula?',
+          parrafos: [
+            'Con S/ 1 000 al 6 %, al final del año 1 hay $1\\,000\\cdot1.06$.',
+            'El año 2 multiplica otra vez: $1\\,000\\cdot1.06\\cdot1.06=1\\,000\\cdot1.06^{2}$.',
+            'Cada año agrega un factor $1.06$. Por eso los años van en el exponente.',
+          ],
+        },
+      ],
     },
     calcula: {
-      titulo: 'La fórmula del monto',
-      parrafos: ['Si el banco capitaliza $n$ veces al año: $M=C\\left(1+\\dfrac{r}{n}\\right)^{n\\,t}$.'],
+      titulo: 'Capitalizar varias veces al año',
+      parrafos: [
+        'Un banco puede capitalizar cada mes o cada trimestre. La [[tasa anual]] es para todo el año, así que en cada periodo paga solo una parte.',
+        'La letra $n$ dice cuántas veces al año ocurre.',
+      ],
+      formulas: [
+        {
+          tex: 'M=C\\left(1+\\dfrac{r}{n}\\right)^{n\\,t}',
+          lectura: 'La tasa se reparte entre $n$ y el exponente cuenta todas las capitalizaciones.',
+        },
+        {
+          tex: 'C=\\dfrac{M}{\\left(1+\\frac{r}{n}\\right)^{n\\,t}}',
+          lectura: 'Para saber cuánto depositar hoy, divide.',
+        },
+      ],
       puntos: [
-        '$C$ es el capital; $M$, el monto final; $r$, la tasa anual en decimal; $t$, los años.',
         '$n$ vale 1 si es anual, 2 si es semestral, 4 si es trimestral, 6 si es bimestral y 12 si es mensual.',
         'El interés ganado es $I=M-C$.',
-        'Para saber cuánto depositar hoy, divide: $C=\\dfrac{M}{\\left(1+\\frac{r}{n}\\right)^{n\\,t}}$.',
+        'No redondees $\\dfrac{r}{n}$: usa todos los decimales.',
       ],
-      idea: 'No redondees $\\dfrac{r}{n}$: guarda todos los decimales en la calculadora.',
+      idea: 'Siempre van juntas: divide la tasa entre $n$ y multiplica los años por $n$.',
+      ampliar: [
+        {
+          titulo: 'Un ejemplo completo',
+          parrafos: [
+            'S/ 1 000 al 12 % anual, capitalizado cada mes, durante 1 año: $n=12$.',
+            'Cada mes paga $0.12\\div12=0.01$, es decir, 1 %.',
+            '$M=1\\,000\\,(1.01)^{12}\\approx1\\,126.83$. Con una sola capitalización serían 1 120.',
+          ],
+        },
+      ],
     },
     aplica: {
-      titulo: 'Cómo comparar ofertas',
+      titulo: 'Comparar ofertas',
       parrafos: [
-        'La tasa más alta no siempre gana, y la que capitaliza más veces tampoco. Lo que decide es el monto final.',
+        'La tasa más alta no siempre gana, y capitalizar más veces tampoco. Lo que decide es el [[monto]] final.',
+        'Para que la comparación sea justa, usa el mismo capital y el mismo plazo.',
       ],
       puntos: [
-        'Usa el mismo capital y el mismo plazo en todas las ofertas.',
+        'Anota de cada oferta la tasa y cada cuánto capitaliza.',
         'Calcula el monto final de cada una.',
         'Resta para saber cuánto más rinde la mejor.',
         'Escribe la recomendación con cifras y con su razón.',
       ],
-      idea: 'Pregunta siempre dos cosas: cuál es la tasa y cada cuánto capitaliza.',
+      idea: 'En un contrato, una tasa sin su frecuencia es información incompleta.',
     },
   },
 };

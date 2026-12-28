@@ -1,12 +1,22 @@
 import type { PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { baseLogaritmo, exponenteBuscado } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { baseLogaritmo, exponenteBuscado, recuerdo } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { descubre: baseLogaritmo, resuelve: exponenteBuscado },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { descubre: baseLogaritmo, resuelve: exponenteBuscado, aplica: recuerdo },
   graficas: {
     dominio: {
       trazos: [{ funcion: { tipo: 'logaritmo', a: 1, base: 10, h: -3, k: 0 } }],
@@ -41,41 +51,83 @@ export const paquete: PaqueteCertificacion = {
   },
   teoria: {
     descubre: {
-      titulo: 'El logaritmo busca un exponente',
+      titulo: '¿A qué exponente elevo?',
       parrafos: [
-        '$\\log_b(a)=x$ significa lo mismo que $b^{x}=a$. El logaritmo responde a la pregunta: ¿a qué exponente elevo $b$ para obtener $a$?',
+        'Hasta ahora conocías el exponente y calculabas la potencia. Ahora es al revés: conoces el resultado y buscas el exponente.',
+        'Ese exponente se llama [[logaritmo]]. La [[base]] es la misma en las dos formas de escribirlo.',
+      ],
+      formulas: [
+        {
+          tex: '\\log_b(a)=x\\iff b^{x}=a',
+          lectura: '«Logaritmo de $a$ en base $b$»: ¿a qué exponente elevo $b$ para obtener $a$?',
+        },
       ],
       puntos: [
         '$\\log_2(8)=3$, porque $2^{3}=8$.',
-        '$\\log(a)$ sin base escrita usa la base 10.',
-        '$\\ln(a)$ usa la base $e\\approx2.71828$.',
-        'Solo existe el logaritmo de números positivos: $a>0$.',
+        '$\\log(a)$ sin base escrita usa la base 10: $\\log(100)=2$.',
+        '$\\ln(a)$ usa la base $e$, el número $2.718\\ldots$ que ya conoces.',
+        'Solo hay logaritmo de números positivos.',
       ],
       idea: 'El logaritmo deshace la potencia, igual que la división deshace la multiplicación.',
+      ampliar: [
+        {
+          titulo: '¿Por qué no hay logaritmo de cero?',
+          parrafos: [
+            'Preguntaría: ¿a qué exponente elevo 10 para obtener 0?',
+            '$10^{-1}=0.1$, $10^{-2}=0.01$, $10^{-9}$ es diminuto, pero nunca llega a 0. No hay respuesta.',
+            'Con un número negativo pasa lo mismo: una potencia de 10 siempre es positiva.',
+          ],
+        },
+      ],
     },
     resuelve: {
-      titulo: 'Ecuaciones con el exponente desconocido',
+      titulo: 'Bajar el exponente',
       parrafos: [
-        'Si la incógnita está en el exponente, se aplica logaritmo a ambos lados: $\\ln\\left(b^{x}\\right)=x\\cdot\\ln(b)$.',
+        'Para [[despejar]] una incógnita que está en el exponente se aplica logaritmo a los dos lados. Así el exponente baja y queda multiplicando.',
+        'La calculadora trae dos teclas: $\\log$ y $\\ln$, el [[logaritmo natural]]. Para dividir dos logaritmos sirve cualquiera, si usas la misma arriba y abajo.',
+      ],
+      formulas: [
+        {
+          tex: 'b^{x}=a\\;\\Rightarrow\\;x=\\dfrac{\\ln(a)}{\\ln(b)}',
+          lectura: 'Logaritmo del resultado, dividido entre el logaritmo de la base.',
+        },
+        { tex: 'e^{x}=a\\;\\Rightarrow\\;x=\\ln(a)', lectura: 'Con base $e$ es más corto, porque $\\ln(e)=1$.' },
       ],
       puntos: [
-        'Primero deja sola la potencia.',
-        'Después aplica logaritmo: si $b^{x}=a$, entonces $x=\\dfrac{\\ln(a)}{\\ln(b)}$.',
-        'Si la base es $e$, es más corto: $\\ln\\left(e^{x}\\right)=x$.',
-        'Si la incógnita está dentro del logaritmo, pasa a potencia: $\\log(x)=2$ equivale a $x=10^{2}$.',
+        'Primero deja sola la potencia. Recién después aplica logaritmo.',
+        'Si la incógnita está dentro del logaritmo, pasa a potencia: $\\log(x)=2$ es $x=10^{2}$.',
+        'Comprueba siempre: reemplaza tu respuesta en la ecuación.',
       ],
-      idea: 'Cuidado: $\\dfrac{\\ln(a)}{\\ln(b)}$ no es lo mismo que $\\ln\\left(\\dfrac{a}{b}\\right)$.',
+      idea: 'Dividir dos logaritmos no es lo mismo que el logaritmo de una división.',
+      ampliar: [
+        {
+          titulo: '¿Por qué baja el exponente?',
+          parrafos: [
+            '$\\log(100)=2$ y $\\log(100^{3})=\\log(1\\,000\\,000)=6$.',
+            'Elevar al cubo multiplicó el logaritmo por 3: $\\log(100^{3})=3\\cdot\\log(100)$.',
+            'Eso pasa siempre: $\\ln(b^{x})=x\\cdot\\ln(b)$.',
+          ],
+        },
+      ],
     },
     aplica: {
-      titulo: 'Modelos con logaritmos',
-      parrafos: ['Una función como $f(t)=80-17\\log(t+1)$ cambia rápido al inicio y después cada vez más lento.'],
-      puntos: [
-        'Para conocer el valor inicial, usa $t=0$ y recuerda que $\\log(1)=0$.',
-        'Para hallar el tiempo, deja solo el logaritmo y pasa a potencia.',
-        'Si el modelo usa $e$, aplica $\\ln$ para despejar.',
-        'Revisa siempre el dominio: un modelo solo vale en el intervalo que indica.',
+      titulo: 'Cambios rápidos al inicio y lentos después',
+      parrafos: [
+        'Una función con [[logaritmo]] cambia mucho al comienzo y cada vez menos. Así se comporta el olvido: por eso conviene registrar pronto un testimonio.',
       ],
-      idea: 'La curva del olvido es rápida al comienzo: por eso importa registrar pronto un testimonio.',
+      formulas: [
+        {
+          tex: 'f(t)=80-17\\log(t+1)',
+          lectura: '80 es el valor al inicio, porque $\\log(1)=0$. El 17 dice qué tan rápido baja.',
+        },
+      ],
+      puntos: [
+        'Valor inicial: usa $t=0$.',
+        'Para hallar un tiempo: deja solo el logaritmo y pásalo a potencia de 10.',
+        'Si el modelo usa $e$: deja sola la potencia y aplica $\\ln$.',
+        'Un modelo solo vale en el intervalo que indica.',
+      ],
+      idea: 'Un modelo de promedios orienta, pero no decide sobre una persona.',
     },
   },
 };

@@ -14,7 +14,7 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'explora',
-      etiqueta: 'Explora',
+      etiqueta: 'Comprende',
       subtitulo: '¿Cuál es la base?',
       retos: [
         {
@@ -127,7 +127,7 @@ export const contenido: Certificacion = {
               opciones: [
                 { clave: 'a', texto: 'El exponente debía contar trimestres, no años' },
                 { clave: 'b', texto: 'La base debía ser 25, en lugar de 1.25' },
-                { clave: 'c', texto: 'Debía sumar 50 %: 25 % por cada año' },
+                { clave: 'c', texto: 'Debía sumar 50 %: 25 % por cada año' },
                 { clave: 'd', texto: 'No hay error: 2 años, exponente 2' },
               ],
             },
@@ -174,8 +174,8 @@ export const contenido: Certificacion = {
               tipo: 'opciones',
               enunciado: '¿Es correcta su conclusión?',
               opciones: [
-                { clave: 'a', texto: 'No: cada año el 3 % sale de una cantidad menor' },
-                { clave: 'b', texto: 'Sí: pierde 3 % por cada año' },
+                { clave: 'a', texto: 'No: cada año el 3 % sale de una cantidad menor' },
+                { clave: 'b', texto: 'Sí: pierde 3 % por cada año' },
                 { clave: 'c', texto: 'Sí, pero solo si la población inicial es de 100' },
                 { clave: 'd', texto: 'No: la población crecerá' },
               ],
