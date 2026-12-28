@@ -104,9 +104,9 @@ La responsable la eligió el 25/12/2026. En el laboratorio, el botón «Predice�
 - No da XP ni usa el servidor. Lo respondido se recuerda en el dispositivo del estudiante, no en la vista del docente.
 - Tiene final (26/12/2026): indica «Predicción 1 de 2», cierra con los aciertos y marca «Predice» como terminado. Repetir es opcional.
 - Los puntos también se mueven con controles, para teclado y lector de pantalla.
-- Hay dos predicciones por laboratorio. No está en los temas 6 y 7, porque ahí ninguna curva cambia.
+- Hay dos predicciones por laboratorio. En los temas sin curva se responde eligiendo.
 
-En el tema 1, «Predice» parte de un caso y se responde eligiendo; la figura aparece después (26/12/2026). Mover puntos se conserva donde importa la forma de la curva.
+En la certificación guiada, «Predice» parte de un caso y se responde eligiendo; la figura, los valores o el resultado aparecen después. Mover puntos se conserva donde importa la forma de la curva.
 
 La línea punteada gris de las gráficas se llama «Antes del cambio».
 
@@ -116,8 +116,8 @@ En «Aprende» hay dos bloques, en este orden:
 1. **Teoría:** lo que sirve para cualquier problema del tema. No se apoya en un solo tipo de caso. Se abre en el primer reto de cada fase.
 2. **Para este reto:** lo propio del caso, con su relación en símbolos, un ejemplo resuelto y el error frecuente. Se abre desde el segundo reto.
 
-### Piloto del tema 1: certificación guiada (26/12/2026)
-Se activa con `guiado` en el contenido del tema. Hasta que la responsable lo apruebe, solo lo usa el tema 1.
+### Certificación guiada (piloto del tema 1, 26/12/2026; los 14 temas, 27/12/2026)
+Se activa con `guiado` en el contenido del tema.
 
 - **Orden:** pregunta inicial, «Revisa tu base», teoría, ejemplo y reto. La portada, la pregunta y la teoría se reducen después del primer reto.
 - **La ayuda disminuye:** ejemplo resuelto, después ejemplo para completar y, en el reto final, solo pistas.

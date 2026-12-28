@@ -156,7 +156,7 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [ ] Teclas matemáticas propias (ln, log, potencia, fracción), cuando un reto pida escribir una expresión; hoy todas las respuestas escritas son números → `docs/DISENO_VISUAL.md`
 - [x] Tema 1 como modelo, segunda parte (26/12/2026): pregunta de curiosidad, laboratorios y predicciones a partir de un caso, teoría con un color por función, términos que se amplían y «Practica más» con números al azar
 - [x] Tema 1, ajustes de la responsable (26/12/2026): la teoría es general y va primero; lo propio de cada caso (pago fijo, perímetro, impuesto, depreciación) está en la ayuda de su reto. Las predicciones terminan con un resumen, en todos los temas
-- [ ] Tema 3 con la estructura nueva: en pausa en la rama `feat/tema-3-ingreso-costo-utilidad` hasta que se apruebe el tema 1 (26/12/2026)
+- [x] Tema 3 con la estructura nueva: se hizo junto con los demás; la rama `feat/tema-3-ingreso-costo-utilidad` ya no se usa (27/12/2026)
 - [x] Encargo de mejora pedagógica, etapa 0 del tema 1: matriz de cobertura, diferencias y plan (`docs/matriz-cobertura.md`, 26/12/2026)
 - [x] La responsable responde las dudas de la etapa 0 (26/12/2026)
 - [x] Piloto del tema 1 construido y probado en local (esquema v19, 26/12/2026): secuencia nueva, «Revisa tu base», ayuda que disminuye, un mensaje por cada error, laboratorios con predicción primero, cierre y cuatro tipos de práctica
@@ -168,7 +168,12 @@ Detalle y pendientes en `docs/DISENO_VISUAL.md`.
 - [ ] Publicar en el ensayo los ajustes de la primera revisión del tema 1
 - [ ] La responsable revisa las situaciones nuevas de «Practica más» y los textos de «El caso» en las predicciones
 - [ ] Prueba del tema 1 con 3 a 5 estudiantes
-- [ ] La responsable aprueba el piloto del tema 1; después se llevan los cambios a los demás temas
+- [x] La responsable aprueba llevar la estructura del tema 1 a los demás temas (27/12/2026)
+- [x] Temas 2 al 14 con el recorrido guiado (esquema v20, 27/12/2026): pregunta inicial, base, teoría con fórmulas, ayuda por reto, un mensaje por cada error, tres laboratorios con casos, práctica al azar y cierre. Cambia el orden de los retos en los temas 2, 4 y 5
+- [x] Preguntas en vivo: 24 cambiaron porque repetían los datos de un reto o usaban una idea que el tema no explica
+- [ ] La responsable revisa los temas 2 al 14 (`docs/revision/`)
+- [ ] Integrar los temas 2 al 14 y aplicar el esquema v20 en el ensayo; antes, respaldo y revisar si hay salas jugadas
+- [ ] Cargar los 40 casos nuevos del banco, temas 4 y 6 al 14, con «Pegar varios»
 - [ ] Decidir si las certificaciones tendrán casos distintos para Derecho y Psicología (hoy son los mismos para ambas; solo las tareas cambian por carrera)
 - [ ] Decidir si la docente verá los intentos por reto (es un dato nuevo del estudiante y toca el aviso de privacidad)
 - [ ] La responsable vuelve a probar docente y estudiante en el ensayo
@@ -185,7 +190,7 @@ Informe completo: `docs/REVISION_GENERAL.md`.
 - [x] El botón «Atrás» del celular regresa al inicio en vez de salir de la plataforma
 - [x] Listas del docente y «Mis notas» descuadradas por estilos con el mismo nombre, con una prueba que lo impide
 - [x] Calculadora tapada por la barra del reto en vivo, montos partidos en dos renglones y contraste de los avisos
-- [ ] Certificación en el celular: reducir la portada y la curiosidad después del primer reto, para llegar antes al reto (hecho en el tema 1; falta el resto)
+- [x] Certificación en el celular: reducir la portada y la curiosidad después del primer reto, para llegar antes al reto (hecho en los 14 temas, 27/12/2026)
 - [ ] Eliminar los datos de un estudiante que lo pida y borrar los vencidos (depende de la política de retención)
 - [ ] Recordar la pestaña al recargar la página
 - [ ] Ambiente de producción, copias de seguridad con prueba de recuperación y aviso de errores

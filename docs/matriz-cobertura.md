@@ -1,6 +1,6 @@
 # Matriz de cobertura: guía de aprendizaje y plataforma
 
-Etapa 0 del [encargo de mejora pedagógica](ENCARGO_MEJORA_PEDAGOGICA.md), 26/12/2026. **Alcance: solo el tema 1**, que es el piloto. Los temas 2 al 14 se agregan cuando la responsable apruebe el tema 1.
+Etapa 0 del [encargo de mejora pedagógica](ENCARGO_MEJORA_PEDAGOGICA.md), 26/12/2026. Primero el tema 1, que fue el piloto; al final están los temas 2 al 14 (27/12/2026).
 
 Fuentes: guía de trabajo del curso (semana 1, páginas 6 a 9), sílabo 2026-10 y hoja calendario. No están en el repositorio.
 
@@ -83,3 +83,23 @@ La causa es compatible con la sospecha del encargo. Cada tema es un archivo apar
 3. **Puntos por rapidez de los retos en vivo:** se conservan como opción, para premiar a quien desea avanzar rápido. Empiezan apagados y el docente los activa. Apagados, cada acierto vale 10 puntos.
 4. **Tema 3:** en pausa en la rama `feat/tema-3-ingreso-costo-utilidad`.
 5. **Tres preguntas en vivo** se reemplazan; la responsable las ve antes de programarlas.
+
+## Temas 2 al 14 (27/12/2026)
+
+«Banco» son los ejercicios base; «banco nuevo», los 40 casos intermedios que se cargan con «Pegar varios». Las filas marcadas como propuesta esperan la decisión de la responsable.
+
+| Tema (semana) | Casos de la guía | Dónde están | Lo que queda fuera o falta |
+|---|---|---|---|
+| 2 (2) | 1, 5, 7 y 9: superficie, oficinas, población y ganancia | Retos, práctica y banco | Propuesta: dejar fuera el proyectil (3), la vereda circular (4), que pide el área del círculo, y la raíz cuadrada del caso 8 |
+| 3 (3) | 1 a 9 | Retos, práctica y banco | La depreciación (10) está en el tema 1 |
+| 4 (4) | 1, 4, 5, 6 y 8 | Retos, banco y banco nuevo | Propuesta: dejar fuera los proyectiles (2 y 3) y la raíz del caso 7. La utilidad con costos (9) solo está en la idea del caso final |
+| 5 (5) | Ejercicios 1 a 10 | Retos y los 18 ejercicios del banco | Los sistemas de tres incógnitas se practican en el tema 7 |
+| 6 (6) | 1 a 5 y 8 a 10: entradas, ventas y mezclas | Retos, práctica y banco nuevo | Propuesta: dejar fuera los impuestos que dependen uno del otro (6) |
+| 7 (7) | 1 a 7 | Retos, práctica y banco nuevo | Nada |
+| 8 (9) | 1 a 8 | Retos y banco nuevo | Evaluar en $\sqrt{7}$ o $e^{2}$ (1 y 2) queda para la clase |
+| 9 (10) | 1 a 6 | Retos y banco nuevo | Nada |
+| 10 (11) | 1 a 7: monto, intereses y depósito de hoy | Retos y banco nuevo | Falta decidir: hallar la tasa (8) pide una raíz y hoy queda para la clase |
+| 11 (12) | 1 a 5 | Retos y banco nuevo | Nada |
+| 12 (13) | 5 a 10: despejes, memoria, dosis y demanda | Retos y banco nuevo | Falta decidir: las ecuaciones con la incógnita en la base del logaritmo (1 a 3), que terminan en una cuadrática, y las que juntan varios logaritmos (4) |
+| 13 (14) | 1 a 8 | Retos y banco nuevo | La capitalización diaria (6) solo aparece en el tema 10 |
+| 14 (15) | 1 a 6 | Retos y banco nuevo | Nada |
