@@ -13,7 +13,7 @@ import {
   terreno,
 } from './laboratorios.ts';
 import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
-import { practica } from './practica.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 export const paquete: PaqueteCertificacion = {
@@ -24,7 +24,7 @@ export const paquete: PaqueteCertificacion = {
   cierre,
   curiosidad,
   glosario,
-  practica,
+  practicaReto,
   laboratorios: { plantea: honorarios, resuelve: balanza, aplica: depreciacion },
   apoyos,
   laboratoriosReto: { terreno, porcentajes: porcentaje, horas: horasExtra, ancho: otroAncho, factura, margen },

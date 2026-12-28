@@ -105,6 +105,9 @@ const PARTES = [
 ] as const;
 type Parte = (typeof PARTES)[number]['id'];
 
+/** Ejercicios de «Practica más» por reto: con un final a la vista. */
+const EJERCICIOS_PRACTICA = 3;
+
 type EstadoGuardado = 'guardando' | 'guardado' | 'pendiente';
 
 function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guardado: Guardado | null }) {
@@ -183,6 +186,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
   const apoyo = paquete.apoyos?.[reto.clave];
   const teoria = paquete.teoria[fase.clave];
   const practica = paquete.practica?.[fase.clave];
+  const practicaReto = paquete.practicaReto?.[reto.clave];
+  const claveDespejes = `despeja:${reto.clave}`;
   const resuelto = estados[reto.clave] === 'resuelto';
   const orden = contenido.fases.flatMap((f) => f.retos.map((r) => ({ fase: f.clave, reto: r.clave })));
   const posicion = orden.findIndex((o) => o.reto === reto.clave);
@@ -224,8 +229,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
     }
   }
 
-  function anotarPredichas(hechas: readonly Predicha[]) {
-    const nuevas = { ...predichas, [claveLab]: hechas };
+  function anotarPredichas(donde: string, hechas: readonly Predicha[]) {
+    const nuevas = { ...predichas, [donde]: hechas };
     setPredichas(nuevas);
     guardarPredichas(clavePredichas, nuevas);
   }
@@ -374,8 +379,8 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
           <ol className="ruta-reto" aria-label="Cómo avanzar en este reto">
             {[
               apoyo?.pistas ? 'Piensa con las pistas' : 'Mira el ejemplo',
-              'Resuelve tu reto',
-              '¿Quieres más? Laboratorio o práctica',
+              'Resuelve tu reto para avanzar',
+              'Opcional: laboratorio y práctica',
             ].map((t, i) => (
               <li key={t}>
                 {i > 0 && <ChevronRight />}
@@ -424,7 +429,14 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
                 despejes={despejes}
                 guiado={guiado}
                 hechas={predichas[claveLab] ?? []}
-                onHechas={anotarPredichas}
+                onHechas={(h) => anotarPredichas(claveLab, h)}
+                despejadas={predichas[claveDespejes]?.length ?? 0}
+                onDespejadas={(n) =>
+                  anotarPredichas(
+                    claveDespejes,
+                    Array.from({ length: n }, () => ({ acierto: true })),
+                  )
+                }
               />
             )}
             <div className="solo-angosto">
@@ -448,7 +460,7 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
               resuelto={resuelto}
               intentos={intentos}
               conPausa={!libre}
-              guiado={guiado}
+              encabezado={guiado ? 'Tu reto' : 'El caso'}
               onResuelto={() => resolver(fase.clave, reto.clave)}
             />
             <nav className="reto-pie" aria-label="Avanzar">
@@ -475,6 +487,11 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
                 Resuelve este reto para {faseSiguiente ? 'abrir la fase siguiente' : 'pasar al siguiente'}.
               </p>
             )}
+            {siguiente && libre && !resuelto && (
+              <p className="nota">
+                Solo tú puedes avanzar sin resolver: el estudiante tiene este botón bloqueado hasta acertar.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -485,7 +502,21 @@ function Recorrido({ paquete, guardado }: { paquete: PaqueteCertificacion; guard
         </>
       )}
       {practica && (libre || fase.retos.every((r) => estados[r.clave] === 'resuelto')) && (
-        <PracticaMas key={fase.clave} fase={fase.etiqueta} generadores={practica} guiado={guiado} />
+        <PracticaMas
+          key={fase.clave}
+          titulo={fase.etiqueta}
+          nota="Es opcional y no cambia tu avance ni tus XP. Los números son distintos cada vez."
+          generadores={practica}
+        />
+      )}
+      {practicaReto && puedeSeguir && (
+        <PracticaMas
+          key={reto.clave}
+          titulo={reto.titulo}
+          nota={`Opcional: ${EJERCICIOS_PRACTICA} ejercicios como los de este reto, con otros números. No cambian tu avance ni tus XP.${libre ? ' El estudiante los ve al resolver el reto.' : ''}`}
+          generadores={practicaReto}
+          total={EJERCICIOS_PRACTICA}
+        />
       )}
       <Calculadora flotante conPasar />
     </section>

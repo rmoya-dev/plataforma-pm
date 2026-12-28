@@ -101,6 +101,14 @@ function ApuestaCaso({
       <p className="nota nota-junta">
         Predicción {numero} de {total}
       </p>
+      {laboratorio.contexto && (
+        <div className="contexto">
+          <p className="caso-titulo">El caso</p>
+          <p>
+            <Texto>{laboratorio.contexto}</Texto>
+          </p>
+        </div>
+      )}
       <div className="caso">
         <p className="caso-titulo">¿Qué pasaría si…?</p>
         <p>

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Undo2 } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, Undo2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { leerNumero } from '@pm/engine';
 import { acerca, describir, enTex, operar, resuelta, solucion, type Operacion } from '../../../../content/despeje.ts';
@@ -9,15 +9,44 @@ import { Texto } from '../Texto.tsx';
 import { CampoNumero } from './CampoNumero.tsx';
 
 /** El estudiante elige qué hacer en los dos lados y ve cómo queda la ecuación. No da XP ni se guarda. */
-export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] }) {
-  const [cual, setCual] = useState(0);
-  const inicio = ecuaciones[cual % ecuaciones.length];
+export function Despeje({
+  ecuaciones,
+  hechas,
+  onHechas,
+}: {
+  ecuaciones: readonly EcuacionLineal[];
+  /** Cuántas ya resolvió: al volver sigue en la que falta. */
+  hechas: number;
+  onHechas: (n: number) => void;
+}) {
+  const [cual, setCual] = useState(hechas);
+  const inicio = ecuaciones[cual];
   const [pasos, setPasos] = useState<readonly { hecho: string; queda: EcuacionLineal }[]>([]);
   const [hacer, setHacer] = useState<Operacion['hacer']>('restar');
   const [texto, setTexto] = useState('');
   const [conX, setConX] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-  if (!inicio) return null;
+
+  function abrir(n: number) {
+    setCual(n);
+    setPasos([]);
+    setAviso(null);
+  }
+
+  if (!inicio)
+    return (
+      <>
+        <div className="meta meta-lograda" role="status">
+          <Check />
+          <span>
+            <strong>Resolviste las {ecuaciones.length} ecuaciones.</strong> Ahora, resuelve tu reto.
+          </span>
+        </div>
+        <button type="button" className="boton boton-suave" onClick={() => abrir(0)}>
+          <RotateCcw /> Repetir las ecuaciones
+        </button>
+      </>
+    );
   const actual = pasos.at(-1)?.queda ?? inicio;
   const lista = resuelta(actual);
 
@@ -32,6 +61,7 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
     setPasos((p) => [...p, { hecho: describir(o), queda }]);
     setTexto('');
     setConX(false);
+    if (resuelta(queda)) onHechas(Math.max(hechas, cual + 1));
     // Es válido, pero no ayuda: se dice sin borrarlo, para que decida si lo deshace.
     setAviso(
       acerca(actual, queda) || resuelta(queda)
@@ -42,6 +72,9 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
 
   return (
     <>
+      <p className="nota nota-junta">
+        Ecuación {cual + 1} de {ecuaciones.length}
+      </p>
       <p className="nota nota-junta">
         Deja sola la incógnita: elige qué hacer en los dos lados. Si algo se complica, deshaz y prueba otra cosa.
       </p>
@@ -112,17 +145,9 @@ export function Despeje({ ecuaciones }: { ecuaciones: readonly EcuacionLineal[] 
         >
           <Undo2 /> Deshacer
         </button>
-        {ecuaciones.length > 1 && (
-          <button
-            type="button"
-            className="boton"
-            onClick={() => {
-              setCual((c) => c + 1);
-              setPasos([]);
-              setAviso(null);
-            }}
-          >
-            Otra ecuación <ArrowRight />
+        {lista && (
+          <button type="button" className="boton" onClick={() => abrir(cual + 1)}>
+            {cual + 1 < ecuaciones.length ? 'Siguiente ecuación' : 'Terminar'} <ArrowRight />
           </button>
         )}
       </div>

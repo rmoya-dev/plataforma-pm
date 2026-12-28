@@ -256,6 +256,8 @@ export interface Laboratorio {
   };
   /** Solo predicciones: lo que se explora es la ecuación, paso a paso. */
   sinExplorar?: boolean;
+  /** Los datos del caso que hacen falta en todas las predicciones. Queda a la vista mientras se responden. */
+  contexto?: string;
   /** Predicciones sobre el caso. Reemplazan a `predicciones`. */
   apuestas?: readonly ApuestaCaso[];
   parametros: readonly Parametro[];
@@ -341,6 +343,8 @@ export interface PaqueteCertificacion {
   base?: readonly PreguntaBase[];
   /** Consigna de «Dilo con tus palabras», al completar los retos. */
   cierre?: string;
-  /** Clave de fase → ejercicios opcionales. */
+  /** Clave de fase → ejercicios opcionales, al completar la fase. */
   practica?: Readonly<Record<string, readonly GeneradorPractica[]>>;
+  /** Clave de reto → ejercicios opcionales del mismo tipo, al resolver el reto. En lugar de `practica`. */
+  practicaReto?: Readonly<Record<string, readonly GeneradorPractica[]>>;
 }
