@@ -419,6 +419,7 @@ Al sumar los tres datos, $50+70+60=180$, cada persona se cuenta dos veces. La ce
 
 - Predice: Alguien propone 30 horas de internos, 35 de orientadores y 35 de tutores. ¿Cuántas de las tres condiciones cumple? → Dos. Suman 100 y las dos últimas son iguales. Pero el gasto es S/ 2 375: faltan 25 soles para llegar a 2 400.
 - Predice: Con 30, 35 y 35 el gasto quedó S/ 25 por debajo. Deben seguir siendo 100 horas. ¿Qué conviene hacer? → Quitar horas de internos y repartirlas entre los otros dos. Los internos son los más baratos: al cambiarlos, el gasto sube. Con 20, 40 y 40 se llega a S/ 2 400 y se cumplen las tres.
+- Meta: Un centro contrata 100 horas: internos a S/ 22, orientadores a S/ 23 y tutores a S/ 26. Tiene S/ 2 400. Hay que lograr esto: cumple las tres condiciones: 100 horas, S/ 2 400 y tantos orientadores como tutores. Al lograrlo se lee: «Con 20, 40 y 40 horas se cumplen las tres a la vez: esa es la solución del sistema.»
 
 #### Reto 1.1. La condición escondida (Psicología)
 
@@ -518,6 +519,7 @@ Cuidado: Al reemplazar $z$ por $y$, la $y$ aparece dos veces: por eso queda $2y$
 
 - Predice: Con 0 porciones de avena, 1 de yogur y 3 de fruta, la fibra ya da 6: se cumple. ¿Eso basta para aceptar la propuesta? → No: las tres deben cumplirse. Si además subes el yogur a 2, la fibra sigue en 6, pero la grasa da 10 y debe dar 11. Falta ajustar.
 - Predice: Con 0, 2 y 3 la grasa da 10: falta 1. La avena agrega 1 g de grasa por porción. Si agregas 1 de avena, ¿qué debe pasar con la fruta para que la fibra siga en 6? → Bajar a 2. Avena y fruta aportan 2 g de fibra cada una: si una sube, la otra baja. Con $(1,2,2)$ se cumplen las tres.
+- Meta: Un refrigerio usa $x$ porciones de avena, $y$ de yogur y $z$ de fruta. Debe tener 6 g de fibra, 11 g de grasa y 460 calorías. Hay que lograr esto: halla las porciones que cumplen las tres condiciones. Al lograrlo se lee: «$(1,2,2)$ cumple las tres: 6 g de fibra, 11 g de grasa y 460 calorías.»
 
 #### Reto 3.1. ¿Cumple la receta? (Psicología de la salud)
 

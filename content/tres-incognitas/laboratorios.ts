@@ -33,6 +33,13 @@ export const horas: Laboratorio = {
         'Los internos son los más baratos: al cambiarlos, el gasto sube. Con 20, 40 y 40 se llega a S/ 2 400 y se cumplen las tres.',
     },
   ],
+  caso: {
+    situacion:
+      'Un centro contrata 100 horas: internos a S/ 22, orientadores a S/ 23 y tutores a S/ 26. Tiene S/ 2 400.',
+    meta: 'cumple las tres condiciones: 100 horas, S/ 2 400 y tantos orientadores como tutores.',
+    cumple: ({ x = 0, y = 0, z = 0 }) => x + y + z === 100 && 22 * x + 23 * y + 26 * z === 2400 && y === z,
+    logro: 'Con 20, 40 y 40 horas se cumplen las tres a la vez: esa es la solución del sistema.',
+  },
   parametros: [
     {
       clave: 'x',
@@ -164,6 +171,13 @@ export const refrigerio: Laboratorio = {
         'Avena y fruta aportan 2 g de fibra cada una: si una sube, la otra baja. Con $(1,2,2)$ se cumplen las tres.',
     },
   ],
+  caso: {
+    situacion:
+      'Un refrigerio usa $x$ porciones de avena, $y$ de yogur y $z$ de fruta. Debe tener 6 g de fibra, 11 g de grasa y 460 calorías.',
+    meta: 'halla las porciones que cumplen las tres condiciones.',
+    cumple: ({ x = 0, y = 0, z = 0 }) => x + z === 3 && x + 5 * y === 11 && 100 * x + 120 * y + 60 * z === 460,
+    logro: '$(1,2,2)$ cumple las tres: 6 g de fibra, 11 g de grasa y 460 calorías.',
+  },
   parametros: [
     {
       clave: 'x',

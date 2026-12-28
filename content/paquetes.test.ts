@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { resumirAvance, totalesPorFase, validarCertificacion, type Paso } from '@pm/engine';
+import { resumirAvance, totalesPorFase, validarCertificacion, VERSION_ESQUEMA_REQUERIDA, type Paso } from '@pm/engine';
 import { describe, expect, it } from 'vitest';
 import { azarCon, crearPractica } from './practica.ts';
 import { partirTerminos, type Dibujo, type Laboratorio, type PaqueteCertificacion } from './tipos.ts';
@@ -14,6 +14,11 @@ const sql = readdirSync(new URL('../supabase/migrations/', aqui))
   .map((f) => readFileSync(new URL(`../supabase/migrations/${f}`, aqui), 'utf8'))
   .join('\n')
   .replace(/\s+/g, ' ');
+
+it('el código espera la última versión del esquema', () => {
+  const versiones = [...sql.matchAll(/insert into public\.meta_esquema \(version, descripcion\) values \((\d+)/g)];
+  expect(Math.max(...versiones.map((v) => Number(v[1])))).toBe(VERSION_ESQUEMA_REQUERIDA);
+});
 
 const paquetes = await Promise.all(
   claves.map(async (c) => ((await import(`./${c}/index.ts`)) as { paquete: PaqueteCertificacion }).paquete),
