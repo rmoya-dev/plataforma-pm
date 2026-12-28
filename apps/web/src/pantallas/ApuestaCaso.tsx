@@ -10,7 +10,7 @@ import {
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
 import { anotar, type Predicha } from '../predicciones.ts';
-import { Barras, Rectangulo } from './Figuras.tsx';
+import { Barras, Medidores, Rectangulo } from './Figuras.tsx';
 import { FinPredicciones } from './FinPredicciones.tsx';
 
 /** «Predice» a partir de un caso: se elige qué pasará y recién entonces se ve la figura. No da XP. */
@@ -88,6 +88,8 @@ function ApuestaCaso({
   const valores = { ...valoresIniciales(laboratorio), ...apuesta.valores };
   const dibujo = laboratorio.dibujo?.(valores);
   const rectangulo = laboratorio.rectangulo?.(valores);
+  const medidores = laboratorio.medidores?.(valores);
+  const conFigura = dibujo || rectangulo || laboratorio.barras || medidores;
   const acerto = elegida === apuesta.correcta;
 
   function comprobar() {
@@ -157,6 +159,12 @@ function ApuestaCaso({
       )}
       {comprobada && rectangulo && <Rectangulo {...rectangulo} />}
       {comprobada && laboratorio.barras && <Barras laboratorio={laboratorio} valores={valores} />}
+      {comprobada && medidores && <Medidores medidores={medidores} />}
+      {comprobada && !conFigura && (
+        <p className="lectura">
+          <Texto>{laboratorio.lectura(valores)}</Texto>
+        </p>
+      )}
       <button
         type="button"
         className={`boton ${comprobada ? '' : 'boton-principal'}`}

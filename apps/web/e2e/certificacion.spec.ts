@@ -145,15 +145,23 @@ async function apostar(page: Page, laboratorio: Laboratorio) {
     await expect(zona.locator('.grafica-lienzo, .barras, .rectangulo')).toHaveCount(0);
     const elegida = a.opciones.find((o) => (o.clave === a.correcta) === (i === 0));
     const texto = elegida?.texto.replace(/\s/g, ' ') ?? '';
+    // Con fórmulas, el nombre accesible no es el texto escrito: se compara con el LaTeX de cada alternativa.
     const alternativas = zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button');
-    await (
-      texto.startsWith('$')
-        ? alternativas.filter({ has: page.locator('annotation', { hasText: texto.slice(1, -1) }) })
-        : zona.getByRole('group', { name: 'Tu predicción' }).getByRole('button', { name: texto, exact: true })
-    ).click();
+    const escritas = await alternativas.evaluateAll((botones) =>
+      botones.map((boton) => {
+        const copia = boton.cloneNode(true) as Element;
+        for (const k of copia.querySelectorAll('.katex'))
+          k.replaceWith(`$${k.querySelector('annotation')?.textContent ?? ''}$`);
+        return copia.textContent.replace(/\s/g, ' ');
+      }),
+    );
+    expect(escritas).toContain(texto);
+    await alternativas.nth(escritas.indexOf(texto)).click();
     await comprobar.click();
     await expect(zona.getByText(i === 0 ? '¡Lo predijiste!' : 'No era esa.')).toBeVisible();
-    await expect(zona.locator('.grafica-lienzo svg, .barras, .rectangulo')).toHaveCount(1);
+    const { dibujo, barras, rectangulo, medidores } = laboratorio;
+    const figura = dibujo || barras || rectangulo ? '.grafica-lienzo svg, .barras, .rectangulo' : null;
+    await expect(zona.locator(figura ?? (medidores ? '.medidores' : '.lectura'))).toHaveCount(1);
     await expect(zona.locator('.alternativa-correcta')).toHaveCount(1);
     await revisarPagina(page);
     await zona.getByRole('button', { name: /^(Siguiente predicción|Terminar)$/ }).click();

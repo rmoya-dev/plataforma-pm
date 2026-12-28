@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Equal, Flag, PartyPopper, RotateCcw, SlidersHorizontal, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ajustarParametro, limitar, trazosQueCambian, valoresIniciales } from '../../../../content/tipos.ts';
-import type { EcuacionLineal, Laboratorio, Medidor, Valores } from '../../../../content/tipos.ts';
+import type { EcuacionLineal, Laboratorio, Valores } from '../../../../content/tipos.ts';
 import { Formula } from '../Formula.tsx';
 import { Grafica } from '../Grafica.tsx';
 import { Texto } from '../Texto.tsx';
@@ -9,7 +9,7 @@ import type { Predicha } from '../predicciones.ts';
 import { ApuestasCaso } from './ApuestaCaso.tsx';
 import { Deslizador } from './Deslizador.tsx';
 import { Despeje } from './Despeje.tsx';
-import { Barras, Rectangulo } from './Figuras.tsx';
+import { Barras, Medidores, Rectangulo } from './Figuras.tsx';
 import { PrediccionFase } from './PrediccionFase.tsx';
 
 type Modo = 'despeja' | 'explora' | 'predice';
@@ -190,28 +190,5 @@ function Explorar({ laboratorio, guiado }: { laboratorio: Laboratorio; guiado: b
         <RotateCcw /> {dibujo ? 'Reiniciar gráfica' : 'Reiniciar valores'}
       </button>
     </>
-  );
-}
-
-function Medidores({ medidores }: { medidores: readonly Medidor[] }) {
-  return (
-    <ul className="medidores" aria-label="Condiciones">
-      {medidores.map((m) => {
-        const falta = m.meta - m.valor;
-        const cumple = Math.abs(falta) < 1e-6;
-        const escribir = (x: number) => x.toLocaleString('es-PE', { maximumFractionDigits: 2, useGrouping: false });
-        return (
-          <li key={m.etiqueta} className={cumple ? 'medidor-cumple' : undefined}>
-            <span>
-              <Texto>{m.etiqueta}</Texto>
-            </span>
-            <strong>
-              {escribir(m.valor)} de {escribir(m.meta)}
-              {cumple ? ' ✓' : falta > 0 ? ` · faltan ${escribir(falta)}` : ` · sobran ${escribir(-falta)}`}
-            </strong>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

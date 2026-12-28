@@ -1,7 +1,8 @@
 import { Footprints } from 'lucide-react';
 import { useMemo, useState, type PointerEvent } from 'react';
 import { dinero } from '../../../../content/formato.ts';
-import type { Barra, Laboratorio, Valores } from '../../../../content/tipos.ts';
+import type { Barra, Laboratorio, Medidor, Valores } from '../../../../content/tipos.ts';
+import { Texto } from '../Texto.tsx';
 
 /** Todas las combinaciones de extremos de los controles. */
 function extremos(l: Laboratorio): Valores[] {
@@ -123,5 +124,29 @@ export function Rectangulo({
         </span>
       </div>
     </>
+  );
+}
+
+/** Cada condición con su meta: cuánto lleva y cuánto falta. */
+export function Medidores({ medidores }: { medidores: readonly Medidor[] }) {
+  return (
+    <ul className="medidores" aria-label="Condiciones">
+      {medidores.map((m) => {
+        const falta = m.meta - m.valor;
+        const cumple = Math.abs(falta) < 1e-6;
+        const escribir = (x: number) => x.toLocaleString('es-PE', { maximumFractionDigits: 2, useGrouping: false });
+        return (
+          <li key={m.etiqueta} className={cumple ? 'medidor-cumple' : undefined}>
+            <span>
+              <Texto>{m.etiqueta}</Texto>
+            </span>
+            <strong>
+              {escribir(m.valor)} de {escribir(m.meta)}
+              {cumple ? ' ✓' : falta > 0 ? ` · faltan ${escribir(falta)}` : ` · sobran ${escribir(-falta)}`}
+            </strong>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

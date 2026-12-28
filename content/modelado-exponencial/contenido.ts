@@ -21,14 +21,19 @@ export const contenido: Certificacion = {
   fases: [
     {
       clave: 'explora',
-      etiqueta: 'Explora',
+      etiqueta: 'Comprende',
       subtitulo: '¿Crece o decae?',
       retos: [
         {
           clave: 'multa',
           titulo: 'Una multa que se acumula (Derecho)',
           relato:
-            'Una multa administrativa aumenta 3 % por cada semana sin pagar. Si hoy equivale a 1 unidad, después de $x$ semanas equivale a $f(x)=1.03^{x}$ unidades.',
+            'Una multa administrativa aumenta 3 % por cada semana sin pagar. Si hoy equivale a 1 unidad, después de $x$ semanas equivale a $f(x)=1.03^{x}$ unidades.',
+          tabla: {
+            encabezado: 'Semanas sin pagar',
+            columnas: ['0', '1', '10', '24', '48'],
+            filas: [{ encabezado: 'Deuda (unidades)', valores: ['1', '1.03', '1.34', '2.03', '4.13'] }],
+          },
           pasos: [
             {
               clave: 'p1',
@@ -46,7 +51,7 @@ export const contenido: Certificacion = {
           clave: 'olvido',
           titulo: 'La curva del olvido (Psicología)',
           relato:
-            'Cada día recuerdas solo el 80 % de lo que recordabas el día anterior. Si hoy recuerdas 1 (el 100 %), después de $x$ días recuerdas $f(x)=0.8^{x}$.',
+            'Cada día recuerdas solo el 80 % de lo que recordabas el día anterior. Si hoy recuerdas 1 (el 100 %), después de $x$ días recuerdas $f(x)=0.8^{x}$.',
           pasos: [
             {
               clave: 'p1',
@@ -126,7 +131,7 @@ export const contenido: Certificacion = {
           clave: 'testigo',
           titulo: 'Memoria del testigo (Psicología forense)',
           relato:
-            'Un psicólogo forense modela cuánto detalle (en %) conserva un testigo del hecho, $t$ días después. Un 40 % queda fijado de forma duradera: $P(t)=40+60e^{-0.5t}$.',
+            'Un psicólogo forense modela cuánto detalle (en %) conserva un testigo del hecho, $t$ días después. Un 40 % queda fijado de forma duradera: $P(t)=40+60e^{-0.5t}$.',
           pasos: [
             {
               clave: 'patron',

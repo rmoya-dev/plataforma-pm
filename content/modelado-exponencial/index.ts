@@ -1,6 +1,9 @@
 import { curvaExponencial, type PaqueteCertificacion } from '../tipos.ts';
 import { contenido } from './contenido.ts';
-import { base, desplazamiento } from './laboratorios.ts';
+import { base, cierre, curiosidad, glosario } from './ampliacion.ts';
+import { apoyos } from './apoyos.ts';
+import { desplazamiento, laBase, sedante } from './laboratorios.ts';
+import { practicaReto } from './practica.ts';
 import { respuestas } from './respuestas.ts';
 
 const SEDANTE = curvaExponencial({ c: 75, b: Math.E, r: -0.3, s: 0.1, k: 0, x: [-1, 20], y: [-8, 100] });
@@ -8,7 +11,14 @@ const SEDANTE = curvaExponencial({ c: 75, b: Math.E, r: -0.3, s: 0.1, k: 0, x: [
 export const paquete: PaqueteCertificacion = {
   contenido,
   respuestas,
-  laboratorios: { explora: base, grafica: desplazamiento },
+  guiado: true,
+  base,
+  cierre,
+  curiosidad,
+  glosario,
+  practicaReto,
+  apoyos,
+  laboratorios: { explora: laBase, grafica: desplazamiento, aplica: sedante },
   graficas: {
     multa: curvaExponencial({ c: 1, b: 1.03, k: 0, x: [-4, 40], y: [-0.5, 4] }),
     olvido: curvaExponencial({ c: 1, b: 0.8, k: 0, x: [-2, 12], y: [-0.2, 1.6] }),
@@ -21,39 +31,79 @@ export const paquete: PaqueteCertificacion = {
   },
   teoria: {
     explora: {
-      titulo: 'La función exponencial',
+      titulo: 'Crecer multiplicando',
       parrafos: [
-        'Una función exponencial tiene la forma $f(x)=a^{x}$, con $a>0$ y $a\\neq 1$. Lo que la distingue: la variable $x$ está en el exponente.',
+        'Algunas cantidades no suman siempre lo mismo: se multiplican siempre por lo mismo. Una deuda con recargo o un rumor en redes cambian así.',
+        'Eso se escribe con una [[función exponencial]]: la variable está en el exponente. El número que se repite es la [[base]].',
+      ],
+      formulas: [
+        { tex: 'f(x)=a^{x}', lectura: '$a$ se multiplica por sí mismo $x$ veces. Debe ser positivo y distinto de 1.' },
       ],
       puntos: [
-        'Si $a>1$, la función crece (crecimiento exponencial).',
-        'Si $0<a<1$, la función decrece (decaimiento exponencial).',
-        'Siempre pasa por $(0,1)$, porque $a^{0}=1$.',
-        'Tiene una asíntota horizontal $y=0$: la curva se acerca al eje $x$ pero nunca lo toca.',
+        'Si la base es mayor que 1, crece. Aumentar 3 % es multiplicar por $1.03$.',
+        'Si está entre 0 y 1, decrece. Quedarse con el 80 % es multiplicar por $0.80$.',
+        'Al inicio, cuando $x=0$, siempre vale 1: $a^{0}=1$.',
       ],
-      idea: 'Cada vez que $x$ aumenta en 1, el valor se multiplica por la base: $f(x+1)=a\\cdot f(x)$.',
+      idea: 'Compara la base con 1: eso te dice si crece o decrece.',
+      ampliar: [
+        {
+          titulo: '¿Por qué la base no puede ser 1 ni negativa?',
+          parrafos: [
+            'Con base 1 no cambia nada: $1\\cdot1\\cdot1=1$. Sale una recta horizontal.',
+            'Con base negativa el signo salta: $(-2)^{2}=4$ y $(-2)^{3}=-8$. No se forma una curva.',
+          ],
+        },
+      ],
     },
     grafica: {
-      titulo: 'Dominio, rango y asíntota',
-      parrafos: ['Al sumar un número $k$, toda la curva sube o baja: $f(x)=a^{x}+k$.'],
-      puntos: [
-        'Asíntota horizontal: $y=k$.',
-        'Dominio: siempre $\\mathbb{R}$.',
-        'Rango: $(k,+\\infty)$ si la curva está por encima de la asíntota.',
-        'Para graficar: traza la asíntota, marca el punto $(0,f(0))$, calcula 2 o 3 puntos más y únelos con una curva suave sin tocar la asíntota.',
+      titulo: 'Subir y bajar la curva',
+      parrafos: [
+        'Una potencia de base positiva puede ser muy pequeña, pero nunca llega a 0. Por eso la curva se acerca a una recta sin tocarla: es la [[asíntota]].',
+        'Si sumas un número, toda la curva sube, y la asíntota sube con ella. Los $x$ que puedes usar son el [[dominio]]; las alturas que salen, el [[rango]].',
+        'Muchos modelos usan como base el [[número e]]. No es una letra por descubrir: es un número fijo.',
       ],
-      idea: 'La asíntota no es una llegada: la curva se acerca a $y=k$ pero nunca la toca.',
+      formulas: [
+        { tex: 'f(x)=a^{x}+k', lectura: 'Asíntota: $y=k$. La curva queda por encima.' },
+        {
+          tex: 'e\\approx2.718',
+          lectura: 'Base usada para cambios continuos. Con exponente negativo, $e^{-t}$ baja hacia 0.',
+        },
+      ],
+      puntos: [
+        'Dominio: puedes usar cualquier $x$. Se escribe $\\mathbb{R}$.',
+        'Rango: son las alturas que salen. Aquí, todas las mayores que $k$: $(k,+\\infty)$.',
+        'Para graficar, traza la asíntota, marca $(0,f(0))$ y calcula dos o tres puntos más.',
+      ],
+      idea: 'La asíntota no es una llegada: es un límite al que la curva solo se acerca.',
+      ampliar: [
+        {
+          titulo: '¿De dónde sale el número e?',
+          parrafos: [
+            'Imagina 1 sol que gana 100 % en un año. Si se paga todo al final, tienes 2 soles.',
+            'Si se paga la mitad cada seis meses, tienes $1.5^{2}=2.25$. Si se paga cada mes, $2.61$. Cada día, $2.71$.',
+            'Al repartirlo más y más, el resultado se acerca a $2.718\\ldots$: ese es $e$. Lo usarás en el tema de interés continuo.',
+          ],
+        },
+      ],
     },
     aplica: {
-      titulo: 'Tu dictamen en 4 pasos',
-      parrafos: ['Lee un modelo antes de calcular: ¿cuánto vale al inicio?, ¿crece o decae?, ¿hacia dónde tiende?'],
-      puntos: [
-        'Lee el modelo: ¿crece, decae o tiene tope?',
-        'Evalúa: calcula primero el exponente completo y redondea solo al final.',
-        'Interpreta: traduce el número a la situación.',
-        'Concluye: responde con unidades y reconoce los límites del modelo (la asíntota).',
+      titulo: 'Leer un modelo antes de calcular',
+      parrafos: [
+        'Un modelo es una fórmula que imita una situación. Antes de usar la calculadora, pregúntale tres cosas: cuánto hay al inicio, si crece o decrece y hacia dónde va.',
       ],
-      idea: 'Un modelo es una simplificación: un buen abogado o psicólogo dice qué dice el modelo y qué no puede decir.',
+      formulas: [
+        {
+          tex: 'c\\cdot b^{t}',
+          lectura: '$c$ es la cantidad al inicio y $b$, el número por el que se multiplica en cada paso.',
+        },
+      ],
+      puntos: [
+        'Inicio: reemplaza $t=0$. Toda potencia con exponente 0 vale 1.',
+        'Evalúa: calcula primero el exponente completo y redondea solo al final.',
+        'Interpreta: di qué significa el número en el caso, con su unidad.',
+        'Concluye: reconoce lo que el modelo no puede decir.',
+      ],
+      idea: 'Si el resultado no tiene sentido, como un fármaco negativo, revisa la cuenta.',
     },
   },
 };
